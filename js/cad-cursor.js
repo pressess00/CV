@@ -23,8 +23,8 @@
   }
 
   function update(t) {
-    var card = t && t.closest && t.closest(".card");
-    var text = t && t.closest && t.closest("input, select, textarea");
+    var card = t && t.closest && t.closest(".card, .bgp, .bgp-pad-in");
+    var text = t && t.closest && t.closest("input, select, textarea, canvas.bg-pad");
     c.classList.toggle("on-card", !!card);
     c.classList.toggle("off", !!text);
   }
