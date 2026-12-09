@@ -266,3 +266,64 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 
 /* background solids */
 #bg-solids { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* background settings panel */
+.bgp-open { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--line); color: var(--text-2); border-radius: 6px; padding: 5px 10px; font: 13px var(--sans); cursor: pointer; }
+.bgp-open:hover, .bgp-open[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.bgp-open svg { width: 16px; height: 16px; }
+.bgp-float { position: fixed; right: 16px; bottom: 16px; z-index: 40; background: var(--card); }
+.bgp { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); z-index: 60; background: #12161c; border-left: 1px solid var(--line); box-shadow: -20px 0 60px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+.bgp header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+.bgp h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.bgp-close { background: none; border: 1px solid var(--line); color: var(--text); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; }
+.bgp-body { overflow-y: auto; padding: 8px 20px 24px; }
+.bgp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.bgp-range { flex-wrap: wrap; }
+.bgp-range span { flex: 1 1 100%; display: flex; justify-content: space-between; }
+.bgp-range b { font-family: var(--mono); color: var(--accent); font-weight: 500; }
+.bgp-range input { flex: 1 1 100%; accent-color: var(--accent); }
+.bgp-range small { flex: 1 1 100%; display: flex; justify-content: space-between; color: var(--text-3); font-size: 11px; margin-top: -6px; }
+.bgp-range small em { font-style: normal; }
+.bgp-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bgp-switch i { width: 40px; height: 22px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.bgp-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-2); transition: transform .2s, background .2s; }
+.bgp-switch input:checked + i { background: rgba(34, 211, 238, .35); }
+.bgp-switch input:checked + i::after { transform: translateX(18px); background: var(--accent); }
+.bgp-switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bgp-dim { opacity: .45; }
+.bgp-section { padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+.bgp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.bgp-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.bgp-head small { color: var(--text-3); font-family: var(--mono); font-weight: 400; }
+.bgp-head button, .bgp-link { background: none; border: 0; color: var(--accent); font-size: 12px; cursor: pointer; padding: 2px 6px; }
+.bgp-shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bgp-chip { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+.bgp-chip input { accent-color: var(--accent); margin: 0; }
+.bgp-chip:has(input:checked) { color: var(--text); border-color: rgba(34, 211, 238, .4); }
+.bgp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bgp-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+.bgp-btn:hover { border-color: var(--accent); color: var(--accent); }
+.bgp-msg { color: #fb923c; font-size: 13px; margin: 10px 0 0; }
+.bgp-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bgp-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+.bgp-list label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bgp-list label span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bgp-list button { background: none; border: 0; color: var(--text-3); cursor: pointer; }
+.bgp-list button:hover { color: #f87171; }
+.bgp-list .bgp-empty { color: var(--text-3); justify-content: flex-start; border-style: dashed; }
+.bgp-tag { font: 10px var(--mono); color: var(--accent); border: 1px solid rgba(34, 211, 238, .4); border-radius: 4px; padding: 1px 4px; }
+.bgp-foot { padding-top: 16px; }
+.bgp-foot p { color: var(--text-3); font-size: 12px; margin: 0 0 8px; }
+.bgp-pad { position: fixed; inset: 0; z-index: 70; background: rgba(5, 7, 10, .8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.bgp-pad-in { background: #12161c; border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(680px, 100%); max-height: 100%; overflow-y: auto; }
+.bgp-pad-in h3 { margin: 0 0 4px; font-size: 16px; }
+.bgp-hint { margin: 0 0 12px; color: var(--text-3); font-size: 13px; }
+.bg-pad { width: 100%; aspect-ratio: 16 / 10; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; touch-action: none; display: block; }
+.cad-on .bg-pad { cursor: crosshair; }
+.bgp-pad-row { display: flex; gap: 8px; margin: 10px 0; }
+.bgp-pad-row.end { justify-content: flex-end; margin-bottom: 0; }
+.bgp-pad-row button { background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.bgp-pad-row .bgp-primary { border-color: var(--accent); color: var(--accent); }
+.bgp-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--text-2); }
+.bgp-field input { background: var(--card); border: 1px solid var(--line); border-radius: 6px; color: var(--text); padding: 8px 10px; font: inherit; }
+@media (max-width: 760px) { .bgp-open { width: 100%; justify-content: center; } }
