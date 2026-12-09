@@ -4,6 +4,7 @@
 
   var c = doc.createElement("div");
   c.id = "cad-cursor";
+  c.className = "off-page";
   c.setAttribute("aria-hidden", "true");
   c.innerHTML = '<i class="cad-h"></i><i class="cad-v"></i><b class="cad-box"></b><span class="cad-xy"></span>';
   doc.body.appendChild(c);
