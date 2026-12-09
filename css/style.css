@@ -263,3 +263,8 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 #cad-cursor.on-card .cad-box { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: rgba(34, 211, 238, 0.15); }
 #cad-cursor.off, #cad-cursor.off-page { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #cad-cursor * { transition: none !important; } }
+
+/* background solids */
+#bg-solids { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.nav, main, footer { position: relative; z-index: 1; }
+.nav { position: sticky; z-index: 20; }
