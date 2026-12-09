@@ -327,3 +327,12 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 .bgp-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--text-2); }
 .bgp-field input { background: var(--card); border: 1px solid var(--line); border-radius: 6px; color: var(--text); padding: 8px 10px; font: inherit; }
 @media (max-width: 760px) { .bgp-open { width: 100%; justify-content: center; } }
+.bgp-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.bgp-tool { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); color: var(--text-2); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+.bgp-tool svg { width: 18px; height: 18px; }
+.bgp-tool[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.bgp-canvas-wrap { position: relative; }
+.bgp-readout { position: absolute; right: 10px; top: 8px; font: 12px var(--mono); color: var(--accent); pointer-events: none; }
+.bgp-snap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; color: var(--text-2); }
+.bgp-snap input { accent-color: var(--accent); }
+@media (max-width: 560px) { .bgp-tool span { display: none; } .bgp-tool { padding: 8px; } .bgp-pad-in { padding: 14px; } }
