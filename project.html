@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Hub — Michał Kaczyński</title>
+  <meta name="description" content="Projekty inżynierskie: jakość, metrologia, CMM, narzędzia dla produkcji.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="sr-only" href="#main">Przejdź do treści</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>PROJECT HUB</a>
+      <button class="menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="nav-links"><span></span><b class="sr-only" data-i18n="nav.menu">Menu</b></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#projects" data-i18n="nav.projects">Projekty</a></li>
+        <li><a href="index.html#lab" data-i18n="nav.lab">LAB</a></li>
+        <li hidden><a href="index.html#timeline" data-i18n="nav.timeline">Oś czasu</a></li>
+        <li><a href="index.html#about" data-i18n="nav.about">O mnie</a></li>
+        <li><span class="lang" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></span></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer><div class="wrap">© <span id="year"></span> Michał Kaczyński</div></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/layout-engine.js"></script>
+  <script>HubLayout.initProject();</script>
+</body>
+</html>
