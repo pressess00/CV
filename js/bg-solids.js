@@ -5,6 +5,7 @@
   var cv = doc.createElement("canvas");
   cv.id = "bg-solids";
   cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block";
   doc.body.insertBefore(cv, doc.body.firstChild);
   var ctx = cv.getContext("2d");
   var W = 0, H = 0, DPR = 1, solids = [], last = 0, nextSpawn = 0, running = true;
@@ -15,7 +16,6 @@
     DPR = Math.min(root.devicePixelRatio || 1, 2);
     W = root.innerWidth; H = root.innerHeight;
     cv.width = W * DPR; cv.height = H * DPR;
-    cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   function maxSolids() { return W < 760 ? 1 : W < 1200 ? 2 : 3; }
