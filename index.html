@@ -1,176 +1,98 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Measurement Control – demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: spokojny rejestr działu jakości – stan przyrządów na pierwszy rzut oka
-   IDEA: karta ewidencyjna przyrządu z naklejką wzorcowania
-   PICTURE: pulpit z liczbami ostrzeżeń i listą przyrządów ze statusem
-   COLOUR and TYPE: kamień #e7e4df, czerń, cegła #c8371e (NOK / po terminie), ochra (wkrótce), zieleń tylko dla OK · Schibsted Grotesk
-   LAYOUT: jedna kolumna do 760px, zakładki u góry, karta przyrządu wysuwana od dołu */
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1b);--ink:light-dark(#151311,#efebe5);--mut:light-dark(#6d675f,#9d968c);
---line:light-dark(#d7d2ca,#35312c);--brick:#c8371e;--ochre:light-dark(#a8620a,#e0a04a);--ok:light-dark(#2f6b3f,#7cc48f);--soft:light-dark(#f3f1ed,#2a2622)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
-.app{max-width:760px;margin:0 auto;padding:18px 16px 40px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.wm{font-weight:700;font-size:22px;letter-spacing:.02em}.wm span{color:var(--brick)}
-.demo{font-size:13px;color:var(--mut)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 16px;min-height:42px;font-size:15px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h1{font-size:34px;line-height:1.05;margin:16px 0 6px;text-wrap:balance}
-.lead{color:var(--mut);margin:0 0 18px}
-h2{font-size:16px;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:baseline}h2 small{color:var(--mut);font-weight:400}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.kpi{background:var(--panel);border-radius:14px;padding:12px 14px;border:0;text-align:left}
-.kpi b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mut)}
-.kpi.red b{color:var(--brick)}.kpi.och b{color:var(--ochre)}.kpi.ok b{color:var(--ok)}
-@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px}}
-.list{display:grid;gap:8px}
-.row{background:var(--panel);border-radius:14px;padding:12px 14px 12px 18px;position:relative;width:100%;text-align:left;border:0;display:block}
-.row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--line)}
-.row.s-nok::before,.row.s-late::before{background:var(--brick)}.row.s-soon::before,.row.s-pend::before{background:var(--ochre)}.row.s-ok::before{background:var(--ok)}
-.t{font-weight:600;line-height:1.3}.meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:13px;color:var(--mut)}
-.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;border:1px solid currentColor;white-space:nowrap}
-.p-nok,.p-late{color:var(--brick)}.p-soon,.p-pend{color:var(--ochre)}.p-ok{color:var(--ok)}.p-info{color:var(--mut)}
-.warn{background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
-.warn i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--ochre)}.warn.red i{background:var(--brick)}
-.note{font-size:13px;color:var(--mut);margin-top:22px}
-.ov{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}.ov[hidden]{display:none}
-.sheet{background:var(--bg);width:100%;max-width:760px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px 16px 24px;animation:up .2s ease-out}
-@keyframes up{from{transform:translateY(30px);opacity:0}}@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
-.sheet h3{font-size:24px;line-height:1.15;margin:4px 0 4px}
-.block{background:var(--nok,var(--soft));border-radius:12px;padding:12px 14px;margin:12px 0}
-.block.nok{background:color-mix(in srgb,var(--brick) 14%,var(--panel));border:1px solid var(--brick)}
-.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;font-size:15px;margin:10px 0}.kv dt{color:var(--mut)}.kv dd{margin:0}
-@media(max-width:480px){.kv{grid-template-columns:120px minmax(0,1fr)}}
-table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:13px}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.log{list-style:none;margin:0;padding:0;font-size:14px}.log li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.log time{flex:none;width:86px;color:var(--mut)}
-.close{float:right;border:0;background:var(--soft);border-radius:10px;padding:6px 12px;min-height:40px}
-.pdf{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Hub — Michał Kaczyński</title>
+  <meta name="description" content="Projekty inżynierskie: jakość, metrologia, CMM, narzędzia dla produkcji.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<script src="js/cad-cursor.js"></script>
 <body>
-<div class="app">
-  <div class="top"><span class="wm">Measurement <span>Control</span></span><span class="demo">Demo na przykładowych danych – podgląd możliwości</span></div>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <main id="main"></main>
-  <p class="note">W pełnej wersji: logowanie kontem służbowym Microsoft, role (przeglądający / edytujący / administrator), wspólna baza na serwerze, certyfikaty PDF, import listy z Excela, ostrzeżenia mailem.</p>
-</div>
-<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <a class="sr-only" href="#projects">Przejdź do projektów</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>PROJECT HUB</a>
+      <button class="menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="nav-links"><span></span><b class="sr-only" data-i18n="nav.menu">Menu</b></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#projects" data-i18n="nav.projects">Projekty</a></li>
+        <li><a href="#lab" data-i18n="nav.lab">LAB</a></li>
+        <li><a href="#timeline" data-i18n="nav.timeline">Oś czasu</a></li>
+        <li><a href="#about" data-i18n="nav.about">O mnie</a></li>
+        <li><span class="lang" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></span></li>
+      </ul>
+    </div>
+  </header>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const T=new Date();const TODAY=iso(T);
-const day=n=>{const d=new Date(T);d.setDate(d.getDate()+n);return iso(d)};
-const diff=s=>Math.round((new Date(s+'T12:00')-new Date(TODAY+'T12:00'))/864e5);
-const fmt=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'—';
-const dni=n=>n===1?'dzień':'dni';
-const human=s=>{const n=diff(s);return n===0?'dziś':n>0?'za '+n+' '+dni(n):(-n)+' '+dni(-n)+' po terminie'};
-const WARN_DAYS=30;
+  <main>
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="heroTags">Jakość • Metrologia • CMM • Narzędzia dla produkcji</p>
+        <h1><span class="hub">PROJECT HUB</span><span data-i18n="name">Michał Kaczyński</span></h1>
+        <p class="role" data-i18n="title">Inżynier zarządzania i inżynierii produkcji</p>
+        <p class="claim" data-i18n="claim"></p>
+        <p class="lead" data-i18n="lead"></p>
+        <a class="btn" href="#projects"><span data-i18n="cta">Zobacz projekty</span> →</a>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><b id="stat-total">0</b><span data-i18n="stats.total"></span></div>
+          <div class="stat"><b id="stat-active">0</b><span data-i18n="stats.active"></span></div>
+          <div class="stat"><b id="stat-stable">0</b><span data-i18n="stats.stable"></span></div>
+          <div class="stat"><b id="stat-technologies">0</b><span data-i18n="stats.technologies"></span></div>
+          <div class="stat"><b id="stat-categories">0</b><span data-i18n="stats.categories"></span></div>
+        </div>
+      </div>
+    </section>
 
-// --- przykładowe dane ---
-const LABS=[
-  {name:'Laboratorium Wzorcujące Metro-Lab',acc:'AP 147',accTo:day(410),scope:'długość, kąt, chropowatość'},
-  {name:'Centrum Wzorcowania Precyzja',acc:'AP 092',accTo:day(-14),scope:'siła, moment, twardość'},
-  {name:'Labkal Pomiary',acc:'AP 231',accTo:day(55),scope:'temperatura, ciśnienie'}];
-const I=[
-  {id:'PP-001',name:'Suwmiarka cyfrowa 0–150 mm',place:'Hala A, stanowisko kontroli',type:'wewn.',period:12,last:day(-340),msa:{d:day(-200),res:'%GRR 8,4% – akceptowalny'}},
-  {id:'PP-014',name:'Mikrometr zewnętrzny 25–50 mm',place:'Narzędziownia',type:'wewn.',period:12,last:day(-372),msa:{d:day(-410),res:'%GRR 11,9% – warunkowo',late:true}},
-  {id:'PP-022',name:'Czujnik zegarowy 0–10 mm',place:'Linia 2',type:'wewn.',period:6,last:day(-60),nok:{d:day(-3),why:'Luz na trzpieniu, odczyt niestabilny ±0,02 mm',act:'Wycofany, oczekuje na naprawę'}},
-  {id:'PP-030',name:'Wysokościomierz 0–600 mm',place:'Pomieszczenie pomiarowe',type:'zewn.',lab:0,period:24,last:day(-700),pending:{d:day(-2),by:'Anna Nowak'}},
-  {id:'PP-041',name:'Sprawdzian tłoczkowy Ø10 H7',place:'Linia 1',type:'wewn.',period:12,last:day(-90)},
-  {id:'PP-055',name:'Klucz dynamometryczny 20–100 Nm',place:'Montaż',type:'zewn.',lab:1,period:12,last:day(-380)},
-  {id:'PP-063',name:'Wzorzec płytkowy, komplet 87 szt.',place:'Pomieszczenie pomiarowe',type:'zewn.',lab:0,period:36,last:day(-200)},
-  {id:'CMM-01',name:'Współrzędnościowa maszyna pomiarowa',place:'Pomieszczenie pomiarowe',type:'zewn.',lab:0,period:12,last:day(-345),msa:{d:day(-100),res:'Cg 1,62 / Cgk 1,48 – zdolny'}}];
-I.forEach(i=>{const d=new Date(i.last+'T12:00');d.setMonth(d.getMonth()+i.period);i.next=iso(d)});
-function status(i){
-  if(i.nok)return['nok','NOK – zablokowany'];
-  if(diff(i.next)<0)return['late','Po terminie'];
-  if(i.pending)return['pend','Wzorcowanie do zatwierdzenia'];
-  if(diff(i.next)<=WARN_DAYS)return['soon','Termin '+human(i.next)];
-  return['ok','OK'];}
-const CAL=[
-  {i:'PP-030',d:day(-2),type:'zewn.',lab:'Metro-Lab',res:'Zgodny',pdf:true,st:'oczekujące',by:'Anna Nowak'},
-  {i:'PP-063',d:day(-200),type:'zewn.',lab:'Metro-Lab',res:'Zgodny',pdf:true,st:'zatwierdzone',by:'Jan Kowalski'},
-  {i:'PP-041',d:day(-90),type:'wewn.',lab:'—',res:'Zgodny',pdf:false,st:'zatwierdzone',by:'Anna Nowak'},
-  {i:'PP-022',d:day(-60),type:'wewn.',lab:'—',res:'Zgodny',pdf:false,st:'zatwierdzone',by:'Jan Kowalski'},
-  {i:'PP-014',d:day(-380),type:'wewn.',lab:'—',res:'Niezgodny',pdf:false,st:'odrzucone → poprawione',by:'Anna Nowak'}];
-const HIST={
-  'PP-022':[[day(-3),'Wynik NOK – przyrząd zablokowany','Jan Kowalski'],[day(-60),'Wzorcowanie wewnętrzne zatwierdzone','Jan Kowalski'],[day(-400),'Dodano do ewidencji (import z Excela)','system']],
-  'PP-030':[[day(-2),'Dodano wzorcowanie zewnętrzne (certyfikat PDF) – oczekuje','Anna Nowak'],[day(-700),'Wzorcowanie zatwierdzone','Jan Kowalski'],[day(-900),'Dodano do ewidencji (import z Excela)','system']],
-  'PP-014':[[day(-375),'Wzorcowanie poprawione – wróciło do „oczekujące”','Anna Nowak'],[day(-378),'Wzorcowanie odrzucone: brak warunków temperaturowych','Jan Kowalski'],[day(-380),'Dodano wzorcowanie wewnętrzne','Anna Nowak']]};
-const byId=id=>I.find(x=>x.id===id);
+    <section class="block" id="featured">
+      <div class="wrap">
+        <div class="block-head"><div><p class="eyebrow">01</p><h2 data-i18n="featured">Wyróżnione projekty</h2></div></div>
+        <div class="featured-grid" id="featured-grid"></div>
+      </div>
+    </section>
 
-// --- widoki ---
-let tab='pulpit';
-const TABS=[['pulpit','Pulpit'],['przyrzady','Przyrządy'],['wzorcowania','Wzorcowania'],['laboratoria','Laboratoria']];
-function rowHTML(i){const[s,l]=status(i);
-  return '<button class="row s-'+s+'" data-id="'+esc(i.id)+'"><div class="t">'+esc(i.name)+'</div><div class="meta"><span>'+esc(i.id)+'</span><span>'+esc(i.place)+'</span><span>następne: '+fmt(i.next)+'</span><span class="pill p-'+s+'">'+esc(l)+'</span></div></button>'}
-function pulpit(){
-  const st=I.map(i=>status(i)[0]),c=k=>st.filter(x=>x===k).length;
-  const accOld=LABS.filter(l=>diff(l.accTo)<0),msaLate=I.filter(i=>i.msa&&i.msa.late);
-  const warns=[...I.filter(i=>status(i)[0]==='nok').map(i=>['red',esc(i.id)+' '+esc(i.name)+' – NOK, użycie zablokowane']),
-    ...I.filter(i=>status(i)[0]==='late').map(i=>['red',esc(i.id)+' – wzorcowanie '+human(i.next)]),
-    ...I.filter(i=>status(i)[0]==='soon').map(i=>['',esc(i.id)+' – wzorcowanie '+human(i.next)]),
-    ...accOld.map(l=>['',esc(l.name)+' – akredytacja '+esc(l.acc)+' wygasła '+fmt(l.accTo)+' (ostrzeżenie)']),
-    ...msaLate.map(i=>['',esc(i.id)+' – zaległe MSA (ostatnie '+fmt(i.msa.d)+', ostrzeżenie)'])];
-  const n=c('nok')+c('late'),pl=n===1?'przyrząd zablokowany lub po terminie':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'przyrządy zablokowane lub po terminie':'przyrządów zablokowanych lub po terminie';
-  return '<h1>'+n+' '+pl+'</h1><p class="lead">'+I.length+' przyrządów w ewidencji · stan na '+fmt(TODAY)+'</p>'+
-    '<div class="kpis"><div class="kpi red"><b>'+c('nok')+'</b><span>NOK – zablokowane</span></div><div class="kpi red"><b>'+c('late')+'</b><span>po terminie</span></div>'+
-    '<div class="kpi och"><b>'+(c('soon')+c('pend'))+'</b><span>wkrótce / do zatwierdzenia</span></div><div class="kpi ok"><b>'+c('ok')+'</b><span>w porządku</span></div></div>'+
-    '<h2>Ostrzeżenia <small>'+warns.length+'</small></h2><div class="list">'+warns.map(([c,t])=>'<div class="warn '+c+'"><i></i><div>'+t+'</div></div>').join('')+'</div>'+
-    '<h2>Wymagają reakcji</h2><div class="list">'+I.filter(i=>['nok','late','pend','soon'].includes(status(i)[0])).map(rowHTML).join('')+'</div>'}
-function przyrzady(){const order={nok:0,late:1,pend:2,soon:3,ok:4};
-  return '<h1>Przyrządy</h1><p class="lead">Ewidencja z kartami przyrządów. Dotknij przyrządu, by zobaczyć kartę i historię.</p><div class="list">'+
-    I.slice().sort((a,b)=>order[status(a)[0]]-order[status(b)[0]]).map(rowHTML).join('')+'</div>'}
-function wzorcowania(){
-  return '<h1>Wzorcowania</h1><p class="lead">Wewnętrzne bez certyfikatu, zewnętrzne zawsze z certyfikatem PDF. Odrzucone można poprawić – historia zostaje.</p>'+
-    '<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Przyrząd</th><th>Rodzaj</th><th>Wynik</th><th>Status</th></tr></thead><tbody>'+
-    CAL.map(c=>'<tr><td class="n">'+fmt(c.d)+'</td><td>'+esc(c.i)+'<br><span style="color:var(--mut);font-size:12px">'+esc(byId(c.i).name)+'</span></td><td>'+esc(c.type)+(c.pdf?'<br><span class="pdf">PDF certyfikat</span>':'')+'</td>'+
-      '<td>'+esc(c.res)+'</td><td><span class="pill p-'+(c.st==='oczekujące'?'pend':c.st==='zatwierdzone'?'ok':'info')+'">'+esc(c.st)+'</span><br><span style="color:var(--mut);font-size:12px">'+esc(c.by)+'</span></td></tr>').join('')+
-    '</tbody></table></div>'}
-function laboratoria(){
-  return '<h1>Laboratoria zewnętrzne</h1><p class="lead">Rejestr z akredytacją. Wygasła akredytacja daje ostrzeżenie, nie blokadę.</p><div class="list">'+
-    LABS.map(l=>{const n=diff(l.accTo),s=n<0?'late':n<=90?'soon':'ok',lab=n<0?'akredytacja wygasła':n<=90?'akredytacja wygasa '+human(l.accTo):'akredytacja ważna';
-      return '<div class="row s-'+s+'"><div class="t">'+esc(l.name)+'</div><div class="meta"><span>'+esc(l.acc)+'</span><span>do '+fmt(l.accTo)+'</span><span>'+esc(l.scope)+'</span><span class="pill p-'+s+'">'+lab+'</span></div></div>'}).join('')+'</div>'}
-function render(){
-  $('tabs').innerHTML=TABS.map(([k,l])=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(tab===k)+'">'+l+'</button>').join('');
-  $('main').innerHTML={pulpit,przyrzady,wzorcowania,laboratoria}[tab]()}
+    <section class="block" id="projects">
+      <div class="wrap">
+        <div class="block-head"><div><p class="eyebrow">02</p><h2 data-i18n="all">Wszystkie projekty</h2></div></div>
+        <div class="toolbar">
+          <div class="search"><input id="search" type="search" autocomplete="off"></div>
+          <label class="sort"><span data-i18n="sortLabel">Sortuj</span><select id="sort"></select></label>
+        </div>
+        <div class="filters" id="filters" role="group" style="margin-bottom:24px"></div>
+        <div class="grid" id="grid" aria-live="polite"></div>
+        <div class="empty" id="empty" hidden><b data-i18n="empty">Nie znaleziono projektów</b><span class="muted" data-i18n="emptyHint"></span></div>
+      </div>
+    </section>
 
-function card(id){const i=byId(id),[s,l]=status(i);
-  const lab=i.type==='zewn.'?LABS[i.lab]:null;
-  $('sheet').innerHTML='<div class="grab"></div><button class="close" id="close">Zamknij</button><div class="t" style="color:var(--mut);font-weight:500">'+esc(i.id)+'</div><h3>'+esc(i.name)+'</h3><span class="pill p-'+s+'">'+esc(l)+'</span>'+
-    (i.nok?'<div class="block nok"><b>Przyrząd zablokowany – wynik NOK ('+fmt(i.nok.d)+')</b><div>'+esc(i.nok.why)+'</div><div style="color:var(--mut);font-size:14px">'+esc(i.nok.act)+'</div></div>':'')+
-    (i.pending?'<div class="block"><b>Wzorcowanie czeka na zatwierdzenie</b><div style="font-size:14px;color:var(--mut)">Dodał(a): '+esc(i.pending.by)+', '+fmt(i.pending.d)+' · certyfikat PDF dołączony</div></div>':'')+
-    '<dl class="kv"><dt>Miejsce</dt><dd>'+esc(i.place)+'</dd><dt>Wzorcowanie</dt><dd>'+(i.type==='wewn.'?'wewnętrzne':'zewnętrzne – '+esc(lab.name))+'</dd>'+
-    '<dt>Okres</dt><dd>co '+i.period+' mies.</dd><dt>Ostatnie</dt><dd>'+fmt(i.last)+'</dd><dt>Następne</dt><dd>'+fmt(i.next)+' ('+human(i.next)+')</dd>'+
-    '<dt>MSA</dt><dd>'+(i.msa?fmt(i.msa.d)+' – '+esc(i.msa.res)+(i.msa.late?' <span class="pill p-soon">zaległe</span>':''):'nie wykonano')+'</dd></dl>'+
-    '<h2>Historia zmian</h2><ul class="log">'+(HIST[i.id]||[[i.last,'Wzorcowanie zatwierdzone','Jan Kowalski'],[day(-900),'Dodano do ewidencji (import z Excela)','system']])
-      .map(([d,t,w])=>'<li><time>'+fmt(d)+'</time><span>'+esc(t)+' · '+esc(w)+'</span></li>').join('')+'</ul>';
-  $('ov').hidden=false;$('close').focus()}
+    <section class="block lab" id="lab">
+      <div class="wrap">
+        <div class="block-head"><div><p class="eyebrow">03 / LAB</p><h2 data-i18n="lab">Experimental Lab</h2><p class="muted" data-i18n="labLead"></p></div></div>
+        <div class="grid" id="lab-grid"></div>
+      </div>
+    </section>
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-id],#close');
-  if(e.target===$('ov')||(b&&b.id==='close')){$('ov').hidden=true;return}
-  if(!b)return;if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0)}else if(b.dataset.id)card(b.dataset.id)});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
-render();
-}
-</script>
+    <section class="block" id="timeline" hidden>
+      <div class="wrap">
+        <div class="block-head"><div><p class="eyebrow">04</p><h2 data-i18n="timeline">Oś czasu projektów</h2></div></div>
+        <ul class="timeline" id="timeline-list"></ul>
+      </div>
+    </section>
+
+    <section class="block" id="about">
+      <div class="wrap about">
+        <div><p class="eyebrow">05</p><h2 data-i18n="about">O mnie</h2></div>
+        <div><p data-i18n="aboutText"></p><blockquote data-i18n="aboutMotto"></blockquote></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">© <span id="year"></span> Michał Kaczyński</div></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/render.js"></script>
+  <script>HubRender.initHome();</script>
+  <script src="js/cad-cursor.js"></script>
 </body>
 </html>
