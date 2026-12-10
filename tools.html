@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Narzędzia — Project Hub</title>
+  <meta name="description" content="Projekty inżynierskie: jakość, metrologia, CMM, narzędzia dla produkcji.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+  <a class="sr-only" href="#main">Przejdź do treści</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>PROJECT HUB</a>
+      <button class="menu-btn" id="menu" type="button" aria-expanded="false" aria-controls="nav-links"><span></span><b class="sr-only" data-i18n="nav.menu">Menu</b></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#projects" data-i18n="nav.projects">Projekty</a></li>
+        <li><a href="index.html#lab" data-i18n="nav.lab">LAB</a></li>
+        <li hidden><a href="index.html#timeline" data-i18n="nav.timeline">Oś czasu</a></li>
+        <li><a href="tools.html" data-i18n="nav.tools">Narzędzia</a></li>
+        <li><a href="index.html#about" data-i18n="nav.about">O mnie</a></li>
+        <li><span class="lang" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></span></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="tools">
+    <section class="p-head">
+      <div class="wrap">
+        <p class="eyebrow" data-t="eyebrow">Narzędzia</p>
+        <h1 data-t="h1">Narzędzia metrologa</h1>
+        <p class="desc" data-t="lead"></p>
+      </div>
+    </section>
+
+    <section class="p-section" id="fit">
+      <div class="wrap">
+        <p class="eyebrow">ISO 286</p>
+        <h2 data-t="fitH">Kalkulator tolerancji i pasowań ISO 286</h2>
+        <p class="muted" data-t="fitLead"></p>
+        <div class="tl-form">
+          <label class="tl-field tl-wide"><span data-t="code">Oznaczenie</span><input id="fit-code" type="text" autocomplete="off" spellcheck="false"></label>
+          <label class="tl-field"><span data-t="nominal">Wymiar nominalny [mm]</span><input id="fit-d" type="text" inputmode="decimal"></label>
+          <fieldset class="tl-pair"><legend data-t="hole">Otwór</legend><select id="fit-hole-l" aria-label="Otwór / Hole"></select><select id="fit-hole-g" aria-label="IT"></select></fieldset>
+          <fieldset class="tl-pair"><legend data-t="shaft">Wałek</legend><select id="fit-shaft-l" aria-label="Wałek / Shaft"></select><select id="fit-shaft-g" aria-label="IT"></select></fieldset>
+        </div>
+        <p class="tl-err" id="fit-err" role="alert" hidden></p>
+        <div class="tl-result">
+          <div id="fit-out" aria-live="polite"></div>
+          <canvas id="fit-canvas" class="tl-canvas" aria-hidden="true"></canvas>
+        </div>
+        <p class="tl-note" data-t="fitNote"></p>
+      </div>
+    </section>
+
+    <section class="p-section" id="cpk">
+      <div class="wrap">
+        <p class="eyebrow">SPC</p>
+        <h2 data-t="cpkH">Zdolność procesu Cp / Cpk</h2>
+        <p class="muted" data-t="cpkLead"></p>
+        <div class="tl-cpk">
+          <div class="tl-input">
+            <label class="tl-field"><span data-t="data">Pomiary</span><textarea id="cpk-data" rows="10" spellcheck="false" placeholder="20,004&#10;19,998&#10;20,011"></textarea></label>
+            <div class="tl-limits">
+              <label class="tl-field"><span data-t="lsl">LSL</span><input id="cpk-lsl" type="text" inputmode="decimal"></label>
+              <label class="tl-field"><span data-t="usl">USL</span><input id="cpk-usl" type="text" inputmode="decimal"></label>
+            </div>
+            <div class="tl-btns"><button type="button" class="btn" id="cpk-sample" data-t="sample">Przykładowe dane</button><button type="button" class="btn ghost" id="cpk-clear" data-t="clear">Wyczyść</button></div>
+          </div>
+          <div class="tl-output">
+            <p class="tl-err" id="cpk-err" role="alert" hidden></p>
+            <p class="tl-warn" id="cpk-warn" hidden></p>
+            <div id="cpk-out" aria-live="polite"></div>
+            <canvas id="cpk-canvas" class="tl-canvas tl-hist" role="img" aria-label="Histogram"></canvas>
+          </div>
+        </div>
+        <p class="tl-note" data-t="cpkNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">© <span id="year"></span> Michał Kaczyński</div></footer>
+
+  <script src="js/data.js?v=8"></script>
+  
+  
+  <script src="js/iso286.js?v=8"></script>
+  <script src="js/spc.js?v=8"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/tools-page.js?v=8"></script>
+  <script src="js/bg-shapes.js?v=8"></script>
+  <script src="js/bg-solids.js?v=8"></script>
+  <script src="js/bg-pad.js?v=8"></script>
+  <script src="js/bg-settings.js?v=8"></script>
+  <script src="js/cad-cursor.js?v=8"></script>
+</body>
+</html>

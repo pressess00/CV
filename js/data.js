@@ -31,7 +31,7 @@
 
   var UI = {
     pl: {
-      nav: { projects: "Projekty", lab: "LAB", timeline: "Oś czasu", about: "O mnie", menu: "Menu" },
+      nav: { projects: "Projekty", tools: "Narzędzia", lab: "LAB", timeline: "Oś czasu", about: "O mnie", menu: "Menu" },
       heroTags: "Jakość • Metrologia • CMM • Narzędzia dla produkcji",
       name: "Michał Kaczyński",
       title: "Inżynier zarządzania i inżynierii produkcji",
@@ -40,6 +40,7 @@
       cta: "Zobacz projekty",
       stats: { total: "Projekty", active: "W rozwoju", stable: "Stabilne", technologies: "Technologie", categories: "Kategorie" },
       featured: "Wyróżnione projekty",
+      toolsH: "Narzędzia online", toolsLead: "Wypróbuj na żywo – liczy się w przeglądarce.", fitCardH: "Kalkulator pasowań ISO 286", fitCardP: "Odchyłki, wymiary graniczne, luz i wcisk dla oznaczeń typu ⌀20 H7/g6.", cpkCardH: "Zdolność procesu Cp / Cpk", cpkCardP: "Wklej pomiary – histogram, Cp, Cpk, Pp, Ppk i szacowane ppm.", tryIt: "Otwórz",
       all: "Wszystkie projekty",
       search: "Szukaj projektu…",
       searchLabel: "Szukaj projektu",
@@ -72,7 +73,7 @@
       next: "Następny"
     },
     en: {
-      nav: { projects: "Projects", lab: "Lab", timeline: "Timeline", about: "About", menu: "Menu" },
+      nav: { projects: "Projects", tools: "Tools", lab: "Lab", timeline: "Timeline", about: "About", menu: "Menu" },
       heroTags: "Quality • Metrology • CMM • Production tools",
       name: "Michał Kaczyński",
       title: "Management and Production Engineer",
@@ -81,6 +82,7 @@
       cta: "View projects",
       stats: { total: "Projects", active: "In development", stable: "Stable", technologies: "Technologies", categories: "Categories" },
       featured: "Featured projects",
+      toolsH: "Online tools", toolsLead: "Try them live – everything runs in your browser.", fitCardH: "ISO 286 fit calculator", fitCardP: "Deviations, limit sizes, clearance and interference for designations like ⌀20 H7/g6.", cpkCardH: "Process capability Cp / Cpk", cpkCardP: "Paste measurements – histogram, Cp, Cpk, Pp, Ppk and estimated ppm.", tryIt: "Open",
       all: "All projects",
       search: "Search projects…",
       searchLabel: "Search projects",
