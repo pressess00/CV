@@ -40,19 +40,18 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
 
+  function instFor(c) {
+    if (c.type === "3d") return Array.isArray(c.data) ? { mode: "edges", edges: c.data, label: c.label || "" } : { mode: "edges", edges: c.data.e, sil: c.data.s, label: c.label || "" };
+    if (c.type === "extrude") return { mode: "extrude", loops: c.data.loops, h: c.data.h, label: c.label || "", verticals: 8 };
+    if (c.data && c.data.v === 2) return { mode: "sketch", sk: c.data, label: c.label || "" };
+    return { mode: "strokes", strokes: c.data, label: c.label || "" };
+  }
+
   function pool() {
     var list = SHAPES.filter(function (s) { return settings.off.indexOf(s.id) === -1; });
     settings.custom.forEach(function (c) {
       if (c.on === false) return;
-      list.push({
-        id: c.id, custom: true,
-        make: function () {
-          if (c.type === "3d") return { mode: "edges", edges: c.data, label: c.label || "" };
-          if (c.type === "extrude") return { mode: "extrude", loops: c.data.loops, h: c.data.h, label: c.label || "", verticals: 8 };
-          if (c.data && c.data.v === 2) return { mode: "sketch", sk: c.data, label: c.label || "" };
-          return { mode: "strokes", strokes: c.data, label: c.label || "" };
-        }
-      });
+      list.push({ id: c.id, custom: true, make: function () { return instFor(c); } });
     });
     return list;
   }
@@ -202,6 +201,21 @@
       ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
     }
     ctx.stroke();
+    var sl = s.inst.sil;
+    if (sl && sl.length) {
+      var c = Math.cos(rot), sn = Math.sin(rot), ct = Math.cos(s.tilt), st = Math.sin(s.tilt);
+      var m = sl.length / 12, showS = Math.ceil(m * ease(age / 2600));
+      ctx.beginPath();
+      for (var j = 0; j < showS; j++) {
+        var o = j * 12;
+        var z1 = (sl[o + 6] * sn + sl[o + 7] * c) * st + sl[o + 8] * ct;
+        var z2 = (sl[o + 9] * sn + sl[o + 10] * c) * st + sl[o + 11] * ct;
+        if (z1 * z2 > 0) continue;
+        var P1 = project(s, sl[o], sl[o + 1], sl[o + 2], rot), P2 = project(s, sl[o + 3], sl[o + 4], sl[o + 5], rot);
+        ctx.moveTo(P1[0], P1[1]); ctx.lineTo(P2[0], P2[1]);
+      }
+      ctx.stroke();
+    }
     label3d(s, s.inst.label, ease((age - 2900) / 600) * fade);
   }
 
@@ -348,7 +362,25 @@
   doc.addEventListener("visibilitychange", function () { if (doc.hidden) stop(false); else start(); });
   if (settings.on) start(); else cv.style.display = "none";
 
+  /* draw one item into another canvas (preview window); view = {x, y, size, rot, tilt, age, boost} */
+  function drawPreview(target, inst, v) {
+    var keep = ctx;
+    ctx = target;
+    try {
+      var s = { x: v.x, y: v.y, size: v.size, inst: inst, rot: v.rot, spin: 0, tilt: v.tilt };
+      var age = v.age, a = v.boost || 2.2;
+      ctx.lineWidth = 1.2;
+      if (inst.mode === "extrude") drawExtrude(s, age, a, 1);
+      else if (inst.mode === "edges") drawEdges(s, age, a, 1);
+      else if (inst.mode === "strokes") drawStrokes(s, age, a, 1);
+      else if (inst.mode === "sketch") drawSketch(s, age, a, 1);
+      else drawFlat(s, age, a, 1);
+    } finally { ctx = keep; }
+  }
+
   root.HubBG = {
+    instFor: instFor,
+    drawPreview: drawPreview,
     shapes: SHAPES,
     get: function () { return JSON.parse(JSON.stringify(settings)); },
     set: function (patch) {

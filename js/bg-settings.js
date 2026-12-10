@@ -15,7 +15,7 @@
       hints: { line: "Przeciągnij od początku do końca linii.", polyline: "Klikaj kolejne punkty. Zakończ dwuklikiem, Enterem albo kliknięciem w ostatni punkt.", rect: "Przeciągnij od jednego narożnika do przeciwległego.", circle: "Przeciągnij od środka na zewnątrz – długość to promień.", arc: "Kliknij początek, potem koniec, a trzecim kliknięciem wskaż wygięcie łuku.", free: "Rysuj myszą lub palcem. Każde pociągnięcie to osobna linia." },
       name: "Nazwa", label: "Wymiar / opis (opcjonalnie)", undo: "Cofnij", clear: "Wyczyść", save: "Zapisz", cancel: "Anuluj",
       tooBig: "Plik jest za duży (max 20 MB).", bad: "Nie udało się odczytać modelu.", full: "Za mało miejsca w przeglądarce. Usuń któryś rysunek.",
-      emptyPad: "Najpierw coś narysuj.", max: "Maksymalnie 12 własnych rysunków.", slow: "wolno", fast: "szybko"
+      emptyPad: "Najpierw coś narysuj.", max: "Maksymalnie 12 własnych rysunków.", preview: "Podgląd", show: "Pokazuj w tle:", autorot: "Obracaj", resetView: "Widok domyślny", previewHint: "Przeciągnij, żeby obrócić. Kółko myszy lub dwa palce – przybliżenie.", edges: "krawędzi", slow: "wolno", fast: "szybko"
     },
     en: {
       btn: "Background", title: "Background settings", on: "Background animation", count: "Items at once", speed: "Speed",
@@ -27,7 +27,7 @@
       hints: { line: "Drag from the start to the end of the line.", polyline: "Click each point. Finish with a double-click, Enter or a click on the last point.", rect: "Drag from one corner to the opposite one.", circle: "Drag from the centre outwards – the length is the radius.", arc: "Click the start, then the end, then a third click sets the bulge.", free: "Draw with mouse or finger. Each stroke is a separate line." },
       name: "Name", label: "Dimension / note (optional)", undo: "Undo", clear: "Clear", save: "Save", cancel: "Cancel",
       tooBig: "File is too large (max 20 MB).", bad: "Couldn't read the model.", full: "Not enough browser storage. Delete a drawing.",
-      emptyPad: "Draw something first.", max: "Up to 12 custom drawings.", slow: "slow", fast: "fast"
+      emptyPad: "Draw something first.", max: "Up to 12 custom drawings.", preview: "Preview", show: "Show in background:", autorot: "Rotate", resetView: "Default view", previewHint: "Drag to rotate. Mouse wheel or two fingers to zoom.", edges: "edges", slow: "slow", fast: "fast"
     }
   };
   function L() { return T[doc.documentElement.lang === "en" ? "en" : "pl"]; }
@@ -95,24 +95,29 @@
         map[k].n.push(n);
       }
     });
-    var cos = Math.cos(25 * Math.PI / 180), keep = [];
+    var cos = Math.cos(25 * Math.PI / 180), flat = Math.cos(1 * Math.PI / 180), keep = [], smooth = [];
     Object.keys(map).forEach(function (k) {
       var m = map[k];
       if (m.n.length !== 2) { keep.push(m.p); return; }
-      var a = m.n[0], b = m.n[1];
-      if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < cos) keep.push(m.p);
+      var a = m.n[0], b = m.n[1], d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      if (d < cos) keep.push(m.p);
+      else if (d < flat) smooth.push(m.p.concat(a, b));
     });
-    if (!keep.length) throw new Error("no edges");
-    if (keep.length > 1500) {
-      keep.sort(function (A, B) { return Math.hypot(B[3] - B[0], B[4] - B[1], B[5] - B[2]) - Math.hypot(A[3] - A[0], A[4] - A[1], A[5] - A[2]); });
-      keep = keep.slice(0, 1500);
-    }
-    var s = 2 / span, out = [];
-    keep.forEach(function (p) {
-      out.push(+((p[0] - c[0]) * s).toFixed(3), +((p[1] - c[1]) * s).toFixed(3), +(-(p[2] - c[2]) * s).toFixed(3),
+    if (!keep.length && !smooth.length) throw new Error("no edges");
+    function len(A) { return Math.hypot(A[3] - A[0], A[4] - A[1], A[5] - A[2]); }
+    if (keep.length > 1500) { keep.sort(function (A, B) { return len(B) - len(A); }); keep = keep.slice(0, 1500); }
+    if (smooth.length > 4000) { var step = smooth.length / 4000, sm = []; for (var i = 0; i < 4000; i++) sm.push(smooth[Math.floor(i * step)]); smooth = sm; }
+    var s = 2 / span, e = [], sl = [];
+    function P(arr, p) {
+      arr.push(+((p[0] - c[0]) * s).toFixed(3), +((p[1] - c[1]) * s).toFixed(3), +(-(p[2] - c[2]) * s).toFixed(3),
                +((p[3] - c[0]) * s).toFixed(3), +((p[4] - c[1]) * s).toFixed(3), +(-(p[5] - c[2]) * s).toFixed(3));
+    }
+    keep.forEach(function (p) { P(e, p); });
+    smooth.forEach(function (p) {
+      P(sl, p);
+      sl.push(+p[6].toFixed(2), +p[7].toFixed(2), +(-p[8]).toFixed(2), +p[9].toFixed(2), +p[10].toFixed(2), +(-p[11]).toFixed(2));
     });
-    return out;
+    return { v: 2, e: e, s: sl };
   }
   root.HubBGImport = { trianglesFromSTL: trianglesFromSTL, trianglesFromOBJ: trianglesFromOBJ, featureEdges: featureEdges };
 
@@ -187,7 +192,11 @@
     var list = el("ul", { class: "bgp-list", id: "bgp-list" });
     if (!s.custom.length) list.appendChild(el("li", { class: "bgp-empty" }, esc(t.empty)));
     s.custom.forEach(function (c) {
-      var li = el("li", null, '<label><input type="checkbox" data-cid="' + c.id + '"' + (c.on !== false ? " checked" : "") + '><span class="bgp-tag">' + (c.type === "3d" ? "3D" : "2D") + '</span><span>' + esc(c.name) + '</span></label><button type="button" data-del="' + c.id + '" aria-label="' + esc(t.del) + ' ' + esc(c.name) + '">✕</button>');
+      var is3d = c.type === "3d" || c.type === "extrude";
+      var li = el("li", null, '<label><input type="checkbox" data-cid="' + c.id + '"' + (c.on !== false ? " checked" : "") + ' aria-label="' + esc(t.show) + ' ' + esc(c.name) + '"><span class="bgp-tag">' + (is3d ? "3D" : "2D") + '</span></label>' +
+        '<button type="button" class="bgp-name" data-view="' + c.id + '" title="' + esc(t.preview) + '">' + esc(c.name) + '</button>' +
+        '<button type="button" class="bgp-eye" data-view="' + c.id + '" aria-label="' + esc(t.preview) + ' ' + esc(c.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
+        '<button type="button" data-del="' + c.id + '" aria-label="' + esc(t.del) + ' ' + esc(c.name) + '">✕</button>');
       list.appendChild(li);
     });
     list.addEventListener("change", function (e) {
@@ -195,6 +204,8 @@
       BG.set({ custom: BG.get().custom.map(function (c) { if (c.id === id) c.on = e.target.checked; return c; }) });
     });
     list.addEventListener("click", function (e) {
+      var v = e.target.closest && e.target.closest("[data-view]");
+      if (v) { openPreview(v.getAttribute("data-view")); return; }
       var id = e.target.getAttribute("data-del"); if (!id) return;
       BG.set({ custom: BG.get().custom.filter(function (c) { return c.id !== id; }) }); render();
     });
@@ -219,7 +230,8 @@
         var tris = isObj ? trianglesFromOBJ(r.result) : trianglesFromSTL(r.result);
         var edges = featureEdges(tris);
         say("");
-        addCustom({ id: uid(), type: "3d", name: f.name.replace(/\.(stl|obj)$/i, "").slice(0, 40), label: "", data: edges, on: true });
+        var nid = uid();
+        if (addCustom({ id: nid, type: "3d", name: f.name.replace(/\.(stl|obj)$/i, "").slice(0, 40), label: "", data: edges, on: true })) openPreview(nid);
       } catch (err) { say(t.bad); }
     };
     r.onerror = function () { say(t.bad); };
@@ -236,6 +248,74 @@
       errorText: function () { return msgEl ? msgEl.textContent : ""; },
       onClose: function () { padBox = null; }
     });
+  }
+
+  /* ---------- model preview ---------- */
+  var viewBox = null;
+  function openPreview(id) {
+    var item = BG.get().custom.filter(function (c) { return c.id === id; })[0];
+    if (!item || !BG.drawPreview) return;
+    var t = L(), inst = BG.instFor(item), is3d = inst.mode === "edges" || inst.mode === "extrude";
+    if (viewBox) viewBox.close();
+    var box = el("div", { class: "bgp-pad bgp-view", role: "dialog", "aria-modal": "true", "aria-label": t.preview + ": " + item.name });
+    var info = item.type === "3d" ? (Array.isArray(item.data) ? item.data.length / 6 : item.data.e.length / 6) + " " + t.edges : "";
+    box.innerHTML = '<div class="bgp-pad-in"><div class="bgp-view-head"><h3>' + esc(item.name) + (info ? ' <small>' + esc(info) + '</small>' : '') + '</h3><button type="button" class="bgp-close" data-v="close" aria-label="' + esc(t.close) + '">✕</button></div>' +
+      '<p class="bgp-hint">' + esc(is3d ? t.previewHint : "") + '</p>' +
+      '<canvas class="bgp-view-canvas" width="640" height="420"></canvas>' +
+      '<div class="bgp-pad-row">' + (is3d ? '<label class="bgp-snap" style="margin-left:0"><input type="checkbox" id="bgp-autorot" checked> ' + esc(t.autorot) + '</label><button type="button" data-v="reset">' + esc(t.resetView) + '</button>' : '') + '</div></div>';
+    doc.body.appendChild(box);
+    var cvs = box.querySelector("canvas"), g = cvs.getContext("2d"), DPR = Math.min(root.devicePixelRatio || 1, 2);
+    var W = 640, H = 420;
+    cvs.width = W * DPR; cvs.height = H * DPR;
+    var view = { rot: 0.6, tilt: 0.7, zoom: 1 }, t0 = performance.now(), last = t0, running = true, dragP = null, pinch = null;
+    var pointers = {};
+    function frame(now) {
+      if (!running) return;
+      var dt = now - last; last = now;
+      var auto = box.querySelector("#bgp-autorot");
+      if (is3d && auto && auto.checked && !dragP) view.rot += dt / 1000 * 0.35;
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = "rgba(154,164,178,0.08)"; g.lineWidth = 1;
+      for (var x = 0; x <= W; x += 20) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+      for (var y = 0; y <= H; y += 20) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+      var size = Math.min(W, H) * (is3d ? 0.4 : 0.3) * view.zoom;
+      BG.drawPreview(g, inst, { x: is3d ? W * 0.45 : W / 2, y: H / 2 + (is3d ? 10 : 0), size: size, rot: view.rot, tilt: view.tilt, age: Math.min(now - t0, 4000), boost: 2.3 });
+      root.requestAnimationFrame(frame);
+    }
+    function close() { running = false; box.remove(); doc.removeEventListener("keydown", onKey); viewBox = null; }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    doc.addEventListener("keydown", onKey);
+    box.addEventListener("click", function (e) {
+      if (e.target === box) return close();
+      var a = e.target.closest && e.target.closest("[data-v]"); a = a && a.getAttribute("data-v");
+      if (a === "close") close();
+      else if (a === "reset") { view.rot = 0.6; view.tilt = 0.7; view.zoom = 1; }
+    });
+    if (is3d) {
+      cvs.addEventListener("pointerdown", function (e) { cvs.setPointerCapture(e.pointerId); pointers[e.pointerId] = [e.clientX, e.clientY]; dragP = [e.clientX, e.clientY]; });
+      cvs.addEventListener("pointermove", function (e) {
+        if (!pointers[e.pointerId]) return;
+        pointers[e.pointerId] = [e.clientX, e.clientY];
+        var ids = Object.keys(pointers);
+        if (ids.length === 2) {
+          var p1 = pointers[ids[0]], p2 = pointers[ids[1]], d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+          if (pinch) view.zoom = Math.max(0.4, Math.min(3, view.zoom * d / pinch));
+          pinch = d; return;
+        }
+        if (!dragP) return;
+        view.rot += (e.clientX - dragP[0]) * 0.01;
+        view.tilt = Math.max(-1.5, Math.min(1.5, view.tilt + (e.clientY - dragP[1]) * 0.01));
+        dragP = [e.clientX, e.clientY];
+      });
+      function up(e) { delete pointers[e.pointerId]; pinch = null; if (!Object.keys(pointers).length) dragP = null; }
+      cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
+      cvs.addEventListener("wheel", function (e) { e.preventDefault(); view.zoom = Math.max(0.4, Math.min(3, view.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
+    }
+    root.requestAnimationFrame(frame);
+    viewBox = { close: close, view: view };
+    root.__bgView = viewBox;
+    box.querySelector("[data-v=close]").focus();
   }
 
   /* ---------- open / close ---------- */
@@ -256,7 +336,7 @@
     doc.body.appendChild(panel);
     btn.addEventListener("click", function () { if (panel.hidden) openPanel(); else closePanel(); });
     panel.querySelector(".bgp-close").addEventListener("click", closePanel);
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden && !padBox) closePanel(); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden && !padBox && !viewBox) closePanel(); });
     root.addEventListener("hub:lang", function () {
       var tt = L(); btn.querySelector("span").textContent = tt.btn; btn.title = tt.title;
       if (!panel.hidden) render();
