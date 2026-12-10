@@ -344,3 +344,13 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 .bgp-solid legend { font-size: 13px; color: var(--accent); padding: 0 6px; }
 .bgp-pad-row.end { flex-wrap: wrap; }
 @media (max-width: 560px) { .bgp-solid { grid-template-columns: 1fr; } .bgp-pad-row.end button { flex: 1 1 auto; } }
+.bgp-list .bgp-name { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.bgp-list .bgp-name:hover { color: var(--accent); text-decoration: underline; }
+.bgp-list .bgp-eye { display: inline-flex; color: var(--text-2); }
+.bgp-list .bgp-eye svg { width: 18px; height: 18px; }
+.bgp-list .bgp-eye:hover { color: var(--accent); }
+.bgp-view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bgp-view-head small { color: var(--text-3); font: 12px var(--mono); font-weight: 400; }
+.bgp-view-canvas { width: 100%; aspect-ratio: 640 / 420; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; display: block; touch-action: none; cursor: grab; }
+.bgp-view-canvas:active { cursor: grabbing; }
+.cad-on .bgp-view-canvas { cursor: grab; }
