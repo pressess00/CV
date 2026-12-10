@@ -336,3 +336,11 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 .bgp-snap { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; color: var(--text-2); }
 .bgp-snap input { accent-color: var(--accent); }
 @media (max-width: 560px) { .bgp-tool span { display: none; } .bgp-tool { padding: 8px; } .bgp-pad-in { padding: 14px; } }
+.bgp-opts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; color: var(--text-2); }
+.bgp-opts label { display: inline-flex; align-items: center; gap: 6px; }
+.bgp-opts input[type=checkbox] { accent-color: var(--accent); }
+.bgp-sides input { width: 52px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 3px 6px; font: inherit; }
+.bgp-solid { border: 1px solid var(--line); border-radius: 8px; margin: 14px 0 0; padding: 4px 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.bgp-solid legend { font-size: 13px; color: var(--accent); padding: 0 6px; }
+.bgp-pad-row.end { flex-wrap: wrap; }
+@media (max-width: 560px) { .bgp-solid { grid-template-columns: 1fr; } .bgp-pad-row.end button { flex: 1 1 auto; } }

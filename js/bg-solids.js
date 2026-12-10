@@ -47,7 +47,10 @@
       list.push({
         id: c.id, custom: true,
         make: function () {
-          return c.type === "3d" ? { mode: "edges", edges: c.data, label: c.label || "" } : { mode: "strokes", strokes: c.data, label: c.label || "" };
+          if (c.type === "3d") return { mode: "edges", edges: c.data, label: c.label || "" };
+          if (c.type === "extrude") return { mode: "extrude", loops: c.data.loops, h: c.data.h, label: c.label || "", verticals: 8 };
+          if (c.data && c.data.v === 2) return { mode: "sketch", sk: c.data, label: c.label || "" };
+          return { mode: "strokes", strokes: c.data, label: c.label || "" };
         }
       });
     });
@@ -80,7 +83,7 @@
     items.push({
       id: def.id, inst: inst, x: x, y: y, size: size, t0: vt,
       rot: rnd(0, Math.PI * 2), spin: rnd(0.12, 0.25) * (Math.random() < 0.5 ? -1 : 1), tilt: rnd(0.55, 0.85),
-      life: inst.mode === "flat" || inst.mode === "strokes" ? rnd(8000, 10500) : rnd(9000, 12000)
+      life: inst.mode === "flat" || inst.mode === "strokes" || inst.mode === "sketch" ? rnd(8000, 10500) : rnd(9000, 12000)
     });
   }
 
@@ -215,6 +218,30 @@
     if (s.inst.label && la > 0) leader(s.x + U * 0.6, s.y - U * 0.6, s.x + U * 1.05, s.y - U * 1.1, s.inst.label, la);
   }
 
+  function drawSketch(s, age, a, fade) {
+    var d = s.inst.sk, U = s.size * 1.2, sk = ease(age / 2000), da = ease((age - 2100) / 700) * fade;
+    function P(p) { return [s.x + p[0] * U, s.y + p[1] * U]; }
+    var total = d.paths.reduce(function (t, l) { return t + l.length; }, 0), budget = Math.ceil(total * sk);
+    stroke(0.42 * a);
+    for (var i = 0; i < d.paths.length && budget > 1; i++) {
+      var pts = d.paths[i].map(P);
+      polyline(pts, Math.min(pts.length, budget), false);
+      budget -= pts.length;
+    }
+    if (da <= 0) return;
+    (d.axes || []).forEach(function (x) {
+      var A = P(x[0]), B = P(x[1]);
+      stroke(0.3 * da); ctx.setLineDash([12, 4, 2, 4]);
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.setLineDash([]);
+    });
+    (d.dims || []).forEach(function (m) { var A = P(m.a), B = P(m.b); dimLine(A[0], A[1], B[0], B[1], m.o * U, m.s, da); });
+    (d.rads || []).forEach(function (r) {
+      var C = P(r.c), R = r.r * U, px = C[0] + Math.cos(r.a) * R, py = C[1] + Math.sin(r.a) * R;
+      leader(px, py, C[0] + Math.cos(r.a) * (R + 22), C[1] + Math.sin(r.a) * (R + 22), r.s, da);
+    });
+    if (s.inst.label) { var lx = s.x + U * 1.05, ly = s.y - U * 1.15; text(s.inst.label, lx, ly, 0.6 * da); }
+  }
+
   function drawFlat(s, age, a, fade) {
     var f = s.inst, U = s.size * 0.9, x = s.x, y = s.y;
     var sk = ease(age / 1600), da = ease((age - 1700) / 700) * fade;
@@ -292,6 +319,7 @@
     if (m === "extrude") drawExtrude(s, age, a, fade);
     else if (m === "edges") drawEdges(s, age, a, fade);
     else if (m === "strokes") drawStrokes(s, age, a, fade);
+    else if (m === "sketch") drawSketch(s, age, a, fade);
     else drawFlat(s, age, a, fade);
     return true;
   }
