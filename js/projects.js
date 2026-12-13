@@ -118,6 +118,7 @@
     base({
       id: "jigsmith",
       name: "JigSmith",
+      createdAt: "10.10.2026",
       type: ["industrial", "software"],
       tags: ["Measurement", "Industrial", "Software"],
       status: "active",
