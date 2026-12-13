@@ -61,6 +61,7 @@
 
     base({
       id: "cmcmk-studio",
+      createdAt: "12.08.2026",
       name: "CMCMK Studio",
       type: ["software"],
       tags: ["Quality", "Measurement", "Data", "Software"],
@@ -88,6 +89,7 @@
     base({
       id: "measurement-control",
       name: "Measurement Control",
+      createdAt: "12.05.2026",
       type: ["software"],
       tags: ["Quality", "Measurement", "Software"],
       status: "active",
@@ -153,6 +155,7 @@
     base({
       id: "control-suite",
       name: "Control Suite",
+      createdAt: "12.06.2026",
       type: ["software"],
       tags: ["Quality", "Software"],
       status: "stable",
@@ -175,6 +178,7 @@
     base({
       id: "ops-manager",
       name: "Shift Ops Manager",
+      createdAt: "12.12.2026",
       type: ["software"],
       tags: ["Industrial", "Software"],
       status: "stable",
@@ -206,6 +210,7 @@
     base({
       id: "stopernaut",
       name: "StoperNaut",
+      createdAt: "02.12.2026",
       type: ["industrial", "software"],
       tags: ["Industrial", "Data", "Software"],
       status: "stable",
@@ -229,6 +234,7 @@
 
     base({
       id: "Jig-Obudowa",
+      createdAt: "11.11.2026",
       name: "Mini PC z płyty laptopa",
       type: ["hardware"],
       tags: ["Hardware"],
@@ -255,6 +261,7 @@
     base({
       id: "rp2040-screen",
       name: "Ekran biurkowy RP2040",
+      createdAt: "10.07.2026",
       type: ["hardware"],
       tags: ["Hardware"],
       status: "experimental",
