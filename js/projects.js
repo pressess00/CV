@@ -63,6 +63,7 @@
       id: "cmcmk-studio",
       createdAt: "12.08.2026",
       name: "CMCMK Studio",
+      images: [{ src: "assets/img/cmcmk/cmcmk.png", caption: { pl: "Analiza zdolności maszyny Cm/Cmk na dużych zbiorach danych.", en: "Machine capability (Cm/Cmk) analysis on large datasets." } }],
       type: ["software"],
       tags: ["Quality", "Measurement", "Data", "Software"],
       status: "active",
@@ -89,6 +90,7 @@
     base({
       id: "measurement-control",
       name: "Measurement Control",
+      images: [{ src: "", caption: { pl: "", en: "" } }],
       createdAt: "12.05.2026",
       type: ["software"],
       tags: ["Quality", "Measurement", "Software"],
@@ -180,6 +182,7 @@
     base({
       id: "ops-manager",
       name: "Shift Ops Manager",
+      images: [{ src: "assets/img/Ontrack/Ontrack.png", caption: { pl: "Organizer kierownika: checklista, otwarte punkty, personel.", en: "Manager's organizer: checklist, open points, staff." } }],
       createdAt: "12.12.2026",
       type: ["software"],
       tags: ["Industrial", "Software"],
@@ -212,6 +215,7 @@
     base({
       id: "stopernaut",
       name: "StoperNaut",
+      images: [{ src: "assets/img/stoper/stoper.png", caption: { pl: "Organizer kierownika: checklista, otwarte punkty, personel.", en: "Manager's organizer: checklist, open points, staff." } }],
       createdAt: "02.12.2026",
       type: ["industrial", "software"],
       tags: ["Industrial", "Data", "Software"],
@@ -238,6 +242,7 @@
       id: "Jig-Obudowa",
       createdAt: "11.11.2026",
       name: "Mini PC z płyty laptopa",
+      images: [{ src: "assets/img/jig-smith-obudowa/jig-smith-obudowa.png", caption: { pl: "Organizer kierownika: checklista, otwarte punkty, personel.", en: "Manager's organizer: checklist, open points, staff." } }],
       type: ["hardware"],
       tags: ["Hardware"],
       status: "experimental",
