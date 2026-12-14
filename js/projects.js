@@ -16,6 +16,7 @@
     base({
       id: "cmm-planner",
       name: "GD&T / CMM Measurement Planner",
+      images: [{ src: "assets/img/GD&T/GD&T.png", caption: { pl: "Plan pomiaru CMM i bazy z rysunku technicznego.", en: "CMM measurement plan and datums from a technical drawing." } }],
       type: ["ai", "industrial"],
       tags: ["Quality", "Measurement", "AI", "Industrial", "Software"],
       status: "active",
