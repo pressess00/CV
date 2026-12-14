@@ -57,25 +57,127 @@
     <section class="p-section" id="cpk">
       <div class="wrap">
         <p class="eyebrow">SPC</p>
-        <h2 data-t="cpkH">Zdolność procesu Cp / Cpk</h2>
-        <p class="muted" data-t="cpkLead"></p>
-        <div class="tl-cpk">
-          <div class="tl-input">
-            <label class="tl-field"><span data-t="data">Pomiary</span><textarea id="cpk-data" rows="10" spellcheck="false" placeholder="20,004&#10;19,998&#10;20,011"></textarea></label>
-            <div class="tl-limits">
-              <label class="tl-field"><span data-t="lsl">LSL</span><input id="cpk-lsl" type="text" inputmode="decimal"></label>
-              <label class="tl-field"><span data-t="usl">USL</span><input id="cpk-usl" type="text" inputmode="decimal"></label>
-            </div>
-            <div class="tl-btns"><button type="button" class="btn" id="cpk-sample" data-t="sample">Przykładowe dane</button><button type="button" class="btn ghost" id="cpk-clear" data-t="clear">Wyczyść</button></div>
+        <h2 data-c="h">Zdolność procesu Cp / Cpk</h2>
+        <p class="muted" data-c="lead"></p>
+        <div class="tl-tabs" role="tablist" aria-label="Cp / Cpk">
+          <button type="button" role="tab" id="tab-an" aria-selected="true" aria-controls="pane-an" data-c="tabAn">Analiza pomiarów</button>
+          <button type="button" role="tab" id="tab-gen" aria-selected="false" aria-controls="pane-gen" tabindex="-1" data-c="tabGen">Generator próbek</button>
+        </div>
+
+        <div id="pane-an" role="tabpanel" aria-labelledby="tab-an">
+          <div class="tl-toolbar">
+            <button type="button" class="btn ghost" id="cpk-new" data-c="newS">Nowe</button>
+            <label class="btn ghost"><span data-c="imp">Import CSV</span><input type="file" id="cpk-file" accept=".csv,text/csv" hidden></label>
+            <button type="button" class="btn ghost" id="cpk-export" data-c="exp">Eksport CSV</button>
+            <button type="button" class="btn ghost" id="cpk-pdf" data-c="pdf">Raport PDF</button>
+            <button type="button" class="btn ghost" id="cpk-sort" data-c="sort">Sortuj</button>
+            <button type="button" class="btn ghost" id="cpk-shuffle" data-c="shuffle">Mieszaj</button>
+            <button type="button" class="btn ghost" id="cpk-heatbtn" aria-pressed="false" data-c="heat">Mapa odchyleń</button>
+            <button type="button" class="btn" id="cpk-sample" data-c="sample">Przykład</button>
           </div>
-          <div class="tl-output">
-            <p class="tl-err" id="cpk-err" role="alert" hidden></p>
-            <p class="tl-warn" id="cpk-warn" hidden></p>
-            <div id="cpk-out" aria-live="polite"></div>
-            <canvas id="cpk-canvas" class="tl-canvas tl-hist" role="img" aria-label="Histogram"></canvas>
+          <p class="tl-pill" id="cpk-msg" role="status" hidden></p>
+          <details class="tl-study">
+            <summary data-c="study">Dane badania</summary>
+            <div class="tl-study-grid">
+              <label class="tl-field"><span data-c="studyName">Nazwa badania</span><input id="cpk-m-studyName" type="text"></label>
+              <label class="tl-field"><span data-c="partNumber">Nr części</span><input id="cpk-m-partNumber" type="text"></label>
+              <label class="tl-field"><span data-c="partName">Nazwa części</span><input id="cpk-m-partName" type="text"></label>
+              <label class="tl-field"><span data-c="characteristic">Charakterystyka</span><input id="cpk-m-characteristic" type="text"></label>
+              <label class="tl-field"><span data-c="sccc">SC / CC</span><select id="cpk-m-sccc"></select></label>
+              <label class="tl-field"><span data-c="customer">Klient</span><input id="cpk-m-customer" type="text"></label>
+              <label class="tl-field"><span data-c="project">Projekt</span><input id="cpk-m-project" type="text"></label>
+              <label class="tl-field"><span data-c="studyId">ID badania</span><input id="cpk-m-studyId" type="text" inputmode="numeric"></label>
+              <label class="tl-field"><span data-c="revision">Rewizja</span><input id="cpk-m-revision" type="text" inputmode="numeric" value="0"></label>
+            </div>
+          </details>
+          <div class="tl-cpk">
+            <div class="tl-input">
+              <label class="tl-field"><span><span data-c="data">Pomiary</span> <small class="tl-count" id="cpk-count">0 / 500</small></span><textarea id="cpk-data" rows="10" spellcheck="false" placeholder="20,004&#10;19,998&#10;20,011"></textarea></label>
+              <div class="tl-limits">
+                <label class="tl-field tl-span2"><span data-c="charType">Rodzaj tolerancji</span><select id="cpk-type"></select></label>
+                <label class="tl-field"><span data-c="lsl">LSL</span><input id="cpk-lsl" type="text" inputmode="decimal"></label>
+                <label class="tl-field"><span data-c="usl">USL</span><input id="cpk-usl" type="text" inputmode="decimal"></label>
+                <label class="tl-field"><span data-c="nominal">Nominał</span><input id="cpk-nom" type="text" inputmode="decimal"></label>
+                <label class="tl-field"><span data-c="cpTarget">Cel Cp</span><input id="cpk-tcp" type="text" inputmode="decimal" value="1,33"></label>
+                <label class="tl-field"><span data-c="cpkTarget">Cel Cpk</span><input id="cpk-tcpk" type="text" inputmode="decimal" value="1,33"></label>
+                <label class="tl-field"><span data-c="sampleTarget">Min. n</span><input id="cpk-tn" type="text" inputmode="numeric" value="30"></label>
+                <label class="tl-field tl-span2"><span data-c="pThreshold">Próg p</span><input id="cpk-tp" type="text" inputmode="decimal" value="0,05"></label>
+              </div>
+            </div>
+            <div class="tl-output">
+              <p class="tl-err" id="cpk-err" role="alert" hidden></p>
+              <div id="cpk-status" class="tl-statuses" aria-live="polite"></div>
+              <div id="cpk-out" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="tl-charts">
+            <figure><figcaption data-c="histT">Histogram</figcaption><canvas id="cpk-canvas" class="tl-canvas tl-hist" role="img" aria-label="Histogram"></canvas></figure>
+            <figure><figcaption data-c="runT">Karta I</figcaption><canvas id="cpk-run" class="tl-canvas tl-hist" role="img" aria-label="I chart"></canvas></figure>
+          </div>
+          <div class="tl-heat" id="cpk-heat" hidden><h3 data-c="heatT">Mapa odchyleń</h3><p class="tl-note" data-c="heatLegend"></p><div class="tl-heatgrid"></div></div>
+          <p class="tl-note" data-c="note"></p>
+        </div>
+
+        <div id="pane-gen" role="tabpanel" aria-labelledby="tab-gen" hidden>
+          <p class="muted" data-g="intro"></p>
+          <div class="tl-gen">
+            <div class="tl-panel">
+              <h3 data-g="set">Ustaw cel</h3>
+              <div class="tl-genform">
+                <label class="tl-field tl-span2"><span data-g="cpk">Docelowe Cpk</span>
+                  <span class="tl-inline"><input id="g-cpk" type="text" inputmode="decimal" value="1,33"><span class="tl-chips" id="g-chips" role="group" aria-label="Cpk"><button type="button" data-v="1.00">1,00</button><button type="button" data-v="1.33">1,33</button><button type="button" data-v="1.67">1,67</button><button type="button" data-v="2.00">2,00</button></span></span></label>
+                <label class="tl-field"><span data-g="lsl">LSL</span><input id="g-lsl" type="text" inputmode="decimal" value="9,950"></label>
+                <label class="tl-field"><span data-g="usl">USL</span><input id="g-usl" type="text" inputmode="decimal" value="10,050"></label>
+                <label class="tl-field"><span data-g="mean">Średnia</span><span class="tl-inline"><input id="g-mean" type="text" inputmode="decimal" value="10,000"><button type="button" class="tl-mini" id="g-center" data-g="center">Środek</button></span></label>
+                <label class="tl-field"><span data-g="dec">Miejsca po przecinku</span><select id="g-dec"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+                <label class="tl-field"><span data-g="ppk">Docelowe Ppk</span><input id="g-ppk" type="text" inputmode="decimal"></label>
+                <label class="tl-field"><span data-g="seed">Numer zestawu</span><span class="tl-inline"><input id="g-seed" type="text" inputmode="numeric" value="2026"><button type="button" class="tl-mini" id="g-reroll" data-g="reroll">Losuj</button></span></label>
+              </div>
+              <p class="tl-note" data-g="hint"></p>
+            </div>
+            <div class="tl-panel" id="g-result">
+              <h3 data-g="result">Wynik zestawu</h3>
+              <p class="tl-err" id="g-err" role="alert" hidden></p>
+              <p class="tl-warn" id="g-warn" hidden></p>
+              <div class="tl-readout">
+                <div><span>Cpk</span><b id="g-rcpk">–</b><small id="g-rcpkt"></small></div>
+                <div><span>Ppk</span><b id="g-rppk">–</b><small id="g-rppkt"></small></div>
+                <div><span>Cp</span><b id="g-rcp">–</b><small id="g-rcpt"></small></div>
+              </div>
+              <div class="tl-pills" id="g-pills"></div>
+              <dl class="tl-stats" id="g-facts"></dl>
+              <p class="tl-note" id="g-note"></p>
+              <div class="tl-btns">
+                <button type="button" class="btn" id="g-toan" data-g="toAn">Przenieś do analizy</button>
+                <button type="button" class="btn ghost" id="g-csv" data-g="csv">Pobierz CSV</button>
+              </div>
+            </div>
+          </div>
+          <div class="tl-gen2">
+            <div class="tl-panel" id="g-data">
+              <h3 data-g="data">Dane</h3>
+              <div class="tl-btns">
+                <button type="button" class="btn ghost" id="g-rows" data-g="copyRows">Kopiuj 25 × 5</button>
+                <button type="button" class="btn ghost" id="g-col" data-g="copyCol">Kopiuj kolumnę</button>
+                <span class="tl-seg" role="group"><button type="button" id="g-sepc" aria-pressed="true" data-g="comma">Przecinek</button><button type="button" id="g-sepd" aria-pressed="false" data-g="dot">Kropka</button></span>
+              </div>
+              <p class="tl-note" id="g-copymsg" role="status"></p>
+              <textarea id="g-copyarea" readonly hidden aria-label="copy"></textarea>
+              <div class="tl-tscroll"><table id="g-table" class="tl-table"><thead></thead><tbody></tbody></table></div>
+            </div>
+            <div class="tl-panel" id="g-check">
+              <h3 data-g="check">Porównaj z innym programem</h3>
+              <label class="tl-field"><span data-g="theirs">Wynik z innego programu</span><input id="g-theirs" type="text" inputmode="decimal"></label>
+              <p id="g-verdict" role="status"></p>
+              <div class="tl-tscroll"><table id="g-methods" class="tl-table tl-methods"><thead></thead><tbody></tbody></table></div>
+              <ul class="tl-notes" id="g-notes"></ul>
+            </div>
+          </div>
+          <div class="tl-charts">
+            <figure><figcaption data-g="histT">Histogram</figcaption><canvas id="g-hist" class="tl-canvas tl-hist" role="img" aria-label="Histogram"></canvas></figure>
+            <figure><figcaption data-g="runT">Karta I</figcaption><canvas id="g-run" class="tl-canvas tl-hist" role="img" aria-label="I chart"></canvas></figure>
           </div>
         </div>
-        <p class="tl-note" data-t="cpkNote"></p>
       </div>
     </section>
   </main>
@@ -86,9 +188,13 @@
   
   
   <script src="js/iso286.js?v=8"></script>
-  <script src="js/spc.js?v=8"></script>
+  <script src="js/spc.js?v=9"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/tools-page.js?v=8"></script>
+  <script src="js/tools-page.js?v=9"></script>
+  <script src="js/spc-charts.js?v=9"></script>
+  <script src="js/cpk-gen.js?v=9"></script>
+  <script src="js/tools-cpk.js?v=9"></script>
+  <script src="js/tools-gen.js?v=9"></script>
   <script src="js/bg-shapes.js?v=8"></script>
   <script src="js/bg-solids.js?v=8"></script>
   <script src="js/bg-pad.js?v=8"></script>

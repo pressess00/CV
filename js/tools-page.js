@@ -160,95 +160,6 @@
     });
   }
 
-  /* ---------------- Cp / Cpk ---------------- */
-  function sample() {
-    var seed = 7; function r() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var out = [];
-    for (var i = 0; i < 50; i++) {
-      var u1 = r(), u2 = r(), z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-      var v = (20.004 + z * 0.006).toFixed(3);
-      out.push(lang() === "pl" ? v.replace(".", ",") : v);
-    }
-    $("#cpk-data").value = out.join("\n");
-    $("#cpk-lsl").value = lang() === "pl" ? "19,97" : "19.97";
-    $("#cpk-usl").value = lang() === "pl" ? "20,03" : "20.03";
-    calcCpk();
-  }
-  function verdict(v) {
-    var t = L();
-    if (v === null) return ["", ""];
-    if (v >= 1.67) return ["great", t.verdict.great];
-    if (v >= 1.33) return ["ok", t.verdict.ok];
-    if (v >= 1) return ["weak", t.verdict.weak];
-    return ["bad", t.verdict.bad];
-  }
-  function calcCpk() {
-    var t = L(), vals = SPC.parse($("#cpk-data").value), lsl = num($("#cpk-lsl")), usl = num($("#cpk-usl"));
-    var err = $("#cpk-err"), warn = $("#cpk-warn"), out = $("#cpk-out");
-    function fail(m) { err.textContent = m; err.hidden = false; out.hidden = true; warn.hidden = true; drawHist(null); }
-    if (vals.length < 2) return fail(t.needData);
-    if (lsl === null && usl === null) return fail(t.needLimit);
-    if (lsl !== null && usl !== null && usl <= lsl) return fail(t.limitsErr);
-    var r = SPC.analyze(vals, lsl, usl), dec = Math.max(3, decimals(vals));
-    err.hidden = true;
-    warn.textContent = t.fewData; warn.hidden = r.n >= 25;
-    function card(id, label, v, big) {
-      var vd = big ? verdict(v) : ["", ""];
-      return '<div class="tl-card ' + (vd[0] ? "tl-" + vd[0] : "") + '" id="' + id + '"><span>' + label + '</span><b>' + fmt(v, 2) + '</b>' + (vd[1] ? '<em>' + vd[1] + '</em>' : '') + '</div>';
-    }
-    out.innerHTML = '<div class="tl-cards">' + card("cpk-cp", "Cp", r.cp, true) + card("cpk-cpk", "Cpk", r.cpk, true) + card("cpk-pp", "Pp", r.pp, true) + card("cpk-ppk", "Ppk", r.ppk, true) + '</div>' +
-      '<dl class="tl-stats">' +
-      '<dt>' + t.n + '</dt><dd id="cpk-n">' + r.n + '</dd>' +
-      '<dt>' + t.mean + '</dt><dd>' + fmt(r.mean, dec + 1) + '</dd>' +
-      '<dt>' + t.s + '</dt><dd>' + fmt(r.s, dec + 1) + '</dd>' +
-      '<dt>' + t.sw + '</dt><dd>' + fmt(r.sw, dec + 1) + '</dd>' +
-      '<dt>' + t.range + '</dt><dd>' + fmt(r.min, dec) + ' / ' + fmt(r.max, dec) + '</dd>' +
-      '<dt>' + t.ppm + '</dt><dd>' + (r.ppm === null ? "—" : fmt(r.ppm, r.ppm < 10 ? 2 : 0) + " " + t.ppmUnit) + '</dd>' +
-      '<dt>' + t.nok + '</dt><dd id="cpk-nok">' + r.nok + '</dd></dl>';
-    out.hidden = false;
-    drawHist(vals, r, lsl, usl, dec);
-  }
-  function decimals(v) { var m = 0; v.forEach(function (x) { var s = String(x), i = s.indexOf("."); if (i >= 0) m = Math.max(m, s.length - i - 1); }); return Math.min(m, 4); }
-
-  function drawHist(v, r, lsl, usl, dec) {
-    var c = $("#cpk-canvas"), cv = setupCanvas(c), g = cv.g, w = cv.w, h = cv.h;
-    if (!v) return;
-    var lo = Math.min(r.min, lsl === null ? r.min : lsl, r.mean - 3.5 * r.s), hi = Math.max(r.max, usl === null ? r.max : usl, r.mean + 3.5 * r.s);
-    var span = hi - lo || 1; lo -= span * 0.05; hi += span * 0.05;
-    var bins = Math.max(6, Math.min(25, Math.round(Math.sqrt(v.length)) + 2));
-    var bmin = r.min, bw = (r.max - r.min) / bins || span / bins, counts = new Array(bins).fill(0);
-    v.forEach(function (x) { var i = Math.min(bins - 1, Math.floor((x - bmin) / bw)); counts[i]++; });
-    var pdfPeak = 1 / (r.s * Math.sqrt(2 * Math.PI)) * v.length * bw;
-    var top = Math.max(Math.max.apply(null, counts), r.s > 0 ? pdfPeak : 0) * 1.15;
-    var L0 = 40, R0 = w - 12, T0 = 14, B0 = h - 28;
-    function X(x) { return L0 + (x - lo) / (hi - lo) * (R0 - L0); }
-    function Y(c) { return B0 - c / top * (B0 - T0); }
-    g.strokeStyle = "rgba(154,164,178,0.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(L0, B0); g.lineTo(R0, B0); g.stroke();
-    g.fillStyle = "rgba(34,211,238,0.28)"; g.strokeStyle = "rgba(34,211,238,0.9)";
-    counts.forEach(function (n, i) {
-      if (!n) return;
-      var x1 = X(bmin + i * bw), x2 = X(bmin + (i + 1) * bw);
-      g.fillRect(x1 + 1, Y(n), x2 - x1 - 2, B0 - Y(n)); g.strokeRect(x1 + 1, Y(n), x2 - x1 - 2, B0 - Y(n));
-    });
-    if (r.s > 0) {
-      g.strokeStyle = "#e6e9ee"; g.lineWidth = 1.5; g.beginPath();
-      for (var i = 0; i <= 120; i++) {
-        var x = lo + (hi - lo) * i / 120, y = Math.exp(-0.5 * Math.pow((x - r.mean) / r.s, 2)) / (r.s * Math.sqrt(2 * Math.PI)) * v.length * bw;
-        if (i) g.lineTo(X(x), Y(y)); else g.moveTo(X(x), Y(y));
-      }
-      g.stroke();
-    }
-    g.font = "11px ui-monospace, Consolas, monospace"; g.textAlign = "center";
-    function vline(x, color, label, dash) {
-      g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 1.5; g.setLineDash(dash || []);
-      g.beginPath(); g.moveTo(X(x), T0 - 4); g.lineTo(X(x), B0); g.stroke(); g.setLineDash([]);
-      g.fillText(label, X(x), B0 + 16);
-    }
-    if (lsl !== null) vline(lsl, "#f87171", "LSL " + fmt(lsl, dec));
-    if (usl !== null) vline(usl, "#f87171", "USL " + fmt(usl, dec));
-    vline(r.mean, "#34d399", "x̄ " + fmt(r.mean, dec + 1), [4, 3]);
-  }
-
   /* ---------------- page ---------------- */
   function texts() {
     var t = L();
@@ -259,22 +170,20 @@
   var timer = null;
   function deb(fn) { return function () { clearTimeout(timer); timer = setTimeout(fn, 120); }; }
 
+  root.TOOLS = { lang: lang, fmt: fmt, num: num, esc: esc, setupCanvas: setupCanvas };
+
   function init() {
     if (I18N) { I18N.bindChrome(); I18N.applyText(); }
     fillSelects(); texts(); syncControls(); $("#fit-code").value = codeText(); calcFit();
     $("#fit-code").addEventListener("input", deb(fromCode));
     ["#fit-d", "#fit-hole-l", "#fit-hole-g", "#fit-shaft-l", "#fit-shaft-g"].forEach(function (s) { $(s).addEventListener(s === "#fit-d" ? "input" : "change", deb(fromControls)); });
-    ["#cpk-data", "#cpk-lsl", "#cpk-usl"].forEach(function (s) { $(s).addEventListener("input", deb(calcCpk)); });
-    $("#cpk-sample").addEventListener("click", sample);
-    $("#cpk-clear").addEventListener("click", function () { $("#cpk-data").value = ""; calcCpk(); });
     root.addEventListener("hub:lang", function () {
       if (I18N) I18N.applyText();
       var hv = $("#fit-hole-l").value, sv = $("#fit-shaft-l").value;
       fillSelects(); texts(); syncControls(); $("#fit-hole-l").value = hv; $("#fit-shaft-l").value = sv; $("#fit-code").value = codeText();
-      calcFit(); calcCpk();
+      calcFit();
     });
-    root.addEventListener("resize", deb(function () { calcFit(); calcCpk(); }));
-    calcCpk();
+    root.addEventListener("resize", deb(calcFit));
     var y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
   }
   init();
