@@ -120,6 +120,7 @@
     base({
       id: "jigsmith",
       name: "JigSmith",
+      images: [{ src: "assets/img/jigsmith/jigsmith.png", caption: { pl: "Generator modułowych przyrządów pomiarowych do druku 3D.", en: "Generator of modular 3D-printable measuring fixtures." } }],
       createdAt: "10.10.2026",
       type: ["industrial", "software"],
       tags: ["Measurement", "Industrial", "Software"],
@@ -155,6 +156,7 @@
     base({
       id: "control-suite",
       name: "Control Suite",
+      images: [{ src: "assets/img/control-suite/controlsuite.png", caption: { pl: "Pulpit z aplikacjami jakościowymi", en: "A dashboard with high-quality applications" } }],
       createdAt: "12.06.2026",
       type: ["software"],
       tags: ["Quality", "Software"],
