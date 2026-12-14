@@ -14,6 +14,58 @@
 
   return [
     base({
+      id: "cpk-tool",
+      name: "Cp / Cpk – analiza i generator próbek",
+      images: [{ src: "assets/img/cpk/cpk.webp", alt: { pl: "Histogram i karta I-MR z narzędzia Cp/Cpk", en: "Histogram and I-MR chart from the Cp/Cpk tool" }, caption: { pl: "Histogram z krzywą normalną i karta wartości indywidualnych.", en: "Histogram with normal curve and individuals chart." } }],
+      type: ["software"],
+      tags: ["Quality", "Measurement", "Data", "Software"],
+      status: "stable",
+      featured: true,
+      order: 1,
+      technologies: ["JavaScript", "SPC", "Anderson-Darling", "I-MR"],
+      links: { demo: "tools.html#cpk", github: null, download: null, docs: null },
+      short: { pl: "Zdolność procesu Cp, Cpk, Pp, Ppk z oceną normalności i stabilności.", en: "Process capability Cp, Cpk, Pp, Ppk with normality and stability checks." },
+      description: {
+        pl: "Narzędzie do oceny zdolności procesu: wklejasz pomiary i od razu widzisz Cp, Cpk, Pp, Ppk, histogram, kartę I-MR, test normalności i ocenę względem celu. Generator tworzy dane testowe pod zadane Cpk, żeby sprawdzić, czy inny program liczy poprawnie.",
+        en: "A process capability tool: paste measurements and immediately see Cp, Cpk, Pp, Ppk, a histogram, an I-MR chart, a normality test and a verdict against the target. The generator creates test data for a given Cpk to check whether another program calculates correctly."
+      },
+      sections: {
+        problem: { pl: "Ocena zdolności procesu wymaga wielu kroków i łatwo pomylić sigmę krótkoterminową z całkowitą.", en: "Assessing process capability takes many steps and it's easy to mix up short-term and overall sigma." },
+        solution: { pl: "Jedno narzędzie w przeglądarce: analiza pomiarów, raport PDF, import i eksport CSV oraz generator danych testowych z pięcioma metodami sigmy.", en: "One browser tool: measurement analysis, PDF report, CSV import and export, and a test-data generator with five sigma methods." },
+        features: [
+          { pl: "Tolerancja dwustronna i jednostronna, do 500 pomiarów", en: "Bilateral and one-sided tolerance, up to 500 values" },
+          { pl: "Normalność Anderson-Darling, stabilność wg reguł karty I-MR", en: "Anderson-Darling normality, I-MR stability rules" },
+          { pl: "Generator 125 próbek pod zadane Cpk i Ppk", en: "Generator of 125 samples for a target Cpk and Ppk" },
+          { pl: "Eksport CSV i raport PDF", en: "CSV export and PDF report" }
+        ]
+      }
+    }),
+
+    base({
+      id: "cad-background",
+      name: "Tło CAD i edytor szkiców",
+      type: ["software"],
+      tags: ["Software"],
+      status: "beta",
+      lab: true,
+      order: 20,
+      technologies: ["JavaScript", "Canvas 2D", "STL / OBJ"],
+      links: { demo: "index.html#cad", github: null, download: null, docs: null },
+      short: { pl: "Animowane bryły i szkice w tle strony, mały edytor CAD 2D i podgląd STL.", en: "Animated solids and sketches behind the site, a small 2D CAD editor and an STL viewer." },
+      description: {
+        pl: "Tło tej strony: bryły i szkice z wymiarami rysowane na żywo. Można narysować własny szkic w edytorze z łapaniem punktów, osią symetrii, wymiarami i zamianą na bryłę albo wczytać model STL / OBJ i obejrzeć go w podglądzie.",
+        en: "The background of this site: solids and dimensioned sketches drawn live. You can draw your own sketch in an editor with point snapping, a symmetry axis, dimensions and extrusion to a solid, or load an STL / OBJ model and view it."
+      },
+      sections: {
+        features: [
+          { pl: "20 kształtów: bryły, profile, szkice z wymiarami, ramka tolerancji", en: "20 shapes: solids, profiles, dimensioned sketches, tolerance frame" },
+          { pl: "Edytor szkiców: linia, łuk, okrąg, wielokąt, wymiar, oś symetrii", en: "Sketch editor: line, arc, circle, polygon, dimension, symmetry axis" },
+          { pl: "Wczytywanie STL / OBJ z obracanym podglądem", en: "STL / OBJ import with a rotating preview" }
+        ]
+      }
+    }),
+
+    base({
       id: "cmm-planner",
       name: "GD&T / CMM Measurement Planner",
       images: [{ src: "assets/img/GD&T/GD&T.png", caption: { pl: "Plan pomiaru CMM i bazy z rysunku technicznego.", en: "CMM measurement plan and datums from a technical drawing." } }],
@@ -21,7 +73,7 @@
       tags: ["Quality", "Measurement", "AI", "Industrial", "Software"],
       status: "active",
       featured: true,
-      order: 5,
+      order: 4,
       technologies: ["eDOCr2", "Ollama", "Local AI", "Docker", "ISO GPS / GD&T"],
       short: { pl: "Plan pomiaru CMM i bazy z rysunku technicznego.", en: "CMM measurement plan and datums from a technical drawing." },
       description: {
@@ -69,7 +121,7 @@
       tags: ["Quality", "Measurement", "Data", "Software"],
       status: "active",
       featured: false,
-      order: 2,
+      order: 6,
       short: { pl: "Analiza zdolności maszyny Cm/Cmk na dużych zbiorach danych.", en: "Machine capability (Cm/Cmk) analysis on large datasets." },
       description: {
         pl: "Moduł do analizy zdolności maszyny (Cm/Cmk) na danych z produkcji. Działa jako dodatek do aplikacji Control Suite.",
@@ -97,7 +149,7 @@
       tags: ["Quality", "Measurement", "Software"],
       status: "stable",
       featured: false,
-      order: 3,
+      order: 7,
       technologies: ["HTML", "JavaScript"],
       short: { pl: "Ewidencja przyrządów pomiarowych, wzorcowań i MSA.", en: "Measuring equipment, calibration and MSA records." },
       description: {
@@ -129,7 +181,7 @@
       tags: ["Measurement", "Industrial", "Software"],
       status: "stable",
       featured: true,
-      order: 4,
+      order: 2,
       links: { demo: "demos/jigsmith/index-4.html", github: null, download: null, docs: null },
       technologies: ["3D", "Druk 3D / 3D printing"],
       short: { pl: "Generator modułowych przyrządów pomiarowych do druku 3D.", en: "Generator of modular 3D-printable measuring fixtures." },
@@ -164,8 +216,8 @@
       type: ["software"],
       tags: ["Quality", "Software"],
       status: "stable",
-      featured: true,
-      order: 1,
+      featured: false,
+      order: 5,
       technologies: ["Go"],
       short: { pl: "Platforma z dodatkami dla jakości i produkcji.", en: "A platform with add-ons for quality and production." },
       description: {
@@ -189,7 +241,7 @@
       tags: ["Industrial", "Software"],
       status: "stable",
       featured: true,
-      order: 6,
+      order: 3,
       links: { demo: "demos/ops-manager/index-5.html", github: null, download: null, docs: null },
 
       short: { pl: "Organizer kierownika: checklista, otwarte punkty, personel.", en: "Manager's organizer: checklist, open points, staff." },
@@ -221,7 +273,8 @@
       type: ["industrial", "software"],
       tags: ["Industrial", "Data", "Software"],
       status: "stable",
-      order: 7,
+      featured: false,
+      order: 8,
       links: { demo: "demos/stopernaut/index-7.html", github: null, download: null, docs: null },
       technologies: ["HTML", "JavaScript"],
       short: { pl: "Stoper na telefon do pomiaru czasów procesów na linii.", en: "Phone stopwatch for timing processes on a production line." },

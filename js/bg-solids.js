@@ -69,12 +69,12 @@
     var avail = pool().filter(function (s) { return active.indexOf(s.id) === -1; });
     if (!avail.length) return;
     var many = settings.count > 3;
-    var size = (W < 760 ? rnd(34, 50) : rnd(46, 82)) * (settings.count > 5 ? 0.75 : many ? 0.85 : 1);
+    var size = (W < 760 ? rnd(52, 78) : rnd(80, 135)) * (settings.count > 5 ? 0.7 : many ? 0.82 : 1);
     var tries = 0, x, y, ok;
     do {
-      x = W >= 1000 && !many ? rnd(W * 0.58, W - size * 1.8) : rnd(size * 1.8, W - size * 1.8);
+      x = W >= 1000 && !many && Math.random() < 0.6 ? rnd(W * 0.52, W - size * 1.6) : rnd(size * 1.6, W - size * 1.6);
       y = rnd(size * 1.6 + 60, H - size * 1.6);
-      ok = items.every(function (s) { return Math.hypot(s.x - x, s.y - y) > (s.size + size) * 2.1; });
+      ok = items.every(function (s) { return Math.hypot(s.x - x, s.y - y) > (s.size + size) * 1.8; });
     } while (!ok && ++tries < 40);
     if (!ok) return;
     var def = avail[Math.floor(Math.random() * avail.length)];

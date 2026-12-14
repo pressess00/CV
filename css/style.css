@@ -495,3 +495,30 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
   body.print-cpk .tl-charts { grid-template-columns: 1fr 1fr; break-inside: avoid; }
   body.print-cpk .tl-heat { display: block !important; break-before: auto; }
 }
+
+/* recruiter pass: frosted cards over the animated background */
+.card, .stat, .panel, .tl-panel, .tl-zone, .tl-card, .tl-stats, .tl-study, .tl-fit, .list li, .roadmap li, .arch div, .lab .card {
+  background: rgba(21, 26, 33, 0.62);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  backdrop-filter: blur(12px) saturate(120%);
+}
+.stats { background: transparent; border: 0; gap: 10px; }
+.stat { border: 1px solid var(--line-soft); border-radius: var(--radius); }
+.card-visual { background: rgba(11, 18, 32, 0.55); }
+.lab { background: rgba(11, 18, 32, 0.35); }
+@media (max-width: 760px) {
+  .card, .stat, .panel, .tl-panel, .tl-zone, .tl-card, .tl-stats, .tl-study, .tl-fit, .list li, .roadmap li, .arch div, .lab .card {
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+}
+#cad-cursor.on-card .cad-box { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: transparent; border: 2px solid var(--accent); }
+.bgp-open { padding: 6px 8px; }
+.bgp-open .bgp-open-l { display: none; }
+@media (max-width: 760px) { .bgp-open .bgp-open-l { display: inline; } }
+.bgp-head-top { margin: 18px 0 0; }
+.bgp-page { padding-top: 6px; }
+.bgp-page .bgp-row { border-bottom: 0; }
+.bgp-mine summary { cursor: pointer; list-style: none; }
+.bgp-mine summary::-webkit-details-marker { display: none; }
+.bgp-mine summary h3::before { content: "▸ "; color: var(--text-3); }
+.bgp-mine[open] summary h3::before { content: "▾ "; }

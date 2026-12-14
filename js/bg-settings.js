@@ -6,7 +6,7 @@
 
   var T = {
     pl: {
-      btn: "Tło", title: "Ustawienia tła", on: "Animacja tła", count: "Elementów naraz", speed: "Tempo",
+      btn: "Ustawienia", title: "Ustawienia strony", page: "Strona", stats: "Pokaż statystyki projektów", bgH: "Tło", on: "Animacja tła", count: "Elementów naraz", speed: "Tempo",
       shapes: "Kształty", all: "Wszystkie", none: "Żadne", mine: "Twoje rysunki", draw: "Narysuj 2D", load3d: "Wczytaj 3D (STL / OBJ)",
       empty: "Brak. Narysuj szkic albo wczytaj model.", del: "Usuń", reset: "Przywróć domyślne", close: "Zamknij",
       note: "Ustawienia i rysunki zapisują się tylko w tej przeglądarce.",
@@ -18,7 +18,7 @@
       emptyPad: "Najpierw coś narysuj.", max: "Maksymalnie 12 własnych rysunków.", preview: "Podgląd", show: "Pokazuj w tle:", autorot: "Obracaj", resetView: "Widok domyślny", previewHint: "Przeciągnij, żeby obrócić. Kółko myszy lub dwa palce – przybliżenie.", edges: "krawędzi", slow: "wolno", fast: "szybko"
     },
     en: {
-      btn: "Background", title: "Background settings", on: "Background animation", count: "Items at once", speed: "Speed",
+      btn: "Settings", title: "Site settings", page: "Page", stats: "Show project statistics", bgH: "Background", on: "Background animation", count: "Items at once", speed: "Speed",
       shapes: "Shapes", all: "All", none: "None", mine: "Your drawings", draw: "Draw 2D", load3d: "Load 3D (STL / OBJ)",
       empty: "None yet. Draw a sketch or load a model.", del: "Delete", reset: "Restore defaults", close: "Close",
       note: "Settings and drawings are saved in this browser only.",
@@ -121,8 +121,14 @@
   }
   root.HubBGImport = { trianglesFromSTL: trianglesFromSTL, trianglesFromOBJ: trianglesFromOBJ, featureEdges: featureEdges };
 
+  /* ---------- page options (statystyki) ---------- */
+  var UIKEY = "hub-ui-v1";
+  function uiGet() { try { return JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function uiSet(o) { try { localStorage.setItem(UIKEY, JSON.stringify(o)); } catch (e) { /* brak zapisu */ } }
+  function applyStats() { var st = doc.getElementById("stats"); if (st) st.hidden = !uiGet().stats; }
+
   /* ---------- UI ---------- */
-  var panel, padBox, btn, msgEl;
+  var panel, padBox, btn, msgEl, mineOpen = false;
 
   function addCustom(item) {
     var s = BG.get();
@@ -143,6 +149,13 @@
     panel.querySelector(".bgp-close").setAttribute("aria-label", t.close);
     var body = panel.querySelector(".bgp-body");
     body.innerHTML = "";
+
+    var pageSec = el("div", { class: "bgp-section bgp-page" }, '<div class="bgp-head"><h3>' + esc(t.page) + '</h3></div>');
+    var stl = el("label", { class: "bgp-row bgp-switch" }, '<span>' + esc(t.stats) + '</span><input type="checkbox" id="bgp-stats"' + (uiGet().stats ? " checked" : "") + '><i aria-hidden="true"></i>');
+    stl.querySelector("input").addEventListener("change", function (e) { var o = uiGet(); o.stats = e.target.checked; uiSet(o); applyStats(); });
+    pageSec.appendChild(stl);
+    body.appendChild(pageSec);
+    body.appendChild(el("div", { class: "bgp-head bgp-head-top" }, '<h3>' + esc(t.bgH) + '</h3>'));
 
     var on = el("label", { class: "bgp-row bgp-switch" }, '<span>' + esc(t.on) + '</span><input type="checkbox" id="bgp-on"' + (s.on ? " checked" : "") + '><i aria-hidden="true"></i>');
     on.querySelector("input").addEventListener("change", function (e) { BG.set({ on: e.target.checked }); render(); });
@@ -178,8 +191,10 @@
     sh.appendChild(grid);
     body.appendChild(sh);
 
-    var mine = el("div", { class: "bgp-section" + (dis ? " bgp-dim" : "") });
-    mine.appendChild(el("div", { class: "bgp-head" }, '<h3>' + esc(t.mine) + '</h3>'));
+    var mine = el("details", { class: "bgp-section bgp-mine" + (dis ? " bgp-dim" : ""), id: "bgp-mine" });
+    if (mineOpen) mine.setAttribute("open", "");
+    mine.addEventListener("toggle", function () { mineOpen = mine.open; });
+    mine.appendChild(el("summary", { class: "bgp-head" }, '<h3>' + esc(t.mine) + '</h3>'));
     var actions = el("div", { class: "bgp-actions" });
     var drawBtn = el("button", { type: "button", class: "bgp-btn", id: "bgp-draw" }, "✎ " + esc(t.draw));
     drawBtn.addEventListener("click", openPad);
@@ -328,7 +343,8 @@
   function mount() {
     var t = L();
     btn = el("button", { type: "button", class: "bgp-open", id: "bg-settings-btn", "aria-expanded": "false", "aria-controls": "bg-panel", title: t.title },
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>' + esc(t.btn) + '</span>');
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="bgp-open-l">' + esc(t.btn) + '</span>');
+    btn.setAttribute("aria-label", t.title);
     var links = doc.getElementById("nav-links");
     if (links) { var li = el("li"); li.appendChild(btn); links.insertBefore(li, links.lastElementChild); }
     else { btn.classList.add("bgp-float"); doc.body.appendChild(btn); }
@@ -338,9 +354,13 @@
     panel.querySelector(".bgp-close").addEventListener("click", closePanel);
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden && !padBox && !viewBox) closePanel(); });
     root.addEventListener("hub:lang", function () {
-      var tt = L(); btn.querySelector("span").textContent = tt.btn; btn.title = tt.title;
+      var tt = L(); btn.querySelector("span").textContent = tt.btn; btn.title = tt.title; btn.setAttribute("aria-label", tt.title);
       if (!panel.hidden) render();
     });
   }
   mount();
+  applyStats();
+  function openCad() { if (/^#cad$/.test(root.location.hash)) { mineOpen = true; if (panel.hidden) openPanel(); else render(); var m = doc.getElementById("bgp-mine"); if (m) m.scrollIntoView({ block: "start" }); } }
+  root.addEventListener("hashchange", openCad);
+  openCad();
 })(window);
