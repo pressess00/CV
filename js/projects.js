@@ -173,6 +173,71 @@
     }),
 
     base({
+      id: "pomiarownik",
+      name: "Pomiarownik",
+      images: [{ src: "assets/img/pomiarownik/pomiarownik.webp", alt: { pl: "Pomiarownik – lista zleceń do zmierzenia z osią terminów", en: "Pomiarownik – list of measurement orders with a due-date timeline" }, caption: { pl: "Lista zleceń: zaległe, ten tydzień, później. Dane przykładowe.", en: "Order list: overdue, this week, later. Sample data." } }],
+      type: ["software"],
+      tags: ["Quality", "Measurement", "Software"],
+      status: "stable",
+      featured: false,
+      order: 9,
+      technologies: ["HTML", "JavaScript"],
+      short: { pl: "Zlecenia pomiarów, raporty, rysunki i modele 3D w jednym miejscu.", en: "Measurement orders, reports, drawings and 3D models in one place." },
+      description: {
+        pl: "Organizer dla osoby wykonującej pomiary: kto zlecił, co zmierzyć i na kiedy. Po pomiarze raport i notatka trafiają do folderu projektu, a rysunki i modele 3D są trzymane przy projekcie razem z archiwum starszych wersji. Dane zostają w zwykłych folderach na dysku, bez serwera.",
+        en: "An organizer for the person doing the measurements: who ordered it, what to measure and by when. After measuring, the report and a note go into the project folder, and drawings and 3D models are kept with the project together with an archive of older versions. Data stays in ordinary folders on disk, no server."
+      },
+      sections: {
+        features: [
+          { pl: "Lista zleceń z terminami: zaległe, ten tydzień, później, oś czasu", en: "Order list with due dates: overdue, this week, later, timeline" },
+          { pl: "Ukończenie pomiaru: raport i notatka zapisane w folderze projektu", en: "Completing a measurement: report and note saved in the project folder" },
+          { pl: "Rysunki 2D i modele 3D przy projekcie, starsze wersje w archiwum", en: "2D drawings and 3D models per project, older versions archived" },
+          { pl: "Historia zleceń, pomiarów i nowych wersji plików", en: "History of orders, measurements and new file versions" },
+          { pl: "Przypomnienie o terminie do kalendarza", en: "Due-date reminder for the calendar" },
+          { pl: "Wczytywanie starych raportów, kopia zapasowa i kosz", en: "Importing old reports, backup and recycle bin" }
+        ],
+        architecture: [
+          { pl: "HTML i JavaScript bez bibliotek, działa w przeglądarce", en: "HTML and JavaScript without libraries, runs in the browser" },
+          { pl: "Dane w folderze na dysku, pliki zostają na miejscu", en: "Data in a folder on disk, files stay where they are" }
+        ]
+      }
+    }),
+
+    base({
+      id: "training-app",
+      name: "Aplikacja szkoleniowa",
+      images: [{ src: "assets/img/szkolenia/szkolenia.webp", alt: { pl: "Aplikacja szkoleniowa – karta operacyjna z wyborem języka i listą podpisów", en: "Training app – operation card with language switch and signature list" }, caption: { pl: "Szkolenie z karty operacyjnej, język zmieniany na tej samej stronie. Karta przykładowa.", en: "Training from an operation card, language switched on the same page. Sample card." } }],
+      type: ["software"],
+      tags: ["Industrial", "Software"],
+      status: "active",
+      featured: false,
+      order: 10,
+      technologies: ["HTML", "JavaScript", "APK"],
+      short: { pl: "Szkolenia stanowiskowe na tablecie: karta operacyjna w kilku językach i podpis rysikiem.", en: "Workstation training on a tablet: operation card in several languages and a stylus signature." },
+      description: {
+        pl: "Aplikacja na tablet do szybkiego szkolenia pracowników produkcji. Szkolący pokazuje kartę operacyjną w języku pracownika, a przeszkoleni podpisują się rysikiem. Działa bez internetu. W trakcie dopasowywania do wymagań firmy.",
+        en: "A tablet app for quick training of production workers. The trainer shows the operation card in the worker's language and trainees sign with a stylus. Works offline. Being adapted to company requirements."
+      },
+      sections: {
+        features: [
+          { pl: "Karty operacyjne z PDF lub zdjęć, osobno dla każdego języka", en: "Operation cards from PDF or photos, separate for each language" },
+          { pl: "Zmiana języka na tej samej stronie karty", en: "Language switch on the same card page" },
+          { pl: "Lista szkolonych i podpis rysikiem", en: "Trainee list and stylus signature" },
+          { pl: "Protokół PDF z podpisami i rejestr szkoleń do arkusza", en: "PDF record with signatures and a training register for spreadsheets" },
+          { pl: "Zapis w tablecie i na karcie SD, opcjonalnie na dysku sieciowym", en: "Saved on the tablet and SD card, optionally on a network drive" }
+        ],
+        limitations: {
+          pl: "Wersja robocza. Zakres i wygląd są jeszcze dopasowywane do wymagań firmy.",
+          en: "Work in progress. Scope and look are still being adapted to company requirements."
+        }
+      },
+      roadmap: [
+        { label: { pl: "Karty, szkolenia, podpisy i zapis na tablecie", en: "Cards, training sessions, signatures and saving on the tablet" }, state: "done" },
+        { label: { pl: "Dopasowanie do wymagań firmy", en: "Adapting to company requirements" }, state: "progress" }
+      ]
+    }),
+
+    base({
       id: "jigsmith",
       name: "JigSmith",
       images: [{ src: "assets/img/jigsmith/jigsmith.png", caption: { pl: "Generator modułowych przyrządów pomiarowych do druku 3D.", en: "Generator of modular 3D-printable measuring fixtures." } }],
