@@ -17,5 +17,5 @@ function lensCut(){if(LN.cut||!OPT.pix||X!==MAINX)return;LN.cut=1;const im=lensR
  if(OPT.gl&&k==2)lensEdge(LN.a,w,h,d);else if(OPT.gl&&k==3)lensEdge3(LN.a,w,h,d);else if(OPT.gl){lensEdge(LN.a,w,h,LN.b);lensEdge(LN.b,w*2,h*2,d)}else for(let y=0,i=0;y<200;y++)for(let x=0,r=(y/k|0)*w;x<320;x++,i++)d[i]=LN.a[r+(x/k|0)];
  X.putImageData(im,0,0)}
 // koniec klatki: wygładzony obraz 640x400 leży na szkle nad płótnem gry
-function lens(){lensCut();LN.cut=0;const v=$('glass'),on=OPT.gl>0;if(v.hidden==on)v.hidden=!on;if(!on)return;if(!LN.g){v.width=640;v.height=400;LN.g=v.getContext('2d');LN.im=LN.g.createImageData(640,400);LN.o=new Uint32Array(LN.im.data.buffer)}
+function lens(){lensCut();LN.cut=0;const v=$('glass'),on=OPT.gl>0;if(v.hidden==on)v.hidden=!on;if(!on)return;if(!LN.g){v.width=640;v.height=400;LN.g=v.getContext('2d',SOFT);LN.im=LN.g.createImageData(640,400);LN.o=new Uint32Array(LN.im.data.buffer)}
  lensEdge(new Uint32Array(lensRead().data.buffer),320,200,LN.o);LN.g.putImageData(LN.im,0,0);v.classList.toggle('soft',OPT.gl>1)}

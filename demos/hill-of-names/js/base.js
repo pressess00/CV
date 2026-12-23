@@ -30,7 +30,7 @@ function hitProp(p,n){if(p.hp>90||!M.props.includes(p))return;p.hp-=n;if(p.hp<=0
 function blastProp(p,rem){M.props=M.props.filter(q=>q!=p);const big2=p.k=='tank';scorch(p.x,p.y,big2?34:24);S.shake=24;for(let i=0;i<(big2?5:3);i++)puff(p.x+(i-1)*11,p.y-6-(i%2)*8,FIRE,30,4);if(rem){sfx.boom();return}
  ev('rm','props',p.id);boom(p.x,p.y);if(big2){M.foes.filter(e=>hyp(e.x-p.x,e.y-p.y)<62).forEach(e=>killFoe(e,lead()));for(const q of[...M.props])if(hyp(q.x-p.x,q.y-p.y)<44)hitProp(q,3);if(S.mode=='top'&&!S.ride)alive().filter(m=>hyp(m.x-p.x,m.y-p.y)<38).forEach(m=>hurt(m,m.x,m.y,'wybuch'));say('Paliwo poszło w górę!',90)}
  else{gain('scrap',p.k=='cargo'?5:4,p.x,p.y);say(p.k=='cargo'?'Transportowiec płonie!':'Myśliwiec nie wystartuje.',110)}}
-function scorch(x,y,q){const g=M.ground.getContext('2d');for(let i=0;i<q*14;i++){const a=Math.random()*6.3,d=Math.random()**.7*q;R(g,x+Math.cos(a)*d*1.2,y+Math.sin(a)*d*.8,3,2,['#1c1a18','#2b2724','#3a342e'][i%3])}M.mip=null}
+function scorch(x,y,q){const g=M.ground.getContext('2d');for(let i=0;i<q*14;i++){const a=Math.random()*6.3,d=Math.random()**.7*q;R(g,x+Math.cos(a)*d*1.2,y+Math.sin(a)*d*.8,3,2,['#1c1a18','#2b2724','#3a342e'][i%3])}mipFix(x,y,q*1.2+4,q*.8+4)}
 
 // --- malowanie nawierzchni
 const DIG={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,3,1,7],7:[7,1,1,2,2],9:[7,5,7,1,7]};
@@ -64,7 +64,7 @@ function dressHangar(b){const C=STEEL[M.biome],r=rng(b.seed),[w,g]=mk(288,160),[
  if(M.biome=='snow')for(let i=0;i<420;i++){const x=r()*96;if(Math.abs(x-48)<40)R(k,x,r()*BD,4,2,'#eef7ff')}if(M.biome=='jungle')for(let i=0;i<120;i++)R(k,r()*14,r()*BD,4,2,['#4c7c20','#335511'][i%2]);if(M.biome=='desert')for(let i=0;i<160;i++)R(k,80+r()*14,r()*BD,4,1,'#d3ae68');R(k,0,BD-2,96,2,C[3]);
  for(let x=0;x<96;x++)q.drawImage(f,x,0,1,BD,x,Math.round(HCAP-HCAP*archU((x+.5)/96)),1,BD);b.wall=w;b.gable=t;b.flat=f;b.roof=o;b.cap=HCAP}
 const poly2=(g,c,p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
-function hangar3(b){const t=b.tx||(b.tx={f:tex(b.wall,0,0,288,160,144,80),s:tex(b.wall,0,0,34,160,64,80,.24),n:tex(b.wall,0,0,34,160,96,80,.4),g:tex(b.gable,0,0,288,30,144,15),r:[...Array(8)].map((_,i)=>tex(b.flat,i*12,0,12,BD,12,BD))}),x0=b.x,x1=b.x+BW,y1=b.base,y0=b.base-BD,h=BF,H=HCAP;qb=null;
+function hangar3(b){const t=b.tx||(b.tx={f:tex(b.wall,0,0,288,160,144,80),s:tex(b.wall,0,0,34,160,64,80,.24),n:tex(b.wall,0,0,34,160,96,80,.4),g:tex(b.gable,0,0,288,30,144,15),r:[...Array(8)].map((_,i)=>tex(b.flat,i*12,0,12,BD,12,BD))}),x0=b.x,x1=b.x+BW,y1=b.base,y0=b.base-BD,h=BF,H=HCAP;if(!sprOn)qb=null;
  quad3(t.n,[x1,y0,h],[x0,y0,h],[x1,y0,0]);quad3(t.g,[x1,y0,h+H],[x0,y0,h+H],[x1,y0,h]);quad3(t.s,[x1,y1,h],[x1,y0,h],[x1,y1,0]);quad3(t.s,[x0,y0,h],[x0,y1,h],[x0,y0,0]);
  for(let i=0;i<8;i++){const u=i/8,v=(i+1)/8;quad3(t.r[i],[x0+u*BW,y0,h+H*archU(u)],[x0+v*BW,y0,h+H*archU(v)],[x0+u*BW,y1,h+H*archU(u)])}quad3(t.f,[x0,y1,h],[x1,y1,h],[x0,y1,0]);quad3(t.g,[x0,y1,h+H],[x1,y1,h+H],[x0,y1,h]);flush3()}
 // wnętrze: jedna wysoka hala, samolot na podnośnikach, piętra to pomosty z kraty

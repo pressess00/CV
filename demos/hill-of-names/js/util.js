@@ -1,7 +1,9 @@
 // Pomocnicze: płótno, losowość, matematyka.
-const $=i=>document.getElementById(i), cv=$("c");let X=cv.getContext("2d"); // X bywa podmieniane na małe płótno, patrz blit()
+// Każde płótno żyje w pamięci procesora. Gra stale czyta i skleja małe obrazki, a odczyt z karty graficznej wstrzymuje klatkę nawet na sekundę.
+const SOFT={willReadFrequently:true};
+const $=i=>document.getElementById(i), cv=$("c");let X=cv.getContext("2d",SOFT); // X bywa podmieniane na małe płótno, patrz blit()
 X.imageSmoothingEnabled=false;
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',SOFT);g.imageSmoothingEnabled=false;return[c,g]};
 const R=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v, ease=t=>t*t*(3-2*t), hyp=Math.hypot;
 const rng=s=>{s=(s*48271+11)%2147483647||1;return()=>(s=(s*16807)%2147483647)/2147483647};

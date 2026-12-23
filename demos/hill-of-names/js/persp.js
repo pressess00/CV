@@ -37,8 +37,10 @@ function ground3(mx,my){const c=C3,v=(100-my)/c.f,h=(mx-160)/c.f,dz=c.F[2]+c.U[2
 function mark(o,h,c){if(!C3)return arrow(PX(o.x),PY(o.y)-h,c);const q=proj(o.x,o.y,h);if(q.d<16)return arrow(q.r>0?400:-90,130,c);arrow(q.x,clamp(q.y,20,150),c)}
 
 // mapa w czterech rozdzielczościach, żeby daleka ziemia nie migotała
-function mips(){if(M.mip)return M.mip;const d=new Uint32Array(M.ground.getContext('2d').getImageData(0,0,MW,MH).data.buffer),L=[{w:MW,h:MH,d}];const half=(a,b)=>((a&0xfefefefe)>>>1)+((b&0xfefefefe)>>>1);
- for(let l=1;l<4;l++){const p=L[l-1],w=p.w>>1,h=p.h>>1,q=new Uint32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*2*p.w+x*2;q[y*w+x]=(half(half(p.d[i],p.d[i+1])>>>0,half(p.d[i+p.w],p.d[i+p.w+1])>>>0)|0xff000000)>>>0}L.push({w,h,d:q})}return M.mip=L}
+const half=(a,b)=>((a&0xfefefefe)>>>1)+((b&0xfefefefe)>>>1),mipCut=(p,q,x0,y0,x1,y1)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*2*p.w+x*2;q.d[y*q.w+x]=(half(half(p.d[i],p.d[i+1])>>>0,half(p.d[i+p.w],p.d[i+p.w+1])>>>0)|0xff000000)>>>0}};
+function mips(){if(M.mip)return M.mip;const L=[{w:MW,h:MH,d:new Uint32Array(M.ground.getContext('2d').getImageData(0,0,MW,MH).data.buffer)}];for(let l=1;l<4;l++){const p=L[l-1],w=p.w>>1,h=p.h>>1,q={w,h,d:new Uint32Array(w*h)};mipCut(p,q,0,0,w,h);L.push(q)}return M.mip=L}
+// lej po wybuchu zmienia tylko swój kawałek mapy
+function mipFix(x,y,rx,ry){const L=M.mip;if(!L)return;const x0=clamp(x-rx>>3,0,MW>>3)*8,y0=clamp(y-ry>>3,0,MH>>3)*8,x1=clamp((x+rx>>3)+1,0,MW>>3)*8,y1=clamp((y+ry>>3)+1,0,MH>>3)*8,w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;const d=new Uint32Array(M.ground.getContext('2d').getImageData(x0,y0,w,h).data.buffer);for(let j=0;j<h;j++)L[0].d.set(d.subarray(j*w,j*w+w),(y0+j)*MW+x0);for(let l=1;l<4;l++)mipCut(L[l-1],L[l],x0>>l,y0>>l,x1>>l,y1>>l)}
 // pas dalekiego lasu na styku ziemi i nieba
 function groundPaint(){const c=C3,L=mips(),B=BI[M.biome],far=c32(haze()),w1=c32(wat(M.biome)[3]),w2=c32(wat(M.biome)[5]),tk=S.tick>>3;
  for(let y=0;y<200;y++){const v=(99.5-y)/c.f,dz=c.F[2]+c.U[2]*v,row=y*320;if(dz>-.0005){ppx.fill(0,row,row+320);continue}const t=-c.z/dz;if(t>FAR3){ppx.fill(far,row,row+320);continue}
@@ -54,11 +56,21 @@ function quad3(T,p0,p1,p2){const O=c3(...p0),a=c3(...p1),b=c3(...p2),E=a.map((v,
  for(let y=y0;y<y1;y++){const v=(99.5-y)/f;let n=h0*N[0]+v*N[1]+N[2],u=h0*A[0]+v*A[1]+A[2],w=h0*B[0]+v*B[1]+B[2];for(let x=x0;x<x1;x++,n+=dn,u+=da,w+=db){const t=on/n;if(!(t>8)||t>FAR3)continue;const i=u/n,j=w/n;if(i<0||i>=1||j<0||j>=1)continue;if(FAR3<1e4&&BAY[(y&3)*4+(x&3)]<(t-FAR3*FOG0)/(FAR3*(1-FOG0))*16)continue;const e=T.d[(j*T.h|0)*T.w+(i*T.w|0)];if(e>>>24>127)qpx[y*320+x]=e}}}
 const tex=(im,sx,sy,sw,sh,w,h,dim)=>{const[c,g]=mk(w,h);g.imageSmoothingEnabled=true;g.drawImage(im,sx,sy,sw,sh,0,0,w,h);if(dim)R(g,0,0,w,h,`rgba(0,0,24,${dim})`);return{w,h,d:new Uint32Array(g.getImageData(0,0,w,h).data.buffer)}};
 function box3(b){const t=b.tx||(b.tx={f:tex(b.wall,0,0,288,160,144,80),s:tex(b.wall,0,0,118,160,64,80,.22),n:tex(b.wall,0,0,118,160,96,80,.4),r:tex(b.roof,0,0,96,56,96,56),x:tex(b.roof,0,0,96,56,48,28,.6)});
- const x0=b.x,x1=b.x+BW,y1=b.base,y0=b.base-BD,h=b.ruin?8:BF,T=b.ruin?{f:t.x,s:t.x,n:t.x,r:t.x}:t;qb=null;
+ const x0=b.x,x1=b.x+BW,y1=b.base,y0=b.base-BD,h=b.ruin?8:BF,T=b.ruin?{f:t.x,s:t.x,n:t.x,r:t.x}:t;if(!sprOn)qb=null;
  quad3(T.f,[x0,y1,h],[x1,y1,h],[x0,y1,0]);quad3(T.n,[x1,y0,h],[x0,y0,h],[x1,y0,0]);quad3(T.s,[x1,y1,h],[x1,y0,h],[x1,y1,0]);quad3(T.s,[x0,y0,h],[x0,y1,h],[x0,y0,0]);quad3(T.r,[x0,y0,h],[x1,y0,h],[x0,y1,h]);
- if(!qb)return;const[a,c,e,g]=qb;qg.putImageData(qimg,0,0,a,c,e-a,g-c);X.drawImage(qc,a,c,e-a,g-c,a,c,e-a,g-c);for(let y=c;y<g;y++)qpx.fill(0,y*320+a,y*320+e)}
-// obrazek stojący na ziemi, rysowany raz w skali 1 i powiększany bez wygładzania
-function blit(f,w,h,x,y,s){const W=w||156,H=h||112,ax=W>>1,b=H+24;sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,W,b);sg.translate(ax,H);X=sg;try{f(0,0)}finally{X=MAINX}X.drawImage(sc,0,0,W,b,Math.round(x-ax*s),Math.round(y-H*s),Math.max(1,Math.round(W*s)),Math.max(1,Math.round(b*s)))}
+ flush3()}
+// Las to setki obrazków na klatkę. W perspektywie wszystkie trafiają najpierw do jednej warstwy w pamięci (qpx), a na ekran idą raz
+let sprOn=false,sprA=1;const sprK=new Map(),sprI=new WeakMap();
+// obrazek przycięty do tego, co w nim widać
+function sprCut(d,w,h){let x0=w,y0=h,x1=0,y1=0;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(d[i]>>>24){if(x<x0)x0=x;if(x>=x1)x1=x+1;if(y<y0)y0=y;y1=y+1}return{d,w,h,x0,y0,x1,y1}}
+const sprOf=im=>{let t=sprI.get(im);if(!t){t=sprCut(new Uint32Array(im.getContext('2d',SOFT).getImageData(0,0,im.width,im.height).data.buffer),im.width,im.height);sprI.set(im,t)}return t};
+const sprX=new Int32Array(320);
+function spr3(T,x,y,w,h){const kx=T.w/w,ky=T.h/h,xa=Math.max(0,x,x+Math.floor(T.x0/kx)),xb=Math.min(320,x+w,x+Math.ceil(T.x1/kx)),ya=Math.max(0,y,y+Math.floor(T.y0/ky)),yb=Math.min(200,y+h,y+Math.ceil(T.y1/ky));if(xa>=xb||ya>=yb)return;if(qb){if(xa<qb[0])qb[0]=xa;if(ya<qb[1])qb[1]=ya;if(xb>qb[2])qb[2]=xb;if(yb>qb[3])qb[3]=yb}else qb=[xa,ya,xb,yb];
+ const D=T.d,A=sprA;for(let i=xa;i<xb;i++)sprX[i]=(i+.5-x)*kx;for(let j=ya;j<yb;j++){const r=((j+.5-y)*ky|0)*T.w,o=j*320;for(let i=xa;i<xb;i++){const c=D[r+sprX[i]],q=c>>>24;if(!q)continue;const a=q*A;if(a>254.5){qpx[o+i]=c;continue}const e=qpx[o+i],g=e>>>24;if(!g){qpx[o+i]=(c&0xffffff|Math.round(a)<<24)>>>0;continue}
+  const s=a/255,t=g/255*(1-s),n=s+t,u=s/n,v=t/n;qpx[o+i]=(Math.round(n*255)<<24|Math.round((c>>16&255)*u+(e>>16&255)*v)<<16|Math.round((c>>8&255)*u+(e>>8&255)*v)<<8|Math.round((c&255)*u+(e&255)*v))>>>0}}}
+// obrazek stojący na ziemi, rysowany raz w skali 1 i powiększany bez wygładzania; key: ten sam klucz to ten sam obrazek
+function blit(f,w,h,x,y,s,key){const W=w||156,H=h||112,ax=W>>1,b=H+24,put=T=>spr3(T,Math.round(x-ax*s),Math.round(y-H*s),Math.max(1,Math.round(W*s)),Math.max(1,Math.round(b*s)));if(sprOn&&key){const T=sprK.get(key);if(T)return put(T)}
+ sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,W,b);sg.translate(ax,H);X=sg;try{f(0,0)}finally{X=MAINX}if(sprOn){const T=sprCut(new Uint32Array(sg.getImageData(0,0,W,b).data.buffer),W,b);if(key){if(sprK.size>300)sprK.clear();sprK.set(key,T)}return put(T)}X.drawImage(sc,0,0,W,b,Math.round(x-ax*s),Math.round(y-H*s),Math.max(1,Math.round(W*s)),Math.max(1,Math.round(b*s)))}
 // żołnierz z bliska: przodem, tyłem albo bokiem
 function close3(x,y,m,c,rx,ry){if(Math.abs(rx)>.75)return big(X,x,y,rx>0?1:-1,m.mv?'run':'stand',(m.ph||0)*.16,c,false);const f=m.mv?((m.ph/5|0)%2):-1;R(X,x-7,y-1,15,2,'rgba(0,20,0,.4)');
  for(const[i,a]of[[0,-4],[1,1]]){const u=f==i?2:0;R(X,x+a,y-10,4,10-u,i?c.b:c.d);R(X,x+a,y-2-u,4,2,'#221810')}R(X,x-5,y-19,11,10,c.b);R(X,x-5,y-19,3,8,c.l);R(X,x-5,y-10,11,1,'#221810');R(X,x-7,y-18,2,7,c.d);R(X,x+6,y-18,2,7,c.d);
@@ -72,15 +84,15 @@ const heliAt=(a,q,s)=>blit(()=>heliSprite(X,0,-26,a,0,S.tick*.8,false),80,64,q.x
 function heliBack(x,y,bank,t){const k=Math.round(bank*5);circle('#3d4a22',x,y-14,15,14);circle('#556633',x-1,y-16,13,14);R(X,x-10,y-25,19,5,'#889955');R(X,x-16,y-3,3,3,'#222');limb(X,x-10,y-4,x-17,y+4,2,'#222');limb(X,x+9,y-4,x+16,y+4,2,'#222');R(X,x-21,y+4,10,2,'#111');R(X,x+12,y+4,10,2,'#111');
  poly('#445522',[x-4,y-18,x+4,y-18,x+7+k,y-1,x-7+k,y-1]);R(X,x-1+k,y-15,3,15,'#667744');const a=t*1.3,c=Math.cos(a)*9,s=Math.sin(a)*9;limb(X,x+k-c,y-6-s,x+k+c,y-6+s,2,'#ccd');R(X,x-1,y-33,3,8,'#333');const w=Math.abs(Math.cos(t*.9))*52+8;limb(X,x-w,y-33+k,x+w,y-33-k,2,'#99aabb');R(X,x-52,y-33,104,1,'rgba(200,210,230,.25)')}
 function world3(){const c=cam3(),v=S.v3,list=[];X.fillStyle='#000022';X.fillRect(0,0,320,200);sky3();groundPaint();farBand();puddles();for(const o of M.deco)if(o.k=='rl'){const q=proj(o.x,o.y,2);if(q.d>16&&q.d<FAR3)R(X,q.x,q.y,Math.max(1,1.6*q.s),Math.max(1,1.6*q.s),dark()>.05||S.W&&S.W.grey>.6?((S.tick>>3)+o.x)%9<2?'#ffffff':'#88ccff':'#99a')}
- const flat=(o,w,h,f,im)=>{const q=proj(o.x,o.y,o.z||0);if(q.d<(v.kind=='jeep'&&c.k>.5&&h>30?74:16)||q.d>FAR3-20||q.x<-90*q.s||q.x>320+90*q.s||q.y<-40||q.y-120*q.s>200)return;list.push({d:q.d,f(){im?X.drawImage(im,Math.round(q.x-18*q.s),Math.round(q.y-42*q.s),Math.ceil(36*q.s),Math.ceil(42*q.s)):blit(f,w,h,q.x,q.y,q.s)}})};
- const man=(m,col)=>{if(m.inv%6>3)return;const rx=m.dx*c.Q[0]+m.dy*c.Q[1],ry=-(m.dx*c.cy+m.dy*c.sy),q=proj(m.x,m.y);if(q.d<14||q.d>FAR3-20||q.x<-30||q.x>350)return;list.push({d:q.d,f(){blit(()=>close3(0,0,m,col,rx,ry),46,34,q.x,q.y,q.s*.52)}})};
- scene(flat,man);for(const b of M.bs){const q=c3(b.x+48,b.base-28,0);if(q[2]>-60&&q[2]<FAR3)list.push({d:q[2],s:1,f(){b.kind=='hangar'?hangar3(b):box3(b)}})}
+ const flat=(o,w,h,f,im,key)=>{const q=proj(o.x,o.y,o.z||0);if(q.d<(v.kind=='jeep'&&c.k>.5&&h>30?74:16)||q.d>FAR3-20||q.x<-90*q.s||q.x>320+90*q.s||q.y<-40||q.y-120*q.s>200)return;list.push({d:q.d,b:1,f(){im?spr3(sprOf(im),Math.round(q.x-18*q.s),Math.round(q.y-42*q.s),Math.ceil(36*q.s),Math.ceil(42*q.s)):blit(f,w,h,q.x,q.y,q.s,key)}})};
+ const man=(m,col)=>{if(m.inv%6>3)return;const rx=m.dx*c.Q[0]+m.dy*c.Q[1],ry=-(m.dx*c.cy+m.dy*c.sy),q=proj(m.x,m.y);if(q.d<14||q.d>FAR3-20||q.x<-30||q.x>350)return;list.push({d:q.d,b:1,f(){blit(()=>close3(0,0,m,col,rx,ry),46,34,q.x,q.y,q.s*.52)}})};
+ scene(flat,man);for(const b of M.bs){const q=c3(b.x+48,b.base-28,0);if(q[2]>-60&&q[2]<FAR3)list.push({d:q[2],s:1,b:1,f(){b.kind=='hangar'?hangar3(b):box3(b)}})}
  for(const o of M.props){const q=c3(o.x,o.y,o.z);if(q[2]>-30&&q[2]<FAR3-20)list.push({d:q[2],f(){prop3(o,q)}})}if(M.cave){const q=c3(M.cave.x,M.cave.y-30,0);if(q[2]>-80&&q[2]<FAR3)list.push({d:q[2],s:1,f(){cave3(M.cave)}})}
  for(const o of M.corpses||[])flat(o,40,18,()=>body(0,0,o));
- if(S.ride){const q=proj(S.ride.x,S.ride.y);list.push({d:q.d,f(){S.ride.tk?v.k>.45?blit(()=>tankOwn(0,0,S.ride,true,1.3),160,108,q.x,q.y,q.s*TPX/1.3):blit(()=>tankOwn(0,0,S.ride,true),0,0,q.x,q.y,q.s):v.k>.45?blit(()=>jeepBack(0,0,ang(S.ride.a-v.yaw),alive()),90,56,q.x,q.y,q.s*.42):blit(()=>jeepSprite(0,0,S.ride,true),0,0,q.x,q.y,q.s)}})}
- if(S.fly){const f=S.fly,g=proj(f.x,f.y,0),q=proj(f.x,f.y,ALT*S.h);const w=18*g.s;for(let i=-3;i<4;i++){const h=Math.sqrt(1-i*i/16)*w;R(X,g.x-h,g.y+i*w*.07,h*2,Math.ceil(w*.07),'rgba(0,20,0,.35)')}list.push({d:q.d,f(){v.k>.45?blit(()=>heliBack(0,0,clamp(ang(f.a-v.yaw)*2,-1.5,1.5),S.tick),130,60,q.x,q.y,q.s*.55):heliAt(f.a-c.yaw-1.5708,q,lerp(1,q.s*.75,v.k/.45))}})}
- const p=mate();if(p&&p.fly){const q=proj(p.fly.x,p.fly.y,ALT);if(q.d>20)list.push({d:q.d,f(){heliAt(p.fly.a-c.yaw-1.5708,q,q.s*.8)}})}
- list.sort((a,b)=>b.d-a.d).forEach(o=>{X.globalAlpha=o.s?1:fade3(o.d);o.f()});X.globalAlpha=1;
+ if(S.ride){const q=proj(S.ride.x,S.ride.y);list.push({d:q.d,b:1,f(){S.ride.tk?v.k>.45?blit(()=>tankOwn(0,0,S.ride,true,1.3),160,108,q.x,q.y,q.s*TPX/1.3):blit(()=>tankOwn(0,0,S.ride,true),0,0,q.x,q.y,q.s):v.k>.45?blit(()=>jeepBack(0,0,ang(S.ride.a-v.yaw),alive()),90,56,q.x,q.y,q.s*.42):blit(()=>jeepSprite(0,0,S.ride,true),0,0,q.x,q.y,q.s)}})}
+ if(S.fly){const f=S.fly,g=proj(f.x,f.y,0),q=proj(f.x,f.y,ALT*S.h);const w=18*g.s;for(let i=-3;i<4;i++){const h=Math.sqrt(1-i*i/16)*w;R(X,g.x-h,g.y+i*w*.07,h*2,Math.ceil(w*.07),'rgba(0,20,0,.35)')}list.push({d:q.d,b:1,f(){v.k>.45?blit(()=>heliBack(0,0,clamp(ang(f.a-v.yaw)*2,-1.5,1.5),S.tick),130,60,q.x,q.y,q.s*.55):heliAt(f.a-c.yaw-1.5708,q,lerp(1,q.s*.75,v.k/.45))}})}
+ const p=mate();if(p&&p.fly){const q=proj(p.fly.x,p.fly.y,ALT);if(q.d>20)list.push({d:q.d,b:1,f(){heliAt(p.fly.a-c.yaw-1.5708,q,q.s*.8)}})}
+ list.sort((a,b)=>b.d-a.d);qb=null;for(const o of list){const a=o.s?1:fade3(o.d);if(o.b){sprOn=true;sprA=a}else{sprOn=false;flush3();qb=null;X.globalAlpha=a}o.f();X.globalAlpha=1}sprOn=false;flush3();qb=null;
  for(const e of S.tower&&c.k>.8?targets():[]){const q=proj(e.x,e.y,M.trucks.includes(e)?20:17);if(q.d>20&&q.d<FAR3&&!walled(e))R(X,q.x-1,q.y-3,3,3,S.tick%20<14?'#ff3322':'#ffcc44')}
  for(const t of M.trucks)if(t.lk&&S.tick%6<4)for(let i=30;i<200;i+=10){const q=proj(t.x+Math.cos(t.a)*i,t.y+Math.sin(t.a)*i,9);if(q.d>14)R(X,q.x,q.y,Math.max(1,q.s*.8),Math.max(1,q.s*.8),t.cd<14?'#ffffff':'#ff3322')}
  const dot=(x,y,z,w,col)=>{const q=proj(x,y,z);if(q.d>14)R(X,q.x,q.y,Math.max(1,w*q.s),Math.max(1,w*q.s),col)};

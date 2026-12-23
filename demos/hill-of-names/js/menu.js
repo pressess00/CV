@@ -52,12 +52,14 @@ function menuFade(q){if(q<=0)return;const n=Math.min(16,q*17|0);X.fillStyle='#00
 // napis: na początku pośrodku, potem odjeżdża w lewo, a gdy kamera się odwraca, ucieka w górę; ostry także przy dużych pikselach
 function menuLogo(){MN.ly=lerp(MN.ly||0,!MN.hold&&Math.abs(PN.y)>.6?1:0,calm?1:.09);const up=Math.round(MN.ly*90);MN.lp=lerp(MN.lp??(MN.hold?0:1),MN.hold?0:1,calm?1:.036);if(!['how','hill','set'].includes(MN.pg)){const a=MN.lp,w1=logoW('HILL OF')*3,w2=logoW('NAMES')*3;logoLine('HILL OF',Math.round(lerp(160-w1/2,14,a)),Math.round(lerp(16,13,a))-up,3);logoLine('NAMES',Math.round(lerp(160-w2/2,14,a)),Math.round(lerp(44,41,a))-up,3)}}
 const menuDots=(x,y)=>{for(let a=x+4;a<320;a+=4)X.fillRect(a,y,1,1)};
-// scena liczy się co drugą klatkę, a podczas obrotu w każdej, jeśli komputer nadąża
-function sceneDraw(){if(!MN.im||S.tick%2==0||Math.abs(PN.v)>.002&&PN.ms<8){const t=performance.now();menuScene();PN.ms=lerp(PN.ms,performance.now()-t,.1);MN.im=1}}
-function menuScene(){const A=menuLayers(),D=A.D,T=S.tick,P=fireParts(),W=menuLand(),B=HI;if(!MN.back){const c=document.createElement('canvas');c.width=320;c.height=200;MN.back=c;MN.g=c.getContext('2d',{willReadFrequently:true});MN.g.imageSmoothingEnabled=false}
- if(!MN.cam)MN.cam=[...ringWant()];const[cx,cy,cz,hy0]=MN.cam,bob=calm?0:Math.sin(T/190)*1.2,hy=Math.round(hy0+bob),yaw=PN.y+(calm?0:Math.sin(T/310)*.014),e=[cx,cy,cz],dst=1000,C=PN.C=g3cam(e,[e[0]+Math.sin(yaw)*dst,cy+Math.cos(yaw)*dst,cz+(hy0+bob-100)/320*dst],320);
+// scena liczy się co drugi krok gry, a podczas obrotu w każdym, jeśli komputer nadąża; na słabym rzadziej, żeby reszta szła płynnie
+function sceneDraw(){const turn=Math.abs(PN.v)>.002;if(!MN.im||S.tick-(MN.at||0)>=g3pace(PN.ms,turn)||S.tick<MN.at){const t=performance.now();menuScene();PN.ms=lerp(PN.ms,performance.now()-t,.1);MN.im=1;MN.at=S.tick}}
+function menuScene(){const A=menuLayers(),D=A.D,T=S.tick,P=fireParts(),W=menuLand(),B=HI;if(!MN.back){[MN.back,MN.g]=mk(320,200);[MN.far,MN.fg]=mk(320,200)}
+ if(!MN.cam)MN.cam=[...ringWant()];const[cx,cy,cz,hy0]=MN.cam,bob=calm?0:Math.sin(T/190)*1.2,hy=Math.round(hy0+bob),yaw=Math.round((PN.y+(calm?0:Math.sin(T/310)*.014))*320.2)/320.2,e=[cx,cy,cz],dst=1000,C=PN.C=g3cam(e,[e[0]+Math.sin(yaw)*dst,cy+Math.cos(yaw)*dst,cz+(hy-100)/320*dst],320);
  // tło to pasy przesuwane o kąt kamery: cały obrót ma 2012 punktów
- const g=MN.g,X0=X,pan=yaw*320.2,wx=v=>v-Math.round(v/2012)*2012,front=Math.abs(wx(pan))<620,strip=(im,y)=>{const w=im.width;let x=(160-w/2-Math.round(pan))%w;if(x>0)x-=w;for(;x<320;x+=w)if(x+w>0)g.drawImage(im,x,y)};X=g;
+ const X0=X,pan=yaw*320.2,wx=v=>v-Math.round(v/2012)*2012,front=Math.abs(wx(pan))<620,strip=(im,y)=>{const w=im.width;let x=(160-w/2-Math.round(pan))%w;if(x>0)x-=w;for(;x<320;x+=w)if(x+w>0)MN.fg.drawImage(im,x,y)};
+ // niebo i woda same w sobie co drugi obraz, chyba że kamera się ruszyła
+ const fk=[Math.round(pan),hy,A.k,A.D.sk[0]].join();if(!MN.im||MN.fk!=fk||(MN.fn=(MN.fn||0)+1)%2==0){const g=X=MN.fg;MN.fk=fk;
  {const s=((-Math.round(pan))%320+320)%320;g.drawImage(A.sky,s,hy-240);if(s)g.drawImage(A.sky,s-320,hy-240)}if(hy>240)R(g,0,0,320,hy-240,D.sk[0]);if(A.k!='swit')for(let i=0;i<9;i++)if((T/11+i*13|0)%23<3)R(g,(((i*71+19-pan)%320)+320)%320,hy-70-(i*37)%110,1,1,D.sk[4]);
  // błysk artylerii
  if(MN.fl>0){const q=MN.fl/14,x=wx(MN.fx-pan);for(const[a,c]of[[46,'#6a3a54'],[30,'#a85a50'],[16,'#ffcc88']])circle(c,x,hy-26,a*(.5+q*.5),14)}
@@ -72,16 +74,19 @@ function menuScene(){const A=menuLayers(),D=A.D,T=S.tick,P=fireParts(),W=menuLan
    if(moon){const l=Math.round((3+j*.16)*(1+Math.sin(T*.11+j*1.9)));for(let q=mx-l;q<mx+l;q++)if(q>=0&&q<320&&(q+j&3))d[y*320+q]=dm}}}
  for(let x=0;x<320;x++)d[hy*320+x]=s7;
  // mgła nad wodą, dwa pasy rastra
- if(!calm&&front)for(const[y,v,c]of[[4,.11,s7],[9,-.07,c32(D.sk[6])]])for(let x=0;x<320;x++){const q=x+Math.round(pan),h=3+Math.sin((q+T*v*4)/41)*2.4+Math.sin((q-T*v*2)/17)*1.4|0;for(let j=0;j<h;j++)if((x+j*2+(y&1))%4==0)d[(hy+y-j)*320+x]=c}g.putImageData(im,0,0);strip(A.wood,hy-56);
+ if(!calm&&front)for(const[y,v,c]of[[4,.11,s7],[9,-.07,c32(D.sk[6])]])for(let x=0;x<320;x++){const q=x+Math.round(pan),h=3+Math.sin((q+T*v*4)/41)*2.4+Math.sin((q-T*v*2)/17)*1.4|0;for(let j=0;j<h;j++)if((x+j*2+(y&1))%4==0)d[(hy+y-j)*320+x]=c}g.putImageData(im,0,0);strip(A.wood,hy-56)}
+ const g=X=MN.g;g.drawImage(MN.far,0,0);
  // bryły
  const dead=G&&!G.men.length,fl=(calm?1:1+Math.sin(T*.31)*.07+Math.sin(T*.83+1)*.05+Math.sin(T*.13)*.05)*(dead?.55:1),lf=calm?1:1+Math.sin(T*.19)*.03,fp=[LAKE[0],LAKE[1],0],lp=[LAKE[0],LAKE[1],58],I=m3t(0,0,0),Fm=m3t(...fp),L={amb:D.amb,dir:[{d:vn([.25,.85,.45]),c:D.sky},{d:vn([-.35,-.9,.45]),c:D.amb.map(v=>v*1.5)}],pt:[{p:[LAKE[0]+Math.sin(T*.2)*3,LAKE[1]+Math.cos(T*.27)*3,52],c:[2.9*fl,1.56*fl,.62*fl],r:220},...yardLights(C,lf)],rim:[16,24,46]},atFire=yardSee(C,LAKE[0],LAKE[1],190);
- usePal('menu'+armyId(),menuPal);g3clear(B);g3mesh(B,C,W.land,I,L,1);if(front){g3mesh(B,C,W.pier,I,L,4)}for(const[x,y,K]of W.trees)if(yardSee(C,x,y,90))g3mesh(B,C,K,I,L,4);g3mesh(B,C,W.stones,I,L,4);if(atFire){g3mesh(B,C,P.pit,Fm,L,3);g3shade(B,C,W.stones,I,lp,0)}
+ const men=!atFire?[]:G?G.men.slice(0,8):mustMen(armyId()),gone=G&&G.dead.at(-1),ghost=atFire&&(dead||gone&&gone.day>=G.day-2&&men.length<8),cur=G?G.arms.cur:army().g.kb,on=G?G.arms.fit[cur]:{},camo=G?G.arms.camo[cur]:'stal',
+  seat=i=>m3m(m3t(LAKE[0]+Math.cos(YSEAT[i])*122,LAKE[1]+Math.sin(YSEAT[i])*122,0),m3z(YSEAT[i]+3.1416)),logAt=M=>{const K1=m3m(M,m3t(-8,0,0));g3mesh(B,C,P.log,K1,L,4);g3shade(B,C,P.log,K1,lp,0)},figs=men.map((m,i)=>{const po=seatPose(m,i);return figure(m,armyId(),po,{gun:po=='sit'||po=='butt'?cur:'',on,camo,lod:0})});
+ usePal('menu'+armyId(),menuPal);g3base(B,MN,C,()=>{if(front){g3mesh(B,C,W.pier,I,L,4)}for(const[x,y,K]of W.trees)if(yardSee(C,x,y,90))g3mesh(B,C,K,I,L,4);g3mesh(B,C,W.stones,I,L,4);if(atFire){g3mesh(B,C,P.pit,Fm,L,3);g3shade(B,C,W.stones,I,lp,0)}
  yardDraw(B,C,L,T,lp);
- if(atFire){const men=G?G.men.slice(0,8):mustMen(armyId()),gone=G&&G.dead.at(-1),ghost=dead||gone&&gone.day>=G.day-2&&men.length<8,cur=G?G.arms.cur:army().g.kb,on=G?G.arms.fit[cur]:{},camo=G?G.arms.camo[cur]:'stal',
-  seat=i=>m3m(m3t(LAKE[0]+Math.cos(YSEAT[i])*122,LAKE[1]+Math.sin(YSEAT[i])*122,0),m3z(YSEAT[i]+3.1416)),logAt=M=>{const K1=m3m(M,m3t(-8,0,0));g3mesh(B,C,P.log,K1,L,4);g3shade(B,C,P.log,K1,lp,0)};
-  men.forEach((m,i)=>{const M=seat(i),po=seatPose(m,i),F=figure(m,armyId(),po,{gun:po=='sit'||po=='butt'?cur:'',on,camo,lod:0});logAt(M);figDraw(B,C,F,M,L,20+i,calm?0:T/16+i*2,calm?0:Math.sin(T/70+i*1.9)*.3,Math.sin(T/90+i)*.05);g3shade(B,C,F.b,M,lp,0)});
+  men.forEach((m,i)=>{const M=seat(i);logAt(M);g3shade(B,C,figs[i].b,M,lp,0)});
   // pusta kłoda po poległym: hełm na karabinie
-  if(ghost){const M=seat(men.length),q=gunMesh(army().g.kb,{},'stal',0),K1=m3m(M,m3t(6,0,72),m3y(1.5));if(!dead)logAt(M);g3mesh(B,C,q,K1,L,5);g3mesh(B,C,P.helm,m3m(M,m3t(6,0,104)),L,5);g3shade(B,C,q,K1,lp,0)}}
+  if(ghost){const M=seat(men.length),q=gunMesh(army().g.kb,{},'stal',0),K1=m3m(M,m3t(6,0,72),m3y(1.5));if(!dead)logAt(M);g3mesh(B,C,q,K1,L,5);g3mesh(B,C,P.helm,m3m(M,m3t(6,0,104)),L,5);g3shade(B,C,q,K1,lp,0)}
+  g3land(B,C,W.land,I,L)});
+ men.forEach((m,i)=>{const M=seat(i);g3snap(B,MN,C,i,figs[i],m3p(M,[0,0,60]),D2=>figDraw(D2,C,figs[i],M,L,20+i,calm?0:T/16+i*2,calm?0:Math.sin(T/70+i*1.9)*.3,Math.sin(T/90+i)*.05))});
  g3ink(B);usePal();ringLit(B);if(atFire)flames(B,C,T,fp,dead?.45:1);yardGlow(B,C,T);{const q=g3at(B,C,[LAKE[0],LAKE[1],40]);if(q.z>20){CP.fs=q.s;CP.fx=q.x;CP.fy=q.y}CP.hy=hy;CP.hx=160+wx(-1006+686+345-pan)}g.drawImage(g3show(B),0,0);
  if(D.snow)for(let i=0;i<120;i++){const z=1+i%3,x=((i*53.7+Math.sin(T/60+i)*8-T*.12*z-pan*(.4+z*.3))%330+330)%330-5,y=(i*31.3+(calm?0:T*.22*z))%206-4;R(g,x,y,z>2?2:1,z>2?2:1,z>1?'#ffffff':'#a8b8c8')}
  X=X0}

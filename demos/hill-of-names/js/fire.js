@@ -53,22 +53,24 @@ function fireTick(){FI.t+=calm?60:1;if(FI.drag>0)FI.drag--}
 const ZOOMT=34; // tyle klatek trwa przybliżenie płaskiego obozu
 function fireDraw(){const t=FI.t;if(t<ZOOMT+22){const k=ease(clamp(t/ZOOMT,0,1)),z=Math.exp(k*1.75),x=lerp(160,CP.fx??225,k),y=lerp(100,CP.fy??140,k);X.setTransform(z,0,0,z,Math.round(160-x*z),Math.round(100-y*z));campDraw();X.setTransform(1,0,0,1,0,0);if(t<ZOOMT)return}
  // bryły liczą się co drugą klatkę: 25 obrazów na sekundę wystarcza ognisku
- if(!FI.im||S.tick%2==0){fire3();FI.im=1}else X.drawImage(FI.back,0,0)}
+ if(!FI.im||S.tick-(FI.at||0)>=g3pace(FI.ms||9)||S.tick<FI.at){const t0=performance.now();fire3();FI.ms=lerp(FI.ms||9,performance.now()-t0,.1);FI.im=1;FI.at=S.tick}else X.drawImage(FI.back,0,0)}
 // płomienie i iskry w punkcie at0, zawsze przodem do kamery; k zmniejsza ogień
 function flames(B,C,T,at0=[0,0,0],k=1){const Rt=C.Q,up=[0,0,1];for(const[n,s,c1,h0]of[[7,1,[255,84,16],62],[6,.7,[255,172,40],46],[4,.42,[255,246,170],30]])for(let i=0;i<n;i++){const o=(i-(n-1)/2)*7*s,h=k*h0*(.55+.45*Math.sin(T*(.23+i*.05)+i*2.1+s*4))*(1-Math.abs(o)/42)+8,w=8.5*s+3,sway=Math.sin(T*.17+i*1.7)*5*s,b=va(vk(Rt,o),[at0[0],at0[1],6]),at=(x,z)=>va(b,va(vk(Rt,x),vk(up,z)));g3glow(B,C,[at(-w*.7,0),at(w*.7,0),at(w,h*.35),at(w*.4+sway*.6,h*.72),at(sway,h),at(-w*.5+sway*.6,h*.66),at(-w,h*.32)],c1)}
  for(let i=0;i<16;i++){const p=(T*(.006+i%5*.0013)+i*.37)%1,x=Math.sin(i*7+p*5)*(6+p*30),y=Math.cos(i*5+p*4)*(6+p*30),z=26+p*190*k,s=1.6*(1-p)+.9,at=(a,b)=>va([x+at0[0],y+at0[1],z],va(vk(Rt,a*s),vk(C.U,b*s)));g3glow(B,C,[at(-1,-1),at(1,-1),at(1,1),at(-1,1)],p<.5?[255,220,120]:[255,120,40],p<.7?16:9)}}
 function fire3(){const P=fireParts(),Q=fireSeats(),T=S.tick,pa=firePano(),k=calm?1:.09,B=HI,fl=calm?1:1+Math.sin(T*.31)*.07+Math.sin(T*.83+1)*.05+Math.sin(T*.13)*.05;
  // kamera: krąg albo twarz rozmówcy
  let want;const w=FI.who&&Q.find(q=>q.m==FI.who);if(w){const a=w.a+3.1416,c=[w.x+Math.cos(a)*14,w.y+Math.sin(a)*14,109],b=a-.22,e=va(c,[Math.cos(b)*112,Math.sin(b)*112,7]),s=innerWidth>700?16:0;want={e:va(e,[Math.sin(b)*s*.5,-Math.cos(b)*s*.5,0]),c:va(c,[Math.sin(b)*s,-Math.cos(b)*s,-13]),f:320}}else{const sw=FI.drag||calm?0:Math.sin(T/260)*.12,y=FI.yaw+sw,p=FI.pit;want={e:[Math.cos(y)*Math.cos(p)*FI.d,Math.sin(y)*Math.cos(p)*FI.d,78+Math.sin(p)*FI.d],c:[0,0,80],f:320}}
- if(!FI.cam)FI.cam={e:va(want.e,[0,-140,60]),c:want.c,f:want.f};const c=FI.cam;c.e=vl(c.e,want.e,k);c.c=vl(c.c,want.c,k);const C=g3cam(c.e,c.c,c.f),yaw=Math.atan2(C.F[1],C.F[0]),hy=100+C.F[2]/hyp(C.F[0],C.F[1])*c.f;
+ if(!FI.cam)FI.cam={e:va(want.e,[0,-140,60]),c:want.c,f:want.f};const c=FI.cam;c.e=vl(c.e,want.e,k);c.c=vl(c.c,want.c,k);const C=g3cam(c.e.map(Math.round),c.c.map(Math.round),c.f),yaw=Math.atan2(C.F[1],C.F[0]),hy=100+C.F[2]/hyp(C.F[0],C.F[1])*c.f;
  const L={amb:[.17,.19,.32],dir:[{d:vn([.4,.75,.6]),c:[.13,.17,.34]}],pt:[{p:[Math.sin(T*.2)*3,Math.cos(T*.27)*3,46],c:[2.9*fl,1.56*fl,.62*fl],r:100}],rim:[16,24,46]},I=m3t(0,0,0);
- usePal('fire'+armyId(),firePal);g3clear(B);g3mesh(B,C,P.ground,I,L,1);g3mesh(B,C,P.pit,I,L,3);const men=[];
+ usePal('fire'+armyId(),firePal);const men=[];g3base(B,FI,C,()=>{g3mesh(B,C,P.pit,I,L,3);
  for(const q of Q){const M=m3m(m3t(q.x,q.y,0),m3z(q.a+3.1416));g3mesh(B,C,P.log,m3m(M,m3t(-8,0,0)),L,4);g3shade(B,C,P.log,m3m(M,m3t(-8,0,0)),[0,0,58],0);
   if(q.gone){const g=gunMesh('kb',{},'stal',0),K=m3m(M,m3t(6,0,72),m3y(1.5));g3mesh(B,C,g,K,L,5);g3mesh(B,C,P.helm,m3m(M,m3t(6,0,104)),L,5);g3shade(B,C,g,K,[0,0,58],0);continue}
-  const po=seatPose(q.m,q.i),main=G.arms.cur,F=figure(q.m,armyId(),po,{gun:po=='sit'||po=='butt'?main:'',on:G.arms.fit[main],camo:G.arms.camo[main],lod:0});figDraw(B,C,F,M,L,20+q.i,calm?0:T/16+q.i*2,calm||FI.who==q.m?0:Math.sin(T/70+q.i*1.9)*.3,FI.who==q.m?-.04:Math.sin(T/90+q.i)*.05);g3shade(B,C,F.b,M,[0,0,58],0);
-  if(P[q.m.tr])g3mesh(B,C,P[q.m.tr],m3m(M,m3t(4,56,0),m3z(2.4)),L,4);const h=g3at(B,C,m3p(M,[24,0,F.top]));men[G.men.indexOf(q.m)]=h}
- FI.h=men;const T2=army().t;if(!FI.who){g3mesh(B,C,P.tent,m3m(m3t(-560,560,0),m3z(-.75)),L,4);const M=m3m(m3t(560,1050,0),m3z(-2.5),m3s(10)),K=tankMesh(T2,armyId(),0);g3mesh(B,C,K.h,M,L,4,{br:1.7});g3mesh(B,C,K.t,m3m(M,m3t(...K.tp),m3z(.25)),L,4,{br:1.7});g3mesh(B,C,P.crate,m3m(m3t(-235,150,0),m3z(.5)),L,4);g3mesh(B,C,P.ammo,m3m(m3t(-226,146,24),m3z(.8)),L,4)
+  const po=seatPose(q.m,q.i),main=G.arms.cur,F=figure(q.m,armyId(),po,{gun:po=='sit'||po=='butt'?main:'',on:G.arms.fit[main],camo:G.arms.camo[main],lod:0});g3shade(B,C,F.b,M,[0,0,58],0);
+  if(P[q.m.tr])g3mesh(B,C,P[q.m.tr],m3m(M,m3t(4,56,0),m3z(2.4)),L,4)}
+ const T2=army().t;if(!FI.who){g3mesh(B,C,P.tent,m3m(m3t(-560,560,0),m3z(-.75)),L,4);const M=m3m(m3t(560,1050,0),m3z(-2.5),m3s(10)),K=tankMesh(T2,armyId(),0);g3mesh(B,C,K.h,M,L,4,{br:1.7});g3mesh(B,C,K.t,m3m(M,m3t(...K.tp),m3z(.25)),L,4,{br:1.7});g3mesh(B,C,P.crate,m3m(m3t(-235,150,0),m3z(.5)),L,4);g3mesh(B,C,P.ammo,m3m(m3t(-226,146,24),m3z(.8)),L,4)
   if(G.arms.own.includes('pp'))g3mesh(B,C,gunMesh('pp',G.arms.fit.pp,G.arms.camo.pp,0),m3m(m3t(-224,150,56),m3z(.62)),L,4)}
+  g3land(B,C,P.ground,I,L)});
+ for(const q of Q){if(q.gone)continue;const M=m3m(m3t(q.x,q.y,0),m3z(q.a+3.1416)),po=seatPose(q.m,q.i),main=G.arms.cur,F=figure(q.m,armyId(),po,{gun:po=='sit'||po=='butt'?main:'',on:G.arms.fit[main],camo:G.arms.camo[main],lod:0});g3snap(B,FI,C,q.i,F,m3p(M,[0,0,60]),D2=>figDraw(D2,C,F,M,L,20+q.i,calm?0:T/16+q.i*2,calm||FI.who==q.m?0:Math.sin(T/70+q.i*1.9)*.3,FI.who==q.m?-.04:Math.sin(T/90+q.i)*.05));men[G.men.indexOf(q.m)]=g3at(B,C,m3p(M,[24,0,F.top]))}FI.h=men;
  g3ink(B);usePal();
  // płomienie zawsze przodem do kamery
  flames(B,C,T);

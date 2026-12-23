@@ -188,6 +188,8 @@ Wszystkie wymagają Playwright. `node tests/net.js` łączy dwie przeglądarki p
 
 `node tests/phone.js`: trzy rozmiary telefonu, pełny ekran, każdy przycisk pod palcem, pad i ogień naraz, obrót palcem.
 
+`node tests/speed.js`: płynność. Żadne płótno nie leży na karcie graficznej, obóz liczy się na raty i wygląda tak samo, las idzie na ekran jedną warstwą, a lej zmienia tylko swój kawałek mapy.
+
 `node tests/depth.js`: front, major, awanse, wady, sprawy, rodziny i cała fabuła. Sprawdza, że każdy wybór zmienia liczby albo obraz. Drugi argument to filtr nazwy, na przykład `node tests/depth.js - wady`.
 
 `node tests/rooms.js`: bot przechodzi 120 budynków we wszystkich pięciu układach i sprawdza, że z każdego miejsca da się dojść do celu i do drzwi. `node tests/aim.js`: celowanie myszą w jaskini, z chwyconą myszą i bez.

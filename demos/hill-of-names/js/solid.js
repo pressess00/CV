@@ -26,7 +26,7 @@ function cab(fs){const L=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const f of fs)
 // ten sam model w perspektywie: najpierw warstwy, w warstwie od najdalszej ściany
 function solid3(fs,x,y,z=0,ord=l=>l){const L=fs.map(f=>{const p=f.p.map(q=>[x+q[0],y+q[1],z+q[2]]),m=mid3(p);return{f,p,d:c3(...m)[2]}}).sort((a,b)=>ord(a.f.l)-ord(b.f.l)||b.d-a.d);qb=null;
  for(const{f,p}of L){const[a,b,c]=p;if(quad3(f.t,a,b,c)&&f.two)quad3(f.t,b,a,[b[0]+c[0]-a[0],b[1]+c[1]-a[1],b[2]+c[2]-a[2]])}flush3()}
-function flush3(){if(!qb)return;const[a,c,e,g]=qb;qg.putImageData(qimg,0,0,a,c,e-a,g-c);X.drawImage(qc,a,c,e-a,g-c,a,c,e-a,g-c);for(let y=c;y<g;y++)qpx.fill(0,y*320+a,y*320+e)}
+function flush3(){if(!qb||sprOn)return;const[a,c,e,g]=qb;qg.putImageData(qimg,0,0,a,c,e-a,g-c);X.drawImage(qc,a,c,e-a,g-c,a,c,e-a,g-c);for(let y=c;y<g;y++)qpx.fill(0,y*320+a,y*320+e)}
 
 // --- góra z jaskinią: dwie skalne bryły, a w nich prawdziwy tunel
 const CAVE={w:58,d:70,h:31,p:[[-32,0],[31,0],[52,-15],[58,-44],[36,-68],[-22,-70],[-52,-52],[-57,-20]]}, ROCK={jungle:['#6a625a','#7d746a','#554d46','#938a7e','#3f3831','#4c7c20','#66992a','#335511'],desert:['#b5824f','#c9965f','#96683c','#deb07a','#6d4826','#d3ae68','#e8cc8e','#b98d4e'],snow:['#66758a','#7a8a9f','#4f5c70','#98a8bc','#384354','#ddeeff','#ffffff','#a9c2de'],swamp:['#5a6252','#6b7461','#4a5144','#808a73','#343a2f','#4d5c33','#647444','#303c22'],ash:['#4c4545','#5c5453','#3b3536','#6f6663','#282323','#59534f','#66605b','#2c2726']};

@@ -14,15 +14,15 @@ const PX=x=>V.ox+(x-V.ax)*V.z, PY=y=>V.oy+(y-V.ay)*V.z*(y<V.ay?V.c:1);
 function scene(flat,man){
  if(C3||S.cam.x<20||S.cam.y<40||S.cam.x>MW-660||S.cam.y>MH-440)for(const o of M.rim)flat(o,36,42,(x,y)=>X.drawImage(o.im,x-18,y-42),o.im);
  for(const o of M.trees)flat(o,36,42,(x,y)=>X.drawImage(treeImg[o.k],x-18+(o.shake>0&&S.tick%4<2?1:0),y-42),treeImg[o.k]);
- for(const o of M.bush)flat(o,0,0,(x,y)=>bush(x,y,o.k));
+ for(const o of M.bush)flat(o,0,0,(x,y)=>bush(x,y,o.k),null,'krzak'+o.k);
  if(!C3)puddles(flat);devil(flat);for(const o of M.deco)if(!C3||o.k!='rl')flat(o,44,46,(x,y)=>decoS[o.k](x,y,o));if(!C3)for(const o of M.props){flat(o,0,0,(x,y)=>propSprite(x,y,o))}
  for(const o of M.sacks||[])flat(o,0,0,sackSprite);
- for(const o of M.crates)flat(o,0,0,(x,y)=>crate(x,y,o.k));
- for(const o of M.nests)flat(o,0,0,(x,y)=>nest(x,y,o));
+ for(const o of M.crates)flat(o,0,0,(x,y)=>crate(x,y,o.k),null,'skrzynia'+o.k);
+ for(const o of M.nests)flat(o,0,0,(x,y)=>nest(x,y,o),null,'gniazdo'+Math.round(o.a*20));
  for(const o of M.trucks)flat(o,0,0,(x,y)=>truckAny(x,y,o));if(S.jeep&&!(C3&&S.ride))flat(S.jeep,0,0,(x,y)=>jeepSprite(x,y,S.jeep,!!S.ride));if(M.wt&&!(S.tower&&C3&&S.v3.k>.5))flat(M.wt,0,0,towerSprite);if(M.cave&&!C3)flat(M.cave,0,0,caveSprite);if(M.boat)flat(M.boat,0,0,boatSprite);if(M.stash)flat(M.stash,0,0,(x,y)=>chestSprite(x,y,false));if(M.lost){man(M.lost,look(M.lost.man.n));flat({x:M.lost.x,y:M.lost.y+1},0,0,(x,y)=>{if(S.tick%40<24)arrow(x,y-24,'#66ffff')})}woundedDraw(flat);drawQuest(flat,man);if(M.walls)for(const o of M.walls)flat(o,0,0,(x,y)=>palis(x,y,o));if(M.mines)for(const o of M.mines)flat(o,20,20,mineSprite);meetDraw(flat,man);dogDraw(flat);for(const o of S.gh||[])man(o,FOE);if(M.traps)for(const o of M.traps)flat(C3?o:{x:o.x,y:o.y-30},0,0,(x,y)=>{if(C3)y-=28;R(X,x-4,y+28,9,4,'#443322');R(X,x-2,y+27,5,2,S.tick%40<8?'#ff5533':'#998866')});if(M.store){flat(M.store,0,0,(x,y)=>(M.store.graves?graveStore:depot)(x,y));flat(M.fire,0,0,(x,y)=>{for(let i=0;i<8;i++)R(X,x-6+i*1.5,y-5-((S.tick>>2)*7+i*5)%9,2,9,['#ff5511','#ffaa22','#ffee88'][i%3]);R(X,x-8,y,16,3,'#553311')})}
- for(const o of M.pigs)flat(o,0,0,(x,y)=>pig(x,y,o));
+ for(const o of M.pigs)flat(o,0,0,(x,y)=>pig(x,y,o),null,pigKey(o,'dzik'));
  const pal=mate();if(pal){if(['top','out'].includes(pal.md)&&!(pal.jeep&&pal.jeep.on))pal.men.forEach(m=>man(m,pal.kit));if(pal.jeep)flat(pal.jeep,0,0,(x,y)=>jeepSprite(x,y,pal.jeep,pal.jeep.on));if(pal.pow)man(pal.pow,POW);if(pal.heli)flat(pal.heli,0,0,(x,y)=>heliSprite(X,x,y-6,pal.heli.a,0,pal.heli.ok?S.tick*.12:0,!pal.heli.ok))}
- if(!['fly','lift','wait'].includes(S.mode))if(!S.ride)alive().forEach(m=>{if(!(S.mode=='in'&&m==S.who)&&!(S.tower&&S.tower.man==m&&S.v3&&S.v3.k>.3))man(m,look(m.n))});M.foes.forEach(e=>{if(e.dog)flat(e,0,0,(x,y)=>pig(x,y,e,1));else man(e,e.mj?MAJC:e.off?OFFI:e.v?VEST[e.v]:e.g?GREN:e.sn?SNIP:FOE)});if(S.pow&&S.mode=='top')man(S.pow,POW);
+ if(!['fly','lift','wait'].includes(S.mode))if(!S.ride)alive().forEach(m=>{if(!(S.mode=='in'&&m==S.who)&&!(S.tower&&S.tower.man==m&&S.v3&&S.v3.k>.3))man(m,look(m.n))});M.foes.forEach(e=>{if(e.dog)flat(e,0,0,(x,y)=>pig(x,y,e,1),null,pigKey(e,'pies'));else man(e,e.mj?MAJC:e.off?OFFI:e.v?VEST[e.v]:e.g?GREN:e.sn?SNIP:FOE)});if(S.pow&&S.mode=='top')man(S.pow,POW);
  if(S.heli)flat(S.heli,0,0,(x,y)=>heliSprite(X,x,y-6,S.heli.a,0,S.heli.ok?S.tick*.12:0,!S.heli.ok));}
 function world(t){setView(t);const{k,z,c}=V,q=clamp((t-.72)/.28,0,1);skyBack(S.cam.x*.5);
  rimGround(z);const x0=PX(0);if(V.ay>0&&c>0)X.drawImage(M.ground,0,0,MW,V.ay,x0,PY(0),MW*z,V.oy-PY(0));X.drawImage(M.ground,0,V.ay,MW,MH-V.ay,x0,V.oy,MW*z,(MH-V.ay)*z);water();
@@ -72,6 +72,7 @@ const VEST=[null,{h:'#5b6a55',l:'#c9d2bd',b:'#7f8a72',d:'#3f4a3a',s:'#ddaa77'},{
 function truck(x,y,o){R(X,x-15,y-1,32,4,'rgba(0,20,0,.4)');const f=o.d>0?1:-1,q=(a,b,w,h,c)=>R(X,f>0?x+a:x-a-w,y+b,w,h,c);q(-14,-13,19,12,'#667744');q(-14,-13,19,3,'#889955');for(let i=0;i<3;i++)q(-11+i*6,-10,1,9,'#4d5a30');q(6,-10,9,9,'#556633');q(10,-9,4,4,'#99ccee');q(14,-4,2,2,'#ffee88');for(const w of[-11,-3,9])q(w,-2,5,4,'#1a1a1a');limb(X,x-3,y-15,x-3+Math.cos(o.a)*9,y-15+Math.sin(o.a)*6,2,'#222')}
 function palis(x,y,o){R(X,x-17,y,35,2,'rgba(0,20,0,.4)');for(let i=0;i<7;i++){const h=13+(i*5%3)-(o.hp<5?(i*7%5):0);R(X,x-17+i*5,y-h,4,h,'#885522');R(X,x-17+i*5,y-h,1,h,'#cc9955');R(X,x-16+i*5,y-h-2,2,2,'#cc9955')}R(X,x-17,y-6,34,2,'#553311')}
 function depot(x,y){R(X,x-20,y-1,42,4,'rgba(0,20,0,.4)');R(X,x-18,y-20,36,20,'#889955');R(X,x-18,y-20,36,4,'#aabb77');R(X,x-18,y-3,36,3,'#556633');R(X,x-5,y-12,10,12,'#332211');R(X,x-14,y-14,6,6,'#fff');R(X,x-12,y-13,2,4,'#cc2222');R(X,x-13,y-12,4,2,'#cc2222');R(X,x-18,y-26,Math.round(36*M.store.hp/20),2,'#77ee77')}
+const pigKey=(o,n)=>n+(o.dx>0)+(o.mv&&(o.ph>>2)%2)+(o.ph>>2)%2;
 function pig(x,y,o,dog){if(dog){const f=o.dx>0?1:-1,l=(o.ph>>2)%2;R(X,x-5,y,11,1,'rgba(0,20,0,.35)');R(X,x-5,y-6,9,3,'#332b2b');R(X,x-5,y-6,9,1,'#665555');R(X,f>0?x+3:x-7,y-9,4,4,'#332b2b');R(X,f>0?x+6:x-9,y-7,3,2,'#885544');R(X,f>0?x-7:x+5,y-8,2,3,'#332b2b');R(X,x-5+l*2,y-3,2,3,'#221a1a');R(X,x+2-l*2,y-3,2,3,'#221a1a');return}const f=o.dx>0?1:-1,l=o.mv&&(o.ph>>2)%2;R(X,x-5,y,11,1,'rgba(0,20,0,.35)');R(X,x-5,y-6,10,4,'#774433');R(X,x-5,y-6,10,1,'#aa6644');R(X,f>0?x+4:x-8,y-6,4,4,'#885544');R(X,f>0?x+7:x-9,y-4,2,1,'#ffddcc');R(X,x-4+l,y-2,2,2,'#442211');R(X,x+2-l,y-2,2,2,'#442211')}
 // rozsypywanie ściany wzorem Bayera
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],[tmp,tg]=mk(288,160),holes=[...Array(17)].map((_,n)=>{const[c,g]=mk(8,8);BAY.forEach((b,i)=>{if(b<n)R(g,i%4*2,(i>>2)*2,2,2,'#000')});return tg.createPattern(c,'repeat')});

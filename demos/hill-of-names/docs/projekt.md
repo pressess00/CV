@@ -106,6 +106,7 @@ Wszystko powstaje w kodzie, bez plików z obrazem i dźwiękiem, więc budżet d
 
 - **Wada nie może zasłonić gry.** Mapka, paski i napisy zostają czytelne u każdego, a ograniczony ruch w ustawieniach systemu wyłącza falowanie.
 - **Trudność z pomiaru.** Bot z testu `balance.js` zbiera około 2 trafień pierwszego dnia i około 10 jedenastego, na 9 punktów życia oddziału bez pancerza. Części do broni wyraźnie zmniejszają tę liczbę. To wciąż bot, nie człowiek.
+- **Obraz liczy procesor, na raty.** Płótna leżą w zwykłej pamięci, bo odczyt z karty graficznej wstrzymywał klatkę nawet na sekundę. W obozie ziemia i cienie odświeżają się w jednym obrazie na trzy, ludzie w pozostałych. Słaby komputer odświeża scenę rzadziej, a gra i tak idzie 50 kroków na sekundę.
 - **Granat wroga pokazuje, gdzie spadnie.** Trafienie ma być winą gracza, nie niespodzianką.
 - **Menu to miejsce, nie lista.** Kamera zjeżdża znad jeziora do ogniska tego samego oddziału. Krzyże na wzgórzu, pogoda i pusta kłoda po poległym biorą się z zapisu, więc każdy ma inny tytuł. Odbicie w wodzie to dawna sztuczka: półcień i osobne przesunięcie każdej linii.
 - **Menu nie ma napisów, ma rzeczy.** Kamera stoi na środku obozu i obraca się za kursorem. Komputer to ustawienia, śmigłowiec to wyprawa, mapa na sztaludze to front. Wskazana rzecz świeci i mówi w dymku, czym jest. Tytuł i obóz to jeden krąg, a budynki stoją dopiero, gdy gracz je zbuduje.

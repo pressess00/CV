@@ -48,6 +48,6 @@ function figure(m,id,pose,o={}){const key=[m.n,id,pose,o.cap??'',m.hp<maxHp(m)?m
   // naszywka z flagą na ramieniu, opatrunek albo opaska
   const Q=m3b(a,q.e,[0,s,0]),e=6.9,c=[[-4.2,e,6.6],[4.2,e,6.6],[4.2,e,12.4],[-4.2,e,12.4]].map(p=>m3p(Q,p)),fm=mat('#ffffff',{tx:flagTex(id)}),uv=[[0,0],[31.9,0],[31.9,15.9],[0,15.9]];f.push({p:c,m:fm,uv:s>0?uv:uv},{p:[...c].reverse(),m:fm,uv:[...uv].reverse()});if(i&&m.hp<maxHp(m))A(boneF(vl(a,q.e,.62),vl(a,q.e,.86),[[0,6.4,6.4],[1,6.2,6.2]],T.BD),boneF(vl(a,q.e,.7),vl(a,q.e,.78),[[0,6.6,6.5],[1,6.6,6.5]],T.RD));
   if(!i&&P.cup)A(move3([...ptube('z',-3,6,3.6,3.1,T.MT,12),...pcyl('z',4.6,4.8,3.1,mat('#4a2a14'),12)],m3t(q.c[0]+2.5,0,q.c[2]+2)))});
- const hm=m3m(Tm,m3t(1.4,0,67.5),m3y(-P.lean*.82));F={b:pack3(f,.45),h:pack3(headF(m.n,id,o.cap,m.hp<2&&maxHp(m)>1),.4),hm,G3,top:hm[11]+16};manKs.set(key,F);return F}
+ const hm=m3m(Tm,m3t(1.4,0,67.5),m3y(-P.lean*.82));F={b:Object.assign(pack3(f,.45),{shut:1}),h:pack3(headF(m.n,id,o.cap,m.hp<2&&maxHp(m)>1),.4),hm,G3,top:hm[11]+16};manKs.set(key,F);return F}
 // rysuje człowieka: M miejsce i obrót, t czas, yaw obrót głowy
 function figDraw(B,C,F,M,Li,id,t=0,yaw=0,nod=0,br=1){const b=Math.sin(t)*.35,Bm=m3m(M,m3t(0,0,b*.6));g3mesh(B,C,F.b,Bm,Li,id,{br});g3mesh(B,C,F.h,m3m(Bm,F.hm,m3z(yaw),m3y(nod+b*.02)),Li,id,{br});if(F.G3)g3mesh(B,C,F.G3.K,m3m(Bm,F.G3.M),Li,id,{br})}
