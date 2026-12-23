@@ -417,7 +417,7 @@ base({
       status: "hobby",
       lab: true,
       order: 10,
-      links: { demo: "demos/hillofnames/index.html", github: null, download: null, docs: null },
+      links: { demo: "demos/hill-of-names/index.html", github: null, download: null, docs: null },
       technologies: [""],
       short: { pl: "Gra nawiązując ado retro", en: "" },
       description: null
