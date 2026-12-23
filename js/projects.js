@@ -408,5 +408,24 @@
         ]
       }
     })
+base({
+      id: "hill-of-names",
+      name: "Hill of names,
+      createdAt: "10.07.2026",
+      type: ["game"],
+      tags: ["Game"],
+      status: "hobby",
+      lab: true,
+      order: 10,
+      links: { demo: "demos/hillofnames/index.html", github: null, download: null, docs: null },
+      technologies: [""],
+      short: { pl: "Gra nawiązując ado retro", en: "" },
+      description: null
+      },
+      sections: null
+      
+        ]
+      }
+    })
   ];
 });
