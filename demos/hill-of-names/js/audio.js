@@ -1,0 +1,14 @@
+// Dźwięk: proste fale i szum, bez plików.
+let ac=null,sound=true;
+// ustawienia z menu: głośność w dziesiątych, linie kineskopu, wstrząsy obrazu, wielkość pikseli, wygładzanie
+const OPT={mus:10,sfx:10,crt:0,shk:1,pix:0,gl:0},OPTMAX={mus:10,sfx:10,crt:1,shk:1,pix:3,gl:2},OPTSAVE='boothill93opt';try{const o=JSON.parse(localStorage.getItem(OPTSAVE)||'{}');for(const k in OPT)if(Number.isFinite(o[k]))OPT[k]=clamp(Math.round(o[k]),0,OPTMAX[k])}catch(e){}
+const optSave=()=>{try{localStorage.setItem(OPTSAVE,JSON.stringify(OPT))}catch(e){}if(BUS){BUS.mod.gain.cancelScheduledValues(ac.currentTime);BUS.mod.gain.value=VOL*OPT.mus/10;BUS.sfx.gain.value=1.7*OPT.sfx/10}};
+// wspólna szyna: efekty i muzyka osobno, na końcu ogranicznik, żeby wybuchy nie trzeszczały; muzyka cichnie pod wybuchem
+let BUS=null;const VOL=.62;
+function bus(k){if(!BUS||BUS.ac!=ac){const c=ac.createDynamicsCompressor(),m=ac.createGain(),e=ac.createGain(),o=ac.createGain();c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.003;c.release.value=.18;o.gain.value=.9;const w=ac.createWaveShaper(),cu=new Float32Array(513);for(let i=0;i<513;i++){const x=i/256-1,a=Math.abs(x);cu[i]=Math.sign(x)*(a<.6?a:.6+.35*Math.tanh((a-.6)/.35))}w.curve=cu;m.gain.value=VOL*OPT.mus/10;e.gain.value=1.7*OPT.sfx/10;m.connect(c);e.connect(c);c.connect(o).connect(w).connect(ac.destination);BUS={ac,mod:m,sfx:e}}return BUS[k]}
+function duck(q=.4,t=.7){if(!ac||!sound)return;const g=bus('mod').gain,n=ac.currentTime,v=VOL*OPT.mus/10;g.cancelScheduledValues(n);g.setValueAtTime(q*v,n);g.linearRampToValueAtTime(v,n+t)}
+function beep(type,f0,f1,d,v=.12){if(!ac||!sound)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus('sfx'));o.start();o.stop(t+d)}
+function noise(d,v,f){if(!ac||!sound)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);let h=0;for(let i=0;i<n;i++){if(i%3==0)h=Math.random()*2-1;a[i]=h*(1-i/n)**2}const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='lowpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(bus('sfx'));s.start()}
+const sfx={shot(){noise(.12,.25,2600)},die(){beep('sawtooth',420,70,.35)},hit(){beep('square',200,80,.12)},boom(){duck();noise(1.4,.9,420);beep('sine',110,28,1,.4)},turn(){[131,165,196,262,330,392].forEach((f,i)=>setTimeout(()=>beep('square',f,f*1.01,.22,.07),calm?0:i*170))},bip(){beep('square',880,880,.05,.09)},jump(){beep('triangle',180,340,.12)}};
+
+Object.assign(sfx,{pick(){beep('square',520,1040,.09,.1)},chop(){noise(.07,.4,900)},craft(){beep('square',330,335,.08,.11);setTimeout(()=>beep('square',495,500,.12,.11),90)},rotor(){noise(.06,.16,300)},clang(){beep('square',300,90,.1,.08);noise(.08,.2,3000)}});

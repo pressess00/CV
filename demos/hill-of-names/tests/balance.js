@@ -1,0 +1,19 @@
+// Trudność w liczbach: bot o zwykłych odruchach idzie do bunkra, wykonuje zadanie i wraca. Liczymy trafienia, nikt nie ginie.
+// Oddział ma na starcie 9 punktów życia (trzech ludzi po trzy). Uruchom: node tests/balance.js [część/ile] [up = broń z częściami]
+const {chromium}=require('playwright'),path=require('path'),[A,N]=(process.argv[2]||'0/1').split('/').map(Number),UP=process.argv[3]=='up';
+(async()=>{const b=await chromium.launch(),p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/googleapis/,r=>r.abort());await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);await p.evaluate(()=>{FATE=0;requestAnimationFrame=()=>0});await p.addScriptTag({path:path.join(__dirname,'room.js')});
+const r=await p.evaluate(([P,N,UP])=>{const out=[];let hit={};hurt=function(m,x,y,how='kula'){if(m.inv>0||m.hp<=0)return;if(S.ride&&(how=='pies'||how=='kula'))return;m.inv=50;const k=(S.mode=='side'?'w:':S.mode=='top'?'t:':S.mode+':')+how;hit[k]=(hit[k]||0)+1};
+let c=0;for(const day of[1,3,5,7,9,11])for(let s=0;s<6;s++)for(const goal of['sabotage','supply']){if(c++%N!=P)continue;G=null;newGame('pl');G.pv={jeep:0,fly:0};toCamp();Cine.on=false;G.day=day;hit={};if(UP&&day>2){G.arms.fit.kb=day>6?{sight:'scope',barrel:'heavy',under:'grip',mag:'ap',stock:'tact'}:{sight:'dot',barrel:'long',under:'grip',mag:'big'}}const sec=day>8?2:day>4?1:0;const biome=sec==2?'ash':sec==1?'swamp':['jungle','desert','snow'][s%3];startMission({goal,biome,day,sec,fr:'2222',seed:77+s*991+day*13});S.mode='top';S.h=0;S.fly=S.heli=null;S.light=9e5;const b=M.bs[0],T0=S.tick;S.men.forEach((m,i)=>{m.x=40-i*4;m.y=M.mid});
+ let k=0,foc=null,ft=0,wt=0,was=0;const L=()=>lead();S.go=route(L(),b.x+48,b.base+12);G.items.grenade=3;while(S.mode=='top'&&k++<7000){const l=L();for(const q in K)K[q]=0;
+  const nd=S.nades.find(n=>!n.o&&n.t>14&&alive().some(m=>hyp(n.x1-m.x,n.y1-m.y)<26));
+  const near=[...M.foes,...M.nests,...M.trucks].filter(e=>hyp(e.x-l.x,e.y-l.y)<140).sort((a,c)=>hyp(a.x-l.x,a.y-l.y)-hyp(c.x-l.x,c.y-l.y))[0];
+  foc=near;const left=M.foes.length+M.nests.length+M.trucks.length;if(left!=was){was=left;ft=0}else if(near)ft=(ft+1)%700;
+  if(nd){S.go=null;const dx=l.x-nd.x1,dy=l.y-nd.y1;if(Math.abs(dx)>Math.abs(dy)){K[dx>=0?'r':'l']=1}else K[dy>=0?'d':'u']=1;wt=0;if(near)K.f=1}
+  else if(near&&ft<350){K.f=1;const d=hyp(near.x-l.x,near.y-l.y);if(M.nests.includes(near)&&d<112&&G.items.grenade>0&&k%50==0)K.g=1;if(d>115){if(!S.go||k%50==0)S.go=route(l,near.x,near.y)}else{S.go=null;K[(k>>5)%2?'u':'d']=1}wt=0}
+  else{if(near)K.f=1;if(!S.go){if(hyp(l.x-b.x-48,l.y-b.base-12)<8)K.u=1;else S.go=route(l,b.x+48,b.base+12)}else if(++wt%400==0)S.go=route(l,b.x+48,b.base+12)}
+  tick()}
+ const why=S.mode=='in'?'':[Math.round(L()?L().x-b.x:0),Math.round(L()?L().y-b.base:0),foc?(foc.g?'g':foc.sn?'sn':foc.dog?'pies':M.nests.includes(foc)?'gniazdo':'wrog')+Math.round(hyp(foc.x-L().x,foc.y-L().y)):'-',ft,S.go?'idzie':'stoi'].join(' ');
+ for(const q in K)K[q]=0;const t1=S.tick;const inn=S.mode=='in';let ok=false;if(inn){while(S.mode=='in')tick();ok=Room.inside()}out.push({day,goal,li:AB&&AB.I?LAYS[AB.I.li].n:'-',inn,ok,marsz:t1-T0,wewn:S.tick-t1,hit:{...hit},why,biome,killed:M.kd?M.kd.size:0})}return out},[A,N,UP]);
+const sum=(L,k)=>L.reduce((a,o)=>a+Object.entries(o.hit).reduce((s,[q,v])=>s+(q[0]==k?v:0),0),0)/L.length;let zle=0;
+for(const d of[...new Set(r.map(o=>o.day))]){const L=r.filter(o=>o.day==d),ok=L.filter(o=>o.ok).length;zle+=L.length-ok;console.log('dzień',String(d).padStart(2),'misji',L.length,'ukończonych',ok,'trafień: marsz',sum(L,'t').toFixed(1),'bunkier',sum(L,'w').toFixed(1),'czas',Math.round(L.reduce((a,o)=>a+o.marsz+o.wewn,0)/L.length/50)+' s')}
+for(const o of r)if(!o.ok)console.log('nieukończona',o.day,o.biome,o.goal,o.why);if(errs.length)console.log('BŁĘDY',[...new Set(errs)]);await b.close();process.exit(zle<=r.length*.08&&!errs.length?0:1)})();

@@ -1,0 +1,26 @@
+// Każda nowa misja do nagrody. Uruchom: node tests/quests.js [katalog_na_zrzuty]
+const {chromium}=require('playwright'),path=require('path');const OUT=process.argv[2]!='-'&&process.argv[2];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1000,height:760}});const errs=[];let bad=0;p.on('pageerror',e=>errs.push(e.message));await p.route(/googleapis/,r=>r.abort());
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);await p.evaluate(()=>{FATE=0;requestAnimationFrame=()=>0;
+ window.T=n=>{for(let i=0;i<n;i++){S.men.forEach(m=>m.hp=m.hp>0?9:m.hp);tick()}};
+ window.begin=(goal,seed=4242,biome='jungle')=>{newGame();toCamp();G.day=3;G.raidIn=9;startMission({goal,biome,day:3,seed});if(!S.raid){S.mode='top';S.h=0;S.fly=S.heli=S.jeep=null;M.nests=[]}};
+ window.put=(x,y)=>{S.men.forEach((m,i)=>{m.x=x-i*3;m.y=y;m.hp=9});S.trail=[]};
+ window.hold=n=>{K.a=1;T(n);K.a=0;T(1)};window.look1=()=>{S.c=null;follow(1);draw()};
+ window.finish=()=>{const day=G.day;M.foes=[];put(14,M.mid);S.heli=null;hold(60);return{camp:S.mode=='camp',dzien:G.day==day+1,news:G.news}}});
+const run=async(name,f)=>{const r=await p.evaluate(f);const ok=Object.values(r).every(v=>v!==false);if(!ok)bad++;console.log(ok?'ok ':'ŹLE',name,JSON.stringify(r))};
+const shot=async n=>{if(OUT)await p.screenshot({path:OUT+'/q_'+n+'.png'})};
+await run('oferty',()=>{const seen=new Set();let dup=false;for(let d=1;d<60;d++){newGame();G.day=d;offers();const g=G.offers.map(o=>o.goal);g.forEach(x=>seen.add(x));if(new Set(g).size!=g.length)dup=true}return{rodzaje:seen.size==14,bezPowtorek:!dup}});
+await run('most',()=>{begin('bridge',4242,'desert');const o={rzeka:!!M.rx};M.foes=[];put(M.bridge.x-14,M.bridge.y);T(2);look1();o.podpowiedz=$('hint').textContent.includes('ładunek');hold(70);o.lont=M.fuse>0;put(M.bridge.x-200,M.mid);T(420);o.zburzony=!M.bridge&&M.br.length==0&&S.won;const k=G.raidIn;const f=finish();o.nagroda=G.raidIn>k&&f.camp;return o});
+await run('most widok',()=>{begin('bridge');M.foes=[];put(M.bridge.x-60,M.mid);T(3);look1();return{}});await shot('most');
+await run('pilot',()=>{begin('pilot');const o={strefa:hyp(M.zone.x-M.pilot.x,M.zone.y-M.pilot.y)<M.zone.r};M.foes=[];put(M.pilot.x-10,M.pilot.y);T(3);o.znaleziony=S.pow==M.pilot&&S.won;look1();const n=G.men.length;const f=finish();o.nagroda=G.men.length==n+1&&f.camp;return o});
+await run('pilot po zmroku',()=>{begin('pilot');M.foes=[];S.light=0;T(3);return{zabrany:!M.pilot&&!S.won}});
+await run('eskorta',()=>{begin('escort');const o={},x0=M.ally.x;M.foes=[];put(M.ally.x-30,M.ally.y+25);T(40);o.jedzie=M.ally.x>x0;look1();const hp=M.ally.hp;S.sh.push({x:M.ally.x-6,y:M.ally.y-9,vx:2,vy:0,l:9,o:0});T(3);o.obrywa=M.ally.hp<hp;M.newFoe&&0;for(let i=0;i<9000&&!S.won;i++){M.foes=[];put(M.ally.x-30,M.ally.y+25);T(1)}o.dojechala=S.won;const w=G.res.food;const f=finish();o.nagroda=G.res.food>w&&f.camp;return o});
+await run('eskorta widok',()=>{begin('escort');put(M.ally.x+40,M.ally.y+30);T(3);look1();return{}});await shot('eskorta');
+await run('eskorta stracona',()=>{begin('escort');M.foes=[];allyHit(99);T(3);return{przepadla:!M.ally&&!S.won}});
+for(const loud of[false,true])await run('zwiad '+(loud?'głośno':'cicho'),loud?()=>{begin('recon');const o={};put(M.ants[0].x-20,M.ants[0].y+10);K.f=1;T(5);K.f=0;o.alarm=!!S.alarm;M.ants.forEach(a=>{M.foes=[];put(a.x-6,a.y+8);hold(70)});o.komplet=S.won;const n=G.plans;const f=finish();o.bezPlanu=G.plans==n&&f.camp;return o}:()=>{begin('recon');const o={};M.ants.forEach(a=>{M.foes=[];put(a.x-6,a.y+8);hold(70)});o.cicho=!S.alarm;o.komplet=S.won;const n=G.plans;const f=finish();o.plan=G.plans==n+1&&f.camp;return o});
+await run('zwiad widok',()=>{begin('recon');const a=M.ants[0];put(a.x-90,a.y+30);T(3);look1();return{}});await shot('zwiad');
+await run('wzgórze widok',()=>{begin('hill');T(400);look1();return{groby:!!M.store.graves,bezPalisad:!M.walls.length}});await shot('wzgorze');
+await run('wzgórze',()=>{begin('hill');const n=G.men.length,d=G.day;for(let i=0;i<9000&&S.mode=='top';i++){M.foes=[];T(1)}return{oboz:S.mode=='camp',ochotnik:G.men.length==n+1,dzien:G.day==d+1}});
+await run('wzgórze przegrane',()=>{begin('hill');for(let i=0;i<9000&&S.mode=='top';i++){if(M.store&&M.foes[0]){M.store.hp=1;M.foes[0].x=M.store.x;M.foes[0].y=M.store.y+20}else M.foes=[];T(1)}return{oboz:S.mode=='camp',zaorane:G.news.includes('zaorane'),brakNagrody:!G.news.includes('Dołącza')}});
+await run('obóz',()=>{newGame();toCamp();return{oferty:document.querySelectorAll('.go[data-go]').length==G.offers.length}});await shot('oboz');
+if(errs.length){bad++;console.log('BŁĘDY',[...new Set(errs)])}await b.close();process.exit(bad?1:0)})();
