@@ -407,24 +407,24 @@
           { pl: "Karta pamięci na animacje", en: "Memory card for animations" }
         ]
       }
-    })
-base({
+    }),
+
+    base({
       id: "hill-of-names",
-      name: "Hill of names,
+      name: "Hill of Names",
+      images: [{ src: "assets/img/hill-of-names/hill-of-names.webp", alt: { pl: "Hill of Names – ekran gry", en: "Hill of Names – game screen" }, caption: { pl: "Pikselowa grafika retro, widok z góry i z boku.", en: "Retro pixel graphics, top-down and side view." } }],
       createdAt: "10.07.2026",
       type: ["game"],
       tags: ["Game"],
-      status: "hobby",
+      status: "experimental",
       lab: true,
       order: 10,
       links: { demo: "demos/hill-of-names/index.html", github: null, download: null, docs: null },
-      technologies: [""],
-      short: { pl: "Gra nawiązując ado retro", en: "" },
-      description: null
-      },
-      sections: null
-      
-        ]
+      technologies: ["HTML", "JavaScript", "Canvas"],
+      short: { pl: "Gra nawiązująca do retro: przetrwanie z oddziałem imiennych żołnierzy.", en: "A retro-inspired game: survival with a squad of named soldiers." },
+      description: {
+        pl: "Kampania przetrwania z oddziałem imiennych żołnierzy. Lot helikopterem, dżungla z góry, bunkry z boku, obóz z wytwarzaniem sprzętu i nocnymi atakami. Polegli dostają krzyże na wzgórzu. Dwóch graczy może grać razem.",
+        en: "A survival campaign with a squad of named soldiers. Helicopter flights, jungle seen from above, bunkers from the side, a camp with crafting and night attacks. The fallen get crosses on the hill. Two players can play together."
       }
     })
   ];
