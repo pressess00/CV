@@ -68,7 +68,7 @@ function nightfall(){const news=[G.news];
  if(G.men.length&&G.men.length<3&&G.day%2==0){const m=newMan();G.men.push(m);news.push('Przyszedł ochotnik: '+m.n+'.')}
  if(!G.men.length)G.over='lose';vetNight();if(!G.over){enemyTurn(news);meetNight(news);for(const m of G.men)if(m.fl=='lunatyk'&&FATE&&Math.random()<.4){const k=pick(['scrap','cloth','herb','wood','food']);G.res[k]+=2;news.push(`${m.n} wraca rano w cudzych butach. W kieszeniach: ${RES[k].toLowerCase()}.`)}}
  G.news=news.join(' ');offers();save();toCamp()}
-function campSet(){const was=S.look;campLook('');campTab='';campCam(was);for(const k in K)K[k]=0;CP.foc=0;S={mode:'camp',tick:0,men:G?G.men:[],fx:[],fl:[],sh:[],nades:[],shake:0,bag:{}};M=null;$('hud').hidden=$('ctl').hidden=true;$('camp').hidden=false;$('main').className='incamp';$('clock').textContent='';say('',1);hint('')}
+function campSet(){const was=S.look;campLook('');campTab='';campCam(was);for(const k in K)K[k]=0;S={mode:'camp',tick:0,men:G?G.men:[],fx:[],fl:[],sh:[],nades:[],shake:0,bag:{}};M=null;$('hud').hidden=$('ctl').hidden=true;$('camp').hidden=false;$('main').className='incamp';$('clock').textContent='';say('',1);hint('')}
 function toCamp(){campSet();if(!G)return campLook('menu');drawCampUI();campScenes()}
 // po powrocie: finał, klęska albo pożegnanie poległego
 function campScenes(){if(!G)return;const seen=G.seenDead||0,D=G.dead;if(G.over){if(!G.endShown){G.endShown=1;G.seenDead=D.length;save();Cine.play(G.over=='win'?G.tale.end=='imie'?'peace':'win':'lose',G.over=='win'?G.men.map(m=>m.n).join(', '):D.length)}return}

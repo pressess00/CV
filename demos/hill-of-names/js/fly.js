@@ -8,9 +8,9 @@ function flyTick(){const f=S.fly,b3=chase();if(S.tick%7==0)sfx.rotor();
  if(f.cd>0)f.cd--;if((K.f||MS.r)&&f.cd<=0){f.cd=7;S.firing=12;sfx.shot();const[d,t]=nearest(MS.r?[mouseAt()]:inFront(targets(),f,f.a,b3),f.x,f.y),a=MS.r||d<150?Math.atan2(t.y-f.y,t.x-f.x):f.a;S.sh.push({x:f.x+Math.cos(a)*22,y:f.y+Math.sin(a)*22,vx:Math.cos(a)*5+(Math.random()-.5)*.6,vy:Math.sin(a)*5+(Math.random()-.5)*.6,l:34,o:lead()})}
  if(!guest())co()?worldTick():(truckTick(skyAims()),skyNests());if(S.nades.length)S.nades=S.nades.filter(nadeStep);boomTick();
  shots();if(S.won&&f.x<20){hint('');return home()}
- S.sh=S.sh.filter(b=>{if(b.o||!b.aa||hyp(b.x-f.x,b.y-f.y)>14)return true;if(hasP(S.men,'pilot')&&Math.random()<.5){sfx.clang();return false}G.heli--;sfx.clang();puff(f.x,f.y,FIRE,12,2.5);S.shake=10;if(G.heli<=0){f.down=1;f.crash=1;say('Spadamy! Q: skaczcie!',120);sfx.boom()}return false});
+ S.sh=S.sh.filter(b=>{if(b.o||!b.aa||hyp(b.x-f.x,b.y-f.y)>14)return true;if(hasP(S.men,'pilot')&&Math.random()<.5){sfx.clang();return false}G.heli--;sfx.clang();puff(f.x,f.y,FIRE,12,2.5);S.shake=10;if(G.heli<=0){f.down=1;f.crash=1;say(`Spadamy! ${tch('Q','Zmień')}: skaczcie!`,120);sfx.boom()}return false});
  if(--f.fuel<=0&&!f.down){f.down=1;f.crash=1;G.heli=0;say('Koniec paliwa!',120)}
- const ok=canLand(f.x,f.y);hint(f.back?'Pilot zawraca':f.far?'Granica! Zawracajcie':S.won?'Na zachód, do obozu':ok?'Akcja: ląduj. Q: skok':'Q: skok. V: widok');if(hit('a')){if(ok){f.down=1;f.lx=f.x;f.ly=f.y;S.sh=[];say('',1)}else say('Tu nie siądziesz.',70)}
+ const ok=canLand(f.x,f.y);hint(f.back?'Pilot zawraca':f.far?'Granica! Zawracajcie':S.won?'Na zachód, do obozu':ok?`Akcja: ląduj. ${tch('Q','Zmień')}: skok`:tch('Q: skok. V: widok','Zmień: skok'));if(hit('a')){if(ok){f.down=1;f.lx=f.x;f.ly=f.y;S.sh=[];say('',1)}else say('Tu nie siądziesz.',70)}
  hit('g');hit('b');if(S.tick%10==0)$('clock').textContent='Kadłub '+G.heli+', paliwo '+Math.ceil(f.fuel/50);
  follow(.12)}
 function land(){const f=S.fly;hint('');if(M.bs[0]&&hyp(f.x-M.bs[0].x-48,f.y-M.bs[0].base)<430)tly('a',3);S.mode='top';S.h=0;S.sh=[];S.heli={x:f.x,y:f.y+6,a:f.a,ok:!f.crash};S.fly=null;let i=0;

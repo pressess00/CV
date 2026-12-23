@@ -18,9 +18,10 @@ Otwórz `index.html` w przeglądarce. Nie ma budowania ani zależności.
 | 1, 2, 3 | broń główna, pistolet, wyrzutnia |
 | M, V | mapa (gdy już ją znacie), widok z góry lub zza pleców |
 | F, P | pełny ekran, pauza |
-| Strzałki, Enter, Esc | menu i ustawienia; Esc w obozie wraca do menu |
+| Menu i obóz | kursor przy krawędzi obrazu obraca kamerę, klik wybiera wskazaną rzecz |
+| Strzałki, Enter, Esc | to samo z klawiatury: strzałka idzie do następnej rzeczy, Esc cofa |
 
-Na telefonie pojawia się pad i przyciski. Działa też gamepad. Zapis kampanii powstaje w przeglądarce po każdej misji.
+Telefon i tablet gra rozpoznaje sama. Pierwsze dotknięcie włącza pełny ekran, a pad i przyciski leżą na obrazie: Akcja, Granat, Opatrz, Zmień, Broń, Ładuj, Ogień oraz Pauza, Mapa, Widok i Dźwięk. W obozie palec przeciąga kamerę, a w jaskini nim się rozglądasz. Najwygodniej grać poziomo. iPhone nie pozwala stronom na pełny ekran, więc tam gra wypełnia okno przeglądarki. Działa też gamepad. Zapis kampanii powstaje w przeglądarce po każdej misji.
 
 ## Kod
 
@@ -54,9 +55,11 @@ Na telefonie pojawia się pad i przyciski. Działa też gamepad. Zapis kampanii 
 | `js/arms.js`, `js/smith.js`, `js/hands.js` | statystyki, części, plecaki i pora dnia; stół w zbrojowni; broń w rękach |
 | `js/tanks.js`, `js/armor.js` | modele czołgów; jazda, wieża i walka pancerna |
 | `js/fire.js` | zbliżenie na ognisko i rozmowy |
-| `js/yard.js` | obóz jako scena 3D: śmigłowiec, wieża, radiostacja, kamera dla każdej strony, klikanie w obraz |
+| `js/yard.js` | obóz jako scena 3D dookoła kamery: śmigłowiec, wieża, komputer, mapa na sztaludze, radiostacja, lampy |
+| `js/ring.js` | menu-krąg: obrót kursorem i palcem, dymki, obrys wskazanej rzeczy, klawisze i pad |
 | `js/lens.js` | ustawienia obrazu: większe piksele i wygładzanie |
-| `js/menu.js` | tytuł i menu: jezioro, wzgórze na tle księżyca, dowódca przy ogniu, ustawienia, sterowanie |
+| `js/phone.js` | telefon: wykrycie dotyku, pełny ekran, przyciski na obrazie, rozglądanie palcem |
+| `js/menu.js` | tytuł: jezioro, wzgórze na tle księżyca, oddział przy ogniu; ustawienia i sterowanie |
 | `js/front.js`, `js/major.js` | front na czterech filarach, mapa sztabowa; wrogi major i jego rozkazy |
 | `js/vets.js`, `js/quirk.js` | awanse, blizny, przyjaźń i żałoba; wady żołnierzy i obraz ich oczami |
 | `js/story.js` | zeszyt: główna fabuła, rodziny poległych, dwa zakończenia |
@@ -181,7 +184,9 @@ Wszystkie wymagają Playwright. `node tests/net.js` łączy dwie przeglądarki p
 
 `node tests/camp.js`: wybór armii, zbrojownia, ognisko, krainy, czołg, wyrzutnia, plecaki. Sprawdza też, że obraz ma 320×200 punktów i najwyżej 80 barw.
 
-`node tests/menu.js`: tytuł, menu klawiszami, myszą, padem i dotykiem, ustawienia, powroty.
+`node tests/menu.js`: tytuł, obrót kamery kursorem, dymek i klik na każdej rzeczy, klawisze, pad, ustawienia, powroty. Trzy części można puścić obok siebie, numer podaje drugi argument.
+
+`node tests/phone.js`: trzy rozmiary telefonu, pełny ekran, każdy przycisk pod palcem, pad i ogień naraz, obrót palcem.
 
 `node tests/depth.js`: front, major, awanse, wady, sprawy, rodziny i cała fabuła. Sprawdza, że każdy wybór zmienia liczby albo obraz. Drugi argument to filtr nazwy, na przykład `node tests/depth.js - wady`.
 

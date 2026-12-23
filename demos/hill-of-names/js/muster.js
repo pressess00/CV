@@ -11,7 +11,7 @@ function mustSky(){if(musSky)return musSky;const[c,g]=mk(320,200),r=rng(6),K=['#
 const armPal=id=>()=>['#0a0a16','#ffffff',...ARMY[id].c,...TPNT[id].split(' ').slice(1).map(c=>'#'+c),'#ffcc99','#d89868','#a86a44','#aa2222','#8a8a78','#a4a490','#6a6a5a','#5c7038','#6e8444','#465828','#43474f','#7a818c','#c8ccd2','#1c1d22','#3f6f9a','#4a3a2a','#6e5238','#b8aa84','#c9983a','#dd3322'];
 function armyIn(){Object.assign(MU,{id:MU.start?MU.id:armyId(),come:1,free:0,im:0});armyUI()}
 function armyDrag(dx,dy){MU.yaw+=dx*.02;MU.free=120}
-function armyOut(){const m=MU.start&&(MU.menu||!G);MU.start=MU.menu=MU.duo=0;campLook(m?'menu':'')}
+function armyOut(){const m=MU.start&&(MU.menu||!G);MU.start=MU.menu=MU.duo=0;campLook(m&&!ringLive()?'menu':'')}
 function armyTick(){if(MU.come>0)MU.come=Math.max(0,MU.come-(calm?1:.03));if(--MU.free<0&&!calm)MU.yaw+=.005}
 // ludzie na apelu są zmyśleni, ale imiona mają z kraju
 const mustMen=id=>{const L=ARMY[id].names.length>1?ARMY[id].names:['Bolek','Hanka','Zenek'];return[L[0],L[L.length>3?8:1],L[2]].map(n=>({n,hp:3,runs:0,kills:0,armor:0,tr:'medyk'}))};

@@ -93,7 +93,7 @@ function night3(){const a=Math.round(dark()*12)/12;if(a<=0)return;sh2.clearRect(
  for(const[add,al]of[[0,a*.5],[14,a*.7]]){R(sh2,0,0,320,200,`rgba(6,0,60,${al})`);ls.forEach(l=>hole(l[0],l[1],l[2]+add));X.drawImage(shade,0,0);sh2.clearRect(0,0,320,200)}}
 
 // --- wieża: strzelanie z pierwszej osoby do tych samych wrogów, którzy chodzą po mapie
-function climb(L){const[d,e]=nearest(targets(),L.x,L.y),b=M.bs[0],g=e&&d<600?e:b?{x:b.x+48,y:b.base}:{x:MW,y:M.mid};S.tower={man:L,yaw:(eye.x=160,eye.y=100,MS.dx=MS.dy=0,Math.atan2(g.y-M.wt.y,g.x-M.wt.x)),p:.2,f:200,z:0,cd:20,age:0,tog:0,sx:0,sy:0,kick:0};L.x=M.wt.x;L.y=M.wt.y+3;S.go=null;S.trail=[];sfx.clang();say('Celuj. Lewy przycisk lub Q: luneta. E: zejdź.',190)}
+function climb(L){const[d,e]=nearest(targets(),L.x,L.y),b=M.bs[0],g=e&&d<600?e:b?{x:b.x+48,y:b.base}:{x:MW,y:M.mid};S.tower={man:L,yaw:(eye.x=160,eye.y=100,MS.dx=MS.dy=0,Math.atan2(g.y-M.wt.y,g.x-M.wt.x)),p:.2,f:200,z:0,cd:20,age:0,tog:0,sx:0,sy:0,kick:0};L.x=M.wt.x;L.y=M.wt.y+3;S.go=null;S.trail=[];sfx.clang();say(tch('Celuj. Lewy przycisk lub Q: luneta. E: zejdź.','Palec celuje. Zmień: luneta. Akcja: zejdź.'),190)}
 const cross3=()=>[eye.x,eye.y];
 function towerTick(L,press){const t=S.tower;hint('');t.age++;if(t.man!=L||press&&t.age>20){S.tower=null;L.y=M.wt.y+14;K.a=0;return}
  if(hit('q'))t.tog=!t.tog;const z=t.tog||MS.l?1:0;t.z=z;

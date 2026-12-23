@@ -108,7 +108,9 @@ Wszystko powstaje w kodzie, bez plików z obrazem i dźwiękiem, więc budżet d
 - **Trudność z pomiaru.** Bot z testu `balance.js` zbiera około 2 trafień pierwszego dnia i około 10 jedenastego, na 9 punktów życia oddziału bez pancerza. Części do broni wyraźnie zmniejszają tę liczbę. To wciąż bot, nie człowiek.
 - **Granat wroga pokazuje, gdzie spadnie.** Trafienie ma być winą gracza, nie niespodzianką.
 - **Menu to miejsce, nie lista.** Kamera zjeżdża znad jeziora do ogniska tego samego oddziału. Krzyże na wzgórzu, pogoda i pusta kłoda po poległym biorą się z zapisu, więc każdy ma inny tytuł. Odbicie w wodzie to dawna sztuczka: półcień i osobne przesunięcie każdej linii.
-- **Obóz to ten sam obraz co tytuł.** Lista leży na scenie, a każda pozycja ma swój przedmiot i własną kamerę. Budynki stoją dopiero, gdy gracz je zbuduje.
+- **Menu nie ma napisów, ma rzeczy.** Kamera stoi na środku obozu i obraca się za kursorem. Komputer to ustawienia, śmigłowiec to wyprawa, mapa na sztaludze to front. Wskazana rzecz świeci i mówi w dymku, czym jest. Tytuł i obóz to jeden krąg, a budynki stoją dopiero, gdy gracz je zbuduje.
+- **Krąg działa też bez myszy.** Te same pozycje są w dokumencie jako ukryte przyciski, więc strzałki, pad i czytnik ekranu chodzą po nich jak po zwykłej liście. W pionowym telefonie leżą widoczne pod obrazem.
+- **Telefon to ta sama gra.** Obraz zostaje 320 na 200, a przyciski leżą obok niego lub na jego brzegu. O układzie decyduje rodzaj wskaźnika, nie nazwa urządzenia.
 - **Większe piksele nie ruszają napisów.** Powiększa się tylko scena. Celownik, amunicja i mapka zostają ostre, bo inaczej nie da się grać.
 - **Jeden kanał, jeden instrument.** Utwory są dłuższe dzięki kolejności wzorców, jak w dawnych modułach, a nie dzięki nagraniom.
 

@@ -1,9 +1,7 @@
-// Obóz: ten sam brzeg jeziora co w menu, tylko kamera stoi dalej i widać namiot, śmigłowiec i wszystko, co zbudowane.
-// Każda pozycja listy ma w obrazie swoją rzecz: wskazana dostaje obrys, a klik w nią działa jak klik w listę.
-const CP={over:'',id:'',was:[]};
-const YCAM={'':[-196,-600,176,74],go:[420,-120,150,72],men:[58,-230,122,82],kase:[-60,-330,130,80],work:[-150,-330,130,76],build:[130,-900,400,50],hill:[120,820,190,124],net:[40,-470,96,92]};
-// numery w obrazie: czego dotyczą i dokąd prowadzą
-const YID={40:'gun',41:'work',42:'go',43:'build',44:'build',45:'build',46:'build',47:'build',48:'build'},YTAG={gun:'Zbrojownia',work:'Warsztat',go:'Wyprawa',build:'Budowa',fire:'Ognisko',hill:'Zeszyt'};
+// Obóz dookoła kamery: gracz stoi na środku, a każda rzecz w kręgu to jedna pozycja menu.
+const CP={fs:.6,fx:160,fy:120,hx:0,hy:0},RC=[0,-260,100],RAD=Math.PI/180;
+// kąt w stopniach (0 to ognisko, w prawo rośnie), odległość, skala i obrót względem kamery
+const YP={flag:[180,410,1,.12],book:[24,330,1.15,-.1],easel:[46,330,1.1,-.12],heli:[76,760,.96,.5],radio:[116,860,.7,0],rset:[110,310,1.05,-.1],sign:[142,340,1,.06],hosp:[-160,700,1,2.2],set:[-136,290,1.1,.16],planks:[-108,390,1,.9],tower:[-121,960,.8,.3],bench:[-80,330,1,.12],stock:[-60,420,1.1,0],rack:[-37,440,1.05,.12],tent:[-45,700,.95,-1.05],guest:[-20,450,1,0],siren:[-19,340,1,0],kitchen:[17,700,.9,-.2]};
 let yardSet=null;
 function yardParts(){if(yardSet)return yardSet;const OL=mat('#4c5634',{sp:.12}),OD=mat('#3a4a2c'),OB=mat('#5e6a40'),GL=mat('#2c3a58',{sp:.35,sm:1}),IR=mat('#3a3d44',{sp:.4}),ST=mat('#5b616b',{sp:.4}),DK=mat('#17191a'),WD=mat('#7c5a38'),W2=mat('#5e4636'),W3=mat('#a87a44'),WH=mat('#d8ccb4'),WG=mat('#a89a84'),RD=mat('#c8242a'),EM=mat('#ffc890',{em:1}),r=rng(61);
  const heli=pack3([...lathe('x',[[-168,3],[-158,26],[-128,52],[-84,66],[-60,71],[50,71],[104,58],[140,30],[152,20]],[GL,GL,GL,OL,OL,OL,OD,OD],12,[0,108]),...pcyl('x',138,452,19,OL,8,[0,124],8),...pbox(424,470,-4,4,112,214,OD,[14,1]),...pbox(400,436,-46,46,122,127,OD),...pbox(-34,46,-73.5,-60,66,146,DK),...pbox(-34,46,60,73.5,66,146,DK),...pbox(-60,90,-26,26,166,200,OD,[24,8]),...pcyl('z',196,232,7,IR,8),
@@ -25,30 +23,55 @@ function yardParts(){if(yardSet)return yardSet;const OL=mat('#4c5634',{sp:.12}),
  const wk=[...pbox(-78,78,-30,30,74,84,W3),...[-1,1].flatMap(x=>[-1,1].flatMap(y=>pbox(x*68-6,x*68+6,y*22-6,y*22+6,0,74,W2))),...pbox(-70,70,-24,24,18,24,WD),...pbox(34,62,-22,-2,84,104,IR),...pbox(28,68,-14,-10,92,108,ST),...pbox(-62,-14,-14,14,84,104,mat('#8a3a24')),...pbox(-62,-14,-1,1,104,112,IR),...pbox(2,22,-8,20,84,88,ST)];
  // deski i kozły: tu powstaje reszta
  const pl=[];for(let i=0;i<11;i++){const z=(i/4|0)*11,x=(i%4)*24-40+(z?6:0);pl.push(...pbox(x,x+21,-110+r()*16,104+r()*18,z,z+9,[W3,WD,W2][i%3]))}pl.push(...pcyl('y',-60,60,9,W2,8,[58,9]),...pcyl('y',-66,50,9,WD,8,[78,9]));
+ // rusztowanie: szkielet ściany, drabina i kozły
+ for(const x of[-96,-30,36])pl.push(...pbox(x-4,x+4,60,68,0,150,W2));for(const z of[52,104,146])pl.push(...pbox(-104,44,58,62,z,z+7,WD));pl.push(...boneF([-92,58,8],[-34,58,146],[[0,3.4],[1,3.4]],WD,[0,1,0],5));for(const x of[0,26])pl.push(...boneF([x,30,0],[x,56,158],[[0,2.6],[1,2.6]],W3,[0,1,0],5));for(let i=0;i<7;i++)pl.push(...pbox(0,26,30+i*3.4,34+i*3.4,16+i*20,20+i*20,W3));
  const mn=pack3([...pcyl('z',0,74,2.6,W2,5),{p:[[-26,-3,44],[26,-3,44],[0,-3,88]],m:mat('#d8a050')},{p:[[-3,-3.6,54],[3,-3.6,54],[3,-3.6,72],[-3,-3.6,72]],m:RD}]);
- return yardSet={heli,rotor,burn,tower:pack3(tw),radio:pack3(rd),hosp:pack3(hs),kitchen:pack3(kt),pal:pack3(pa),bench:pack3(wk),planks:pack3(pl),mine:mn}}
-const YP={tent:[-262,310,.86,-.72],bench:[-262,60,.9,.25],heli:[250,600,.94,.3],tower:[352,500,1,.2],radio:[64,640,1,0],hosp:[-70,600,1,-1.15],kitchen:[196,96,.86,-.3],planks:[116,-150,.8,1.25]};
-// osiem odcinków częstokołu: na przemian z obu stron obozu
-const YPAL=[[530,300,1.35],[-560,330,1.75],[560,120,1.45],[-580,150,1.7],[480,480,1.1],[-520,510,1.4],[590,-60,1.5],[-590,-30,1.65]];
-const yardAt=k=>{const[x,y,s,a]=YP[k];return m3m(m3t(x,y,0),m3z(a),m3s(s))};
-function yardDraw(B,C,L,T,lp){const Y=yardParts(),P=fireParts(),u=G.up,put=(K,M,id,sh=1)=>{g3mesh(B,C,K,M,L,id);if(sh)g3shade(B,C,K,M,lp,0)};
- put(P.tent,yardAt('tent'),40);put(Y.bench,yardAt('bench'),41);{const n=clamp(Object.values(G.res).reduce((a,b)=>a+b,0)/14|0,1,4);for(let i=0;i<n;i++)put(i%2?P.ammo:P.crate,m3m(m3t(...[[-112,214,0],[-58,236,0],[-110,214,24],[-160,176,0]][i]),m3z([.4,.9,.7,.2][i])),41)}
- put(Y.planks,yardAt('planks'),48);
+ // komputer na skrzyni: ekran z miedzianymi pasami, dżojstik, dyskietki
+ const CB=mat('#b8ac94'),KD=mat('#4c4438'),BL=mat('#3a4a8a'),PG=mat('#e8e0c0',{em:.93}),st=[...pbox(-50,50,-30,34,0,54,W2),...pbox(-56,56,-36,38,54,61,W3),...pbox(-38,34,-33,-5,61,69,CB,[0,1]),...pbox(-34,30,-30,-10,69,71,KD),...pbox(-33,33,2,44,61,122,CB,[1,3]),...pbox(-28,28,-1,3,69,116,DK),...['#702010','#c84a10','#ff9a20','#ffe070','#ff9a20','#c84a10','#702010'].flatMap((c,i)=>pbox(-24,24,-2,-1,74+i*5.4,79.4+i*5.4,mat(c,{em:1}))),...pbox(38,54,-32,-16,61,66,DK),...pcyl('z',66,78,1.7,DK,6,[46,-24]),...pcyl('z',78,84,3.4,RD,8,[46,-24]),...[0,1,2].flatMap(i=>pbox(-54,-42,-24+i,-12+i,61+i*1.4,62+i*1.4,[BL,DK,RD][i]))];
+ // drogowskaz ze znakiem zapytania
+ const sg=[...pcyl('z',0,176,5.5,W2,7),...pbox(-46,46,-9,-4,96,164,W3),...pbox(-49,49,-8,-3,93,97,W2),...pbox(-49,49,-8,-3,163,167,W2),...pbox(-64,18,-9,-4,60,80,WD),...pbox(-14,58,-9,-4,32,51,WD)];['.###.','#...#','....#','...#.','..#..','.....','..#..'].forEach((l,j)=>[...l].forEach((c,i)=>{if(c=='#')sg.push(...pbox(-20+i*8,-12+i*8,-10.5,-9,150-j*8,158-j*8,DK))}));for(const[x0,x1,z]of[[-56,8,69],[-6,50,41]])sg.push(...pbox(x0,x1,-9.8,-9,z,z+4,DK));
+ const pole=[...pcyl('z',0,226,3.6,ST,8),...lathe('z',[[226,2],[228,6],[234,6],[237,1]],mat('#c9983a',{sp:.6}),8)];for(let i=0;i<9;i++){const a=i*.698;pole.push(...pbox(Math.cos(a)*20-7,Math.cos(a)*20+7,Math.sin(a)*20-7,Math.sin(a)*20+7,0,9+i%3*2,WG,[2,2]))}
+ // zeszyt oparty o skrzynię
+ const bk=[...pbox(-34,34,-20,24,0,36,W2),...pbox(-35,35,-21,25,29,33,WD),...move3([...pbox(-31,31,0,2.6,-2,40,mat('#6e3018')),...pbox(-29,-1,-2.4,0,0,38,PG),...pbox(1,29,-2.4,0,0,38,PG),...[0,1,2,3,4].flatMap(i=>[...pbox(-25,-6-i%2*5,-3,-2.4,6+i*6,8+i*6,KD),...(i<2?pbox(6,24-i*6,-3,-2.4,6+i*6,8+i*6,KD):[])]),...pbox(13,16,-3,-2.4,18,35,RD),...pbox(8,21,-3,-2.4,27,30,RD)],m3m(m3t(0,-4,36),m3x(-.42)))];
+ // mapa na sztaludze
+ const MP=mat('#d8c890',{em:.6}),RV=mat('#3a6a9a',{em:.7}),RA=mat('#c8242a',{em:.8}),es=[...boneF([-42,-6,0],[-10,18,138],[[0,3],[1,2.4]],W2,[0,1,0],5),...boneF([42,-6,0],[10,18,138],[[0,3],[1,2.4]],W2,[0,1,0],5),...boneF([0,54,0],[0,18,134],[[0,3],[1,2.4]],W2,[0,1,0],5),...move3([...pbox(-54,54,0,3,0,78,WD),...pbox(-50,50,-1.4,0,4,74,MP),...[[-8,60],[-4,48],[2,36],[-2,24],[-8,12],[-10,4]].flatMap(([x,z])=>pbox(x-3,x+3,-2,-1.4,z,z+13,RV)),...[0,1,2,3,4].flatMap(i=>pbox(-38+i*8,-33+i*8,-2,-1.4,14+i*6,17+i*6,RA)),...pbox(24,38,-2.2,-1.4,50,62,DK),...pbox(28,34,-2.4,-1.4,62,68,RA),...pbox(26,36,-2.2,-1.4,14,22,DK),...pbox(-42,-32,-2.2,-1.4,8,18,OL)],m3m(m3t(0,-2,52),m3x(-.24)))];
+ // radio polowe: skala, zielone oczko, słuchawka, antena
+ const AM=mat('#ffc890',{em:.95}),rs1=[...pbox(-48,48,-26,28,0,46,OD),...pbox(-49,49,-27,29,38,42,OL),...pbox(-40,40,-18,20,46,98,OL),...pbox(-42,42,-19,21,94,98,OB),...pbox(-34,-6,-19.4,-18,56,88,DK),...[0,1,2,3].flatMap(i=>pbox(-32,-8,-20,-19.4,60+i*7,62+i*7,ST)),...pbox(2,34,-19.4,-18,72,88,AM),...pbox(20,22,-20,-19.4,72,88,RD),...[6,18,30].flatMap(x=>pcyl('y',-24,-18,4.4,DK,8,[x,61])),...pbox(-3,3,-19.6,-18,78,84,mat('#66dd77',{em:1})),...pcyl('z',98,250,1.3,ST,5,[34,12]),...pbox(-30,14,-34,-28,46,51,DK),...pbox(-34,-24,-36,-26,46,55,DK),...pbox(10,20,-36,-26,46,55,DK)];
+ const sr=[...[0,2.1,4.2].flatMap(a=>boneF([Math.cos(a)*34,Math.sin(a)*34,0],[0,0,112],[[0,2.6],[1,2.2]],IR,[0,0,1],5)),...lathe('x',[[-34,20],[-30,20],[-8,8],[8,8],[30,20],[34,20]],mat('#8a2018'),12,[0,122]),...pcyl('x',-34.4,-34,17,DK,12,[0,122]),...pcyl('x',34,34.4,17,DK,12,[0,122]),...pcyl('z',130,146,8,mat('#ff5533',{em:1}),8)];
+ const rk=[...[-1,1].flatMap(q=>[...pbox(q*66-4,q*66+4,-5,5,0,118,W2),...pbox(q*66-4,q*66+4,-22,24,0,6,W2),...pbox(q*40-3,q*40+3,-15,0,84,89,WD),...pbox(q*40-3,q*40+3,-15,0,44,49,WD)]),...pbox(-70,70,-3,3,108,116,W3),...pbox(-66,66,-2,2,22,29,WD)];
+ return yardSet={comp:pack3(st),sign:pack3(sg),pole:pack3(pole),book:pack3(bk),easel:pack3(es),rset:pack3(rs1),siren:pack3(sr),rack:pack3(rk),heli,rotor,burn,tower:pack3(tw),radio:pack3(rd),hosp:pack3(hs),kitchen:pack3(kt),pal:pack3(pa),bench:pack3(wk),planks:pack3(pl),mine:mn}}
+// częstokół i miny: kąt i odległość
+const YPAL=[[-92,640],[-78,650],[-64,640],[96,620],[163,640],[-172,660],[128,650],[58,640]],YMIN=[[-86,480],[122,470],[-68,520],[134,500]];
+const yardXY=k=>{const[a,d]=typeof k=='string'?YP[k]:k,q=a*RAD;return[RC[0]+Math.sin(q)*d,RC[1]+Math.cos(q)*d]},yardAt=(k,z=0)=>{const[a,,s=1,t=0]=typeof k=='string'?YP[k]:k,[x,y]=yardXY(k);return m3m(m3t(x,y,z),m3z(t-a*RAD),m3s(s))};
+// lampy przy rzeczach, do których nie sięga ogień: kąt, odległość, barwa
+const YLAMP=[[31,300],[53,300],[86,430],[118,285],[150,320],[172,380],[-124,330],[-128,262,1],[-51,345],[-92,330],[-24,400]];
+// to, co poza kadrem, nie jest liczone
+const yardSee=(C,x,y,r)=>{const dx=x-C.e[0],dy=y-C.e[1],h=hyp(dx,dy);return h<r*1.4||Math.abs(wrapA(Math.atan2(dx,dy)-Math.atan2(C.F[0],C.F[1])))<.5+Math.atan2(r,h)},wrapA=a=>a-Math.round(a/6.28318)*6.28318;
+// flaga faluje w czterech fazach
+const yardFl={};function yardFlag(id,f){const k=id+f;if(yardFl[k])return yardFl[k];const fm=mat('#ffffff',{tx:flagTex(id)}),o=[],y=x=>Math.sin(x/17-f*1.571)*x*.075;for(let i=0;i<6;i++){const a=4+i*17,b=a+17,u=i*5.3,v=u+5.3,P=[[a,y(a),146-a*.04],[b,y(b),146-b*.04],[b,y(b),212-b*.04],[a,y(a),212-a*.04]],U1=[[u,15.9],[v,15.9],[v,0],[u,0]];o.push({p:P,m:fm,uv:U1},{p:[...P].reverse(),m:fm,uv:[...U1].reverse()})}return yardFl[k]=pack3(o)}
+const wideOf=K=>{if(K.w)return K.w;let a=1e9,b=-1e9;for(let i=0;i<K.v.length;i+=3){a=Math.min(a,K.v[i]);b=Math.max(b,K.v[i])}return K.w=[a,b]};
+function yardDraw(B,C,L,T,lp){const Y=yardParts(),P=fireParts(),W=menuLand(),u=G?G.up:{},see=(k,r=100)=>yardSee(C,...yardXY(k),r),
+ // cień rzuca najbliższa lampa, przy ogniu samo ognisko
+ lpOf=k=>{const[a,d]=YP[k];return Math.abs(a)<20?lp:[...yardXY([a+13,d-50]),150]},put=(K,k,id,r,sh=1)=>{if(!see(k,r))return 0;const M=yardAt(k);g3mesh(B,C,K,M,L,id);if(sh)g3shade(B,C,K,M,lpOf(k),0);return M};
+ put(P.tent,'tent',40,180);put(Y.bench,'bench',41,90);put(Y.planks,'planks',48,120);put(Y.comp,'set',51,70);put(Y.sign,'sign',56,70);put(Y.book,'book',49,50);put(Y.easel,'easel',55,70);put(Y.rset,'rset',44,70);
+ {const M=put(Y.rack,'rack',40,90);if(M){const f=G?G.arms.fit:{},c=G?G.arms.camo:{},A=army().g;[A.kb,A.lk].forEach((g,i)=>{const K=gunMesh(g,f[g]||{},c[g]||'stal',0),[a,b]=wideOf(K),q=112/(b-a);g3mesh(B,C,K,m3m(M,m3t(-(a+b)/2*q,-10,94-i*40),m3s(q)),L,40)})}}
+ // zapasy: im więcej, tym wyższy stos
+ if(see('stock',90)){const n=G?clamp(Object.values(G.res).reduce((a,b)=>a+b,0)/7|0,1,8):3;for(let i=0;i<n;i++){const M=m3m(yardAt('stock'),m3t(...[[-26,0,0],[24,8,0],[-2,2,24],[-52,34,0],[52,-14,0],[24,6,24],[-28,30,24],[0,4,48]][i]),m3z([.1,-.14,.3,.5,-.4,.05,.2,-.2][i]));g3mesh(B,C,i%3==1?P.ammo:P.crate,M,L,52);g3shade(B,C,P.crate,M,lpOf('stock'),0)}}
  // śmigłowiec: dziury po kulach, a rozbity leży na boku
- {const w=!(G.heli>0),M=w?m3m(yardAt('heli'),m3t(0,0,-34),m3x(.42),m3y(.05)):yardAt('heli');put(Y.heli,M,42);if(!w){g3mesh(B,C,Y.rotor,m3m(M,m3t(0,0,232),m3z(.5)),L,42);for(let i=0;i<5-G.heli;i++)g3mesh(B,C,Y.burn,m3m(M,m3t([-52,74,20,100][i%4],-70+(i%4>2?14:0),[92,120,150,96][i%4])),L,42)}else g3mesh(B,C,Y.rotor,m3m(M,m3t(120,-60,150),m3y(.5),m3z(1.1)),L,42)}
- if(u.tower){put(Y.tower,yardAt('tower'),43)}if(u.radio)put(Y.radio,yardAt('radio'),44,0);if(u.hospital)put(Y.hosp,yardAt('hosp'),45);if(u.kitchen)put(Y.kitchen,yardAt('kitchen'),46);
- for(let i=0;i<Math.min(8,G.pal);i++){const[x,y,a]=YPAL[i];g3mesh(B,C,Y.pal,m3m(m3t(x,y,0),m3z(a)),L,47)}for(let i=0;i<Math.min(4,Math.ceil(G.traps/2));i++)g3mesh(B,C,Y.mine,m3m(m3t(...[[-470,60,0],[380,20,0],[-430,250,0],[420,190,0]][i]),m3z(i*.3-.4)),L,47)}
+ if(see('heli',420)){const hp=G?G.heli:5,w=!(hp>0),M=w?m3m(yardAt('heli'),m3t(0,0,-34),m3x(.42),m3y(.05)):yardAt('heli');g3mesh(B,C,Y.heli,M,L,42);g3shade(B,C,Y.heli,M,lpOf('heli'),0);if(!w){g3mesh(B,C,Y.rotor,m3m(M,m3t(0,0,232),m3z(.5)),L,42);for(let i=0;i<5-hp;i++)g3mesh(B,C,Y.burn,m3m(M,m3t([-52,74,20,100][i%4],-70+(i%4>2?14:0),[92,120,150,96][i%4])),L,42)}else g3mesh(B,C,Y.rotor,m3m(M,m3t(120,-60,150),m3y(.5),m3z(1.1)),L,42)}
+ if(u.tower)put(Y.tower,'tower',43,120);if(u.radio)put(Y.radio,'radio',57,160,0);if(u.hospital)put(Y.hosp,'hosp',45,210);if(u.kitchen)put(Y.kitchen,'kitchen',46,70);
+ if(G){for(let i=0;i<Math.min(8,G.pal);i++)if(see(YPAL[i],100))g3mesh(B,C,Y.pal,yardAt(YPAL[i]),L,47);for(let i=0;i<Math.min(4,Math.ceil(G.traps/2));i++)if(see(YMIN[i],30))g3mesh(B,C,Y.mine,yardAt(YMIN[i]),L,47);
+  if(G.raidNow)put(Y.siren,'siren',54,60);else if(G.kase&&!G.kase.r&&see('guest',60)){const F=figure(YGUEST,G.kase.k=='dezerter'||G.kase.k=='jeniec'?'ua':armyId(),'stand',{cap:3,lod:0}),M=m3m(yardAt('guest'),m3z(-1.571));figDraw(B,C,F,M,L,53,calm?0:T/22,calm?0:Math.sin(T/90)*.3,0);g3shade(B,C,F.b,M,lp,0)}}
+ if(put(Y.pole,'flag',50,60)){usePal();g3mesh(B,C,yardFlag(armyId(),calm?0:(T/9|0)%4),yardAt('flag'),L,50);usePal('menu'+armyId(),menuPal)}
+ for(const l of YLAMP)if(!l[2]){const[x,y]=yardXY(l);if(yardSee(C,x,y,14))g3mesh(B,C,W.lamp,m3t(x,y,0),L,4)}}
+const YGUEST={n:'Zośka',hp:3,runs:0,kills:0,armor:0,tr:'medyk'};
+// światła sceny: ogień zawsze, lampy tylko te w kadrze
+const yardLights=(C,lf)=>YLAMP.filter(l=>yardSee(C,...yardXY(l),120)).map(l=>({p:[...yardXY(l),l[2]?96:52],c:l[2]?[.95*lf,.6*lf,.3*lf]:[1.5*lf,1*lf,.52*lf],r:l[2]?90:120}));
 // świecące i ruchome: snop z wieży, lampka na maszcie, dym
-function yardGlow(B,C,T){const u=G.up,Q=C.Q,U=C.U,box=(p,s,c,al)=>g3glow(B,C,[[-.5,-1],[.5,-1],[1,-.5],[1,.5],[.5,1],[-.5,1],[-1,.5],[-1,-.5]].map(([a,b])=>va(p,va(vk(Q,a*s),vk(U,b*s)))),c,al);
- if(u.radio&&T%60<30)box([YP.radio[0],YP.radio[1],524],7,[255,68,51]);
- if(u.tower){const[x,y]=YP.tower,a=calm?1.4:1.4+Math.sin(T/210)*.24,p=[x,y,410],c=[x+Math.cos(a)*3200,y+Math.sin(a)*3200,300],e=k=>va(c,vk(U,k));g3glow(B,C,[va(p,vk(U,-8)),e(-290),e(290),va(p,vk(U,8))],[216,204,160],2);box(p,11,[255,240,190])}
- const puff=(x,y,z,n)=>{for(let i=0;i<n;i++){const q=calm?i/n:(T*.006+i/n)%1;box([x+q*34+Math.sin(q*6+i)*7,y,z+q*130],6+q*15,q<.5?[124,118,120]:[84,80,90],Math.round(9*(1-q))+1)}};if(u.kitchen)puff(YP.kitchen[0]+34,YP.kitchen[1],222,5);if(!(G.heli>0))puff(YP.heli[0]+30,YP.heli[1],150,7)}
+function yardGlow(B,C,T){const u=G?G.up:{},Q=C.Q,U=C.U,box=(p,s,c,al)=>g3glow(B,C,[[-.5,-1],[.5,-1],[1,-.5],[1,.5],[.5,1],[-.5,1],[-1,.5],[-1,-.5]].map(([a,b])=>va(p,va(vk(Q,a*s),vk(U,b*s)))),c,al);
+ if(u.radio&&T%60<30)box([...yardXY('radio'),370],7,[255,68,51]);if(G&&G.raidNow&&T%40<24)box([...yardXY('siren'),138],16,[255,68,51],9);
+ if(u.tower){const[x,y]=yardXY('tower'),a=calm?-2.4:-2.4+Math.sin(T/210)*.3,p=[x,y,330],c=[x+Math.cos(a)*3200,y+Math.sin(a)*3200,300],e=k=>va(c,vk(U,k));g3glow(B,C,[va(p,vk(U,-8)),e(-290),e(290),va(p,vk(U,8))],[216,204,160],2);box(p,11,[255,240,190])}
+ const puff=(x,y,z,n)=>{for(let i=0;i<n;i++){const q=calm?i/n:(T*.006+i/n)%1;box([x+q*34+Math.sin(q*6+i)*7,y,z+q*130],6+q*15,q<.5?[124,118,120]:[84,80,90],Math.round(9*(1-q))+1)}};if(u.kitchen){const[x,y]=yardXY('kitchen');puff(x+30,y,200,5)}if(G&&!(G.heli>0)){const[x,y]=yardXY('heli');puff(x,y,150,7)}
+ for(const l of YLAMP)if(!l[2]){const[x,y]=yardXY(l);if(yardSee(C,x,y,14))for(const[c,s]of[[[255,136,34],1],[[255,240,150],.55]]){const q=calm?0:Math.sin(T*.21+x)*.8,at=(a,z)=>[x+Q[0]*a*s,y+Q[1]*a*s,5+z*s];g3glow(B,C,[at(-3.4,0),at(3.4,0),at(3.8,5),at(q,14),at(-3.8,5)],c)}}}
 // siedzą wszyscy; miejsce przy ogniu zależy od kolejki
 const YSEAT=[2.62,1.2,1.92,.42,3.36,5.72,4.16,.02];
-function campTick(){MN.t+=calm?60:1;if(!CP.foc&&S.tick>8){CP.foc=1;if(document.activeElement==document.body&&!coarse()){const b=$('craid')||$(campTab?'tab-'+campTab:'tab-go')||$('cnew');if(b)b.focus({preventScroll:true})}}if(MN.fl>0)MN.fl--;if(!calm&&MN.t%50==0&&Math.random()<.07&&!G.over){MN.fl=14;MN.fx=30+Math.random()*260;MN.boom=70+Math.random()*50|0}if(MN.boom>0&&--MN.boom==0)noise(2.2,.12,130)}
-function campDraw(){if(!MN.im||S.tick%2==0){menuScene(1);MN.im=1}X.drawImage(MN.back,0,0);if(S.tick<14&&!calm&&!S.look)menuFade(1-S.tick/14)}
-// kamera obozu: skąd zaczyna; z menu rusza spod tytułu, po misji zjeżdża z góry
-const campCam=was=>{MN.cam=was=='menu'?[0,-400,80,104]:[-20,-1150,430,46];MN.im=0};
-function campSpot(x,y){if(S.look||!G||G.over||x<0||y<0||x>319||y>199)return'';const i=HI.s[(y|0)*320+(x|0)];if(i>=20&&i<30||hyp((x-CP.fx)/(138*CP.fs),(y-CP.fy)/(74*CP.fs))<1)return'fire';if(YID[i])return YID[i];return i==0&&y<CP.hy&&y>CP.hy-40&&Math.abs(x-CP.hx)<70?'hill':''}
-function campOver(k,x,y){const E=$('ctag');CP.over=k;if(!E)return;E.hidden=!k;if(k){E.textContent=YTAG[k]||'';E.style.left=clamp(x/3.2,10,90)+'%';E.style.top=clamp(y/2-4,6,94)+'%'}}
-const yardEdge=B=>{const k=CP.over;if(!k)return;if(k=='men')for(let i=0;i<8;i++)g3edge(B,20+i,'#ffcc55');else if(k=='fire')g3edge(B,3,'#ffcc55');else for(const i in YID)if(YID[i]==k)g3edge(B,+i,'#ffcc55')};

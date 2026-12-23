@@ -1,6 +1,6 @@
 // Pętla 50 Hz (PAL) i sterowanie.
 let paused=false;
-function tick(){S.tick++;if(MS.lock&&(!firstP()||Cine.on))letGo();netTick();wxTick();if(M&&['top','fly','jump','wait'].includes(S.mode))jetTick();if(!S.scr)tutorial();if(sayT>0&&--sayT==0)$('msg').textContent='';if(S.shake>0)S.shake--;
+function tick(){S.tick++;if(PH.on&&S.tick%8==0)phoneTick();if(MS.lock&&(!firstP()||Cine.on))letGo();netTick();wxTick();if(M&&['top','fly','jump','wait'].includes(S.mode))jetTick();if(!S.scr)tutorial();if(sayT>0&&--sayT==0)$('msg').textContent='';if(S.shake>0)S.shake--;
  S.fx=S.fx.filter(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=.12;return--f.l>0});S.fl=S.fl.filter(f=>--f.l>0);
  if(S.scr){scrTick();if(co()&&S.mode=='top'){if(!guest())worldTick();shots();S.nades=S.nades.filter(nadeStep)}return}
  if(S.mode=='camp'&&S.look)({gun:smithTick,fire:fireTick,army:armyTick,menu:menuTick,war(){}})[S.look]();if(S.mode=='camp'&&G&&S.look!='menu'){campPad();if(S.mode=='camp'&&!S.look)campTick()}if(S.mode=='camp'&&!S.look&&S.tick>24)taleCheck();
@@ -16,7 +16,7 @@ const reloadKey=e=>{if(e.code!='KeyR'||e.repeat||!['top','side','cave'].includes
 // strzałki obracają widok z pierwszej osoby, mysz przejmuje go po ruchu
 const firstP=()=>S.tower||S.mode=='cave'||S.scr&&S.scr.k=='zg';
 const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}};
-addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&e.target.tagName!='INPUT'&&!e.ctrlKey&&!e.metaKey){full();return}if(S.mode=='camp')return campKey(e);if(S.scr&&scrKey(e))return;if(e.code=='KeyM'&&!e.repeat&&M&&M.known&&['top','side'].includes(S.mode)){S.scr?closeScr():openMap();return}if(e.code=='KeyP'&&!e.repeat){if(S.mi){say('We dwóch bez pauzy.',80);return}paused=!paused;if(paused)letGo();say(paused?'Pauza':'',paused?1e9:1);return}if(firstP()&&['Minus','Equal','NumpadSubtract','NumpadAdd'].includes(e.code)){mouseSpeed(/Minus|Subtract/.test(e.code)?-.1:.1);return}if(e.code=='KeyV'&&!e.repeat)return toggle3();if(reloadKey(e))return;const k=KEY[e.code];if((e.code=='ArrowLeft'||e.code=='ArrowRight')&&firstP())MS.on=0;if(!k||e.ctrlKey&&e.code!='ControlLeft'||e.metaKey)return;if(e.target.tagName=='BUTTON'){if(e.code=='Space'||e.code=='Enter')return}e.preventDefault();wake();if(!e.repeat)K[k]=1});
+addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&e.target.tagName!='INPUT'&&!e.ctrlKey&&!e.metaKey){full();return}if(S.mode=='camp')return campKey(e);if(S.scr&&scrKey(e))return;if(e.code=='KeyM'&&!e.repeat&&M&&M.known&&['top','side'].includes(S.mode)){S.scr?closeScr():openMap();return}if(e.code=='KeyP'&&!e.repeat){pauseGame();return}if(firstP()&&['Minus','Equal','NumpadSubtract','NumpadAdd'].includes(e.code)){mouseSpeed(/Minus|Subtract/.test(e.code)?-.1:.1);return}if(e.code=='KeyV'&&!e.repeat)return toggle3();if(reloadKey(e))return;const k=KEY[e.code];if((e.code=='ArrowLeft'||e.code=='ArrowRight')&&firstP())MS.on=0;if(!k||e.ctrlKey&&e.code!='ControlLeft'||e.metaKey)return;if(e.target.tagName=='BUTTON'){if(e.code=='Space'||e.code=='Enter')return}e.preventDefault();wake();if(!e.repeat)K[k]=1});
 addEventListener('keyup',e=>{const k=KEY[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;MS.l=MS.r=0});
 // Mysz: lewy przycisk prowadzi, prawy strzela w celownik. Dotyk: stuknięcie prowadzi albo strzela.
@@ -35,26 +35,28 @@ function mouseGo(){if(S.tower||S.ride&&chase()||S.mode!='top')return;const{x,y}=
  if(S.go&&(hyp(S.go.x-g.x,S.go.y-g.y)<4||S.go.w&&S.tick-S.rt<10))return;S.go=route(L,g.x,g.y)}
 // dotknięcie paska z bronią zmienia broń
 const onAmmo=()=>MS.x<62&&MS.y>164&&!S.scr&&!Cine.on&&(S.mode=='side'||S.mode=='top'&&!S.ride&&!S.tower);
-cv.onpointerdown=e=>{wake();if(S.mode=='camp')return;place(e);if(onAmmo()){swapGun();e.stopImmediatePropagation();return}if(e.pointerType!='mouse'){if(S.scr){if(S.scr.k=='map')closeScr();else{MS.on=1;MS.l=1}return}if(S.mode=='side')sideClick(MS.x,MS.y);if(S.mode!='top')return;const a=mouseAt();if(targets().some(q=>hyp(q.x-a.x,q.y-6-a.y)<14)){K.f=1;S.go=null}else mouseGo();return}};
+cv.onpointerdown=e=>{wake();if(S.mode=='camp')return;place(e);if(onAmmo()){swapGun();e.stopImmediatePropagation();return}if(e.pointerType!='mouse'){if(S.scr){if(S.scr.k=='map')closeScr();else if(S.scr.k!='zg'){MS.on=1;MS.l=1}return}if(S.mode=='side')sideClick(MS.x,MS.y);if(S.mode!='top')return;const a=mouseAt();if(targets().some(q=>hyp(q.x-a.x,q.y-6-a.y)<14)){K.f=1;S.go=null}else mouseGo();return}};
 const buttons=e=>{if(e.pointerType!='mouse'||S.mode=='camp'){MS.l=MS.r=0;return}MS.on=1;place(e);if(held()&&e.type=='pointermove')return;MS.l=e.buttons&1;MS.r=e.buttons&2?1:0};
 cv.addEventListener('pointerdown',e=>{buttons(e);if(e.pointerType=='mouse'&&firstP()&&!paused)lockMouse();if(MS.l&&S.mode=='side'&&!S.scr&&sideClick(MS.x,MS.y))MS.l=0;if(MS.l&&S.mode=='top'&&!S.scr)mouseGo();if(e.button==1){e.preventDefault();K.g=1}});
 cv.addEventListener('mousedown',e=>{if(S.scr&&S.scr.k=='pc')e.preventDefault()}); // klik w komputer nie zabiera kursora wyszukiwarce
-addEventListener('pointermove',e=>{if(e.pointerType!='mouse'&&S.scr&&e.target==cv){place(e);MS.on=1}else if(e.target==cv||MS.l||MS.r)buttons(e)});
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse'&&S.scr&&e.target==cv){if(S.scr.k!='zg'){place(e);MS.on=1}}else if(e.target==cv||MS.l||MS.r)buttons(e)});
 addEventListener('pointerup',e=>{if(e.pointerType=='mouse'){MS.l=e.buttons&1?MS.l:0;MS.r=e.buttons&2?MS.r:0;if(e.button==1)K.g=0}else if(e.target==cv){K.f=0;MS.l=0}});
 cv.oncontextmenu=e=>e.preventDefault();
 // pełny ekran
-const full=()=>{const w=document.querySelector('.win');if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen().catch(()=>say('Przeglądarka odmówiła pełnego ekranu.',120))};
+const full=()=>{const w=$('main');if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen().catch(()=>say('Przeglądarka odmówiła pełnego ekranu.',120))};
 $('view3').onclick=e=>{toggle3();e.target.blur()};
 $('full').onclick=e=>{full();e.target.blur()};
 const pad=$('pad'),nub=pad.firstElementChild;
 const steer=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left-70,y=e.clientY-r.top-70,h=hyp(x,y)||1,c=h>14;K.l=+(c&&x/h<-.4);K.r=+(c&&x/h>.4);K.u=+(c&&y/h<-.4);K.d=+(c&&y/h>.4);const q=Math.min(h,44)/h;nub.style.transform=`translate(${x*q}px,${y*q}px)`};
 pad.onpointerdown=e=>{wake();pad.setPointerCapture(e.pointerId);steer(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)};
 pad.onpointerup=pad.onpointercancel=()=>{K.l=K.r=K.u=K.d=0;nub.style.transform=''};
-document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{wake();b.setPointerCapture(e.pointerId);K[k]=1};b.onpointerup=b.onpointercancel=()=>K[k]=0;b.oncontextmenu=e=>e.preventDefault()});
+// krótkie stuknięcie trwa krócej niż klatka, więc klawisz trzyma się co najmniej 70 ms
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let t0=0,n=0;b.onpointerdown=e=>{wake();b.setPointerCapture(e.pointerId);K[k]=1;t0=performance.now();n++};
+ b.onpointerup=b.onpointercancel=()=>{const m=n,w=70-(performance.now()-t0);if(w>0)setTimeout(()=>{if(m==n)K[k]=0},w);else K[k]=0};b.oncontextmenu=e=>e.preventDefault()});
 $('snd').onclick=e=>{if(sound&&music)music=false;else if(sound)sound=false;else sound=music=true;wake();sndText();e.target.blur()};
-const sndText=()=>$('snd').textContent=!sound?'Cisza':music?'Dźwięk':'Bez muzyki';$('menu').onclick=e=>{wake();e.target.blur();if(S.mode=='camp')toMenu()};
+const sndText=()=>$('snd').textContent=!sound?'Cisza':music?'Dźwięk':'Bez muzyki';
 // gamepad: krzyżak lub gałka, A ogień, B skok, X akcja, Y granat, LB opatrunek, RB zmiana
 const gpPrev={};function gamepad(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p);if(!p)return;const b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),x=p.axes[0]||0,y=p.axes[1]||0,n={l:b(14)||x<-.4,r:b(15)||x>.4,u:b(12)||y<-.5||b(1),d:b(13)||y>.5,f:b(0),a:b(2),g:b(3),b:b(4),q:b(5),w:b(6)};for(const k in n)if(n[k]!=!!gpPrev[k]){gpPrev[k]=n[k];K[k]=+n[k]}}
-load();campSet();MN.hold=1;crtSet();campLook('menu');requestAnimationFrame(t=>{last=t;frame(t)});
+phoneSet(phoneMq.matches);load();campSet();MN.hold=1;crtSet();campLook('menu');requestAnimationFrame(t=>{last=t;frame(t)});
 // karta w tle: przeglądarka wstrzymuje obraz, więc w grze we dwóch zegar bije z Workera
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));let was=performance.now();w.onmessage=()=>{const t=performance.now();if(document.hidden&&N.on)for(let i=Math.min(50,(t-was)/20|0);i-->0;)tick();was=t}}catch(e){}

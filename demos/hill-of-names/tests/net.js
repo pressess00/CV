@@ -11,7 +11,7 @@ for(const id of['p0','p1']){const c=await br.newContext({viewport:{width:1000,he
 const[A,B]=pages,ev=(p,f,a)=>p.evaluate(f,a);
 // krok obu gier w tempie zbliżonym do prawdziwego
 const run=async n=>{for(let i=0;i<n;i+=5){await Promise.all(pages.map(p=>ev(p,()=>{for(let j=0;j<5;j++)tick()})));await wait(40)}};
-for(const p of pages)await p.click('#tab-net');await A.click('[data-net=host]');await wait(100);const code=await A.textContent('output');ok('klucz',/^[A-Z]+-\d{4}$/.test(code),code);
+for(const p of pages){await p.focus('#tab-net');await p.keyboard.press('Enter')}await A.click('[data-net=host]');await wait(100);const code=await A.textContent('output');ok('klucz',/^[A-Z]+-\d{4}$/.test(code),code);
 await B.fill('#key','zły');await B.click('[data-net=join]');ok('zły klucz odrzucony',(await B.textContent('.net')).includes('WILK-1234'));
 await B.fill('#key',code.toLowerCase());await B.click('[data-net=join]');await run(60);
 ok('połączeni',(await A.textContent('.net')).includes('Kolega gotowy')&&(await B.textContent('.net')).includes('Host wybiera'));
