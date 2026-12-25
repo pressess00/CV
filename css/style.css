@@ -553,3 +553,4 @@ figcaption { color: var(--text-2); font-size: 14px; margin-top: 8px; }
 .tl-fold-ico::before { content: ""; position: absolute; left: 12px; top: 10px; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); transition: transform .2s; }
 .tl-fold[open] .tl-fold-ico::before { transform: translateY(4px) rotate(-135deg); }
 .tl-fold > summary:hover .tl-fold-ico { border-color: var(--accent); }
+html.holo-on #bg-solids { display: none !important; }
