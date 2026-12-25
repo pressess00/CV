@@ -18,8 +18,8 @@
   ];
   var ORDER = ["stable", "active", "beta", "experimental"];
   var TXT = {
-    pl: { tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Wybierz projekt z listy.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
-    en: { tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Pick a project from the list.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
+    pl: { aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
+    en: { aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
@@ -69,6 +69,7 @@
 
   /* ---------- stan ---------- */
   var section, canvas, ctx, card, list, buttons = [], items = [], hits = [];
+  var ABOUT = -2, geom = { cx: 0, cy: 0, R: 1 }, aboutBtn = null;
   var ry = 0.4, rx = -0.25, zoom = 1, sel = -1, drag = null, T = 0, goal = null, raf = 0, visible = false;
   var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,14 +116,21 @@
     ctx.clearRect(0, 0, w, h);
     var R = Math.min(w, h) * 0.22 * zoom, cx = w / 2, cy = h / 2;
     function pj(v) { var q = rot(v), s = 4 / (4 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
-    var acc = [34, 211, 238], dim = sel >= 0 ? 0.55 : 1;
+    geom = { cx: cx, cy: cy, R: R };
+    var core = sel === ABOUT, acc = core ? [255, 255, 255] : [34, 211, 238], dim = sel !== -1 ? 0.55 : 1;
     var Q = V.map(pj);
-    ctx.lineWidth = 1;
+    if (core) {
+      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.6);
+      g.addColorStop(0, "rgba(255,255,255,0.10)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, 7); ctx.fill();
+    }
+    ctx.lineWidth = core ? 1.2 : 1;
     EDGES.forEach(function (e) {
       var z = (Q[e[0]][2] + Q[e[1]][2]) / 2;
-      ctx.strokeStyle = rgba(acc, (0.08 + 0.32 * (z + 1) / 2) * dim);
+      ctx.strokeStyle = rgba(acc, core ? 0.22 + 0.6 * (z + 1) / 2 : (0.08 + 0.32 * (z + 1) / 2) * dim);
       ctx.beginPath(); ctx.moveTo(Q[e[0]][0], Q[e[0]][1]); ctx.lineTo(Q[e[1]][0], Q[e[1]][1]); ctx.stroke();
     });
+    ctx.lineWidth = 1;
     Object.keys(ORBITS).forEach(function (st) {
       if (!items.some(function (it) { return it.st === st; })) return;
       var o = ORBITS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
@@ -188,18 +196,36 @@
       });
       list.appendChild(col);
     });
+    var ab = el("div", "holo-about-row");
+    aboutBtn = el("button", "holo-item holo-about");
+    aboutBtn.type = "button"; aboutBtn.setAttribute("data-id", "about");
+    aboutBtn.setAttribute("aria-pressed", String(sel === ABOUT));
+    var adot = el("span", "holo-dot"); adot.style.background = "#ffffff";
+    aboutBtn.appendChild(adot); aboutBtn.appendChild(el("span", null, tx.aboutBtn));
+    aboutBtn.addEventListener("click", function () { select(sel === ABOUT ? -1 : ABOUT); if (sel === ABOUT && root.innerWidth <= 860) canvas.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+    ab.appendChild(aboutBtn);
+    list.appendChild(ab);
   }
   function renderCard() {
     var L = lang(), tx = TXT[L];
     card.innerHTML = "";
-    if (sel < 0) { card.appendChild(el("p", "holo-pick", tx.pick)); return; }
+    if (sel === ABOUT) {
+      var U = CFG.UI[L];
+      card.appendChild(el("h3", null, U.about || tx.aboutBtn));
+      var wnEl = doc.querySelector('#top [data-i18n="name"]'), wn = wnEl ? wnEl.textContent.trim() : "";
+      var ws = el("p", "holo-status", wn || tx.core); ws.style.color = "#ffffff"; card.appendChild(ws);
+      if (U.aboutText) card.appendChild(el("p", "holo-desc", U.aboutText));
+      if (U.aboutMotto) card.appendChild(el("blockquote", "holo-motto", U.aboutMotto));
+      fitStage(); return;
+    }
+    if (sel < 0) { card.appendChild(el("p", "holo-pick", tx.pick)); fitStage(); return; }
     var it = items[sel];
     if (it.tool) {
       card.appendChild(el("h3", null, nameOf(it)));
       var ts = el("p", "holo-status", tx.tool); ts.style.color = TOOL_COLOR; card.appendChild(ts);
       var td = CFG.UI[L][it.tool.p]; if (td) card.appendChild(el("p", "holo-desc", td));
       var tl = el("p", "holo-links"), ta = el("a", null, tx.openTool + " →"); ta.href = it.tool.href; tl.appendChild(ta); card.appendChild(tl);
-      return;
+      fitStage(); return;
     }
     var p = it.p, s = CFG.STATUSES[it.st];
     card.appendChild(el("h3", null, p.name));
@@ -220,10 +246,17 @@
     links.appendChild(a);
     if (p.links && p.links.demo) { var d = el("a", null, tx.demo + " →"); d.href = p.links.demo; links.appendChild(d); }
     card.appendChild(links);
+    fitStage();
+  }
+  function fitStage() {
+    if (!card || !canvas) return;
+    var st = card.parentNode;
+    st.style.minHeight = root.innerWidth > 860 ? Math.max(canvas.offsetHeight, card.offsetHeight) + "px" : "";
   }
   function select(i) {
     sel = i;
     buttons.forEach(function (b, j) { if (b) b.setAttribute("aria-pressed", String(j === i)); });
+    if (aboutBtn) aboutBtn.setAttribute("aria-pressed", String(i === ABOUT));
     if (i >= 0) aim(items[i]);
     renderCard();
     kick();
@@ -268,7 +301,8 @@
       if (drag && drag.m < 6 && e.type === "pointerup") {
         var r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, best = null;
         hits.forEach(function (o) { var d = Math.hypot(o.q[0] - px, o.q[1] - py); if (d < 16 && (!best || o.f > best.f)) best = { i: o.i, f: o.f }; });
-        select(best ? best.i : -1);
+        var inCore = Math.hypot(px - geom.cx, py - geom.cy) < geom.R * 1.05;
+        select(best ? best.i : (inCore ? (sel === ABOUT ? -1 : ABOUT) : -1));
       }
       drag = null; kick();
     }
@@ -280,7 +314,7 @@
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(canvas);
     } else visible = true;
     doc.addEventListener("visibilitychange", kick);
-    root.addEventListener("resize", function () { if (reduce) draw(); });
+    root.addEventListener("resize", function () { fitStage(); if (reduce) draw(); });
     root.addEventListener("hub:lang", function () {
       if (!section) return;
       var t2 = TXT[lang()];
@@ -344,11 +378,12 @@
     if (on) { if (reduce) drawDots(false); else if (!draf) draf = root.requestAnimationFrame(dotFrame); }
   }
 
-  var HIDE = ["featured", "projects", "tools", "lab"];
+  var HIDE = ["featured", "projects", "tools", "lab", "about"];
   function redirectAnchor(e) {
-    var a = e.target.closest && e.target.closest('a[href="#projects"], a[href="#lab"], a[href="#featured"], a[href="#tools"]');
+    var a = e.target.closest && e.target.closest('a[href="#projects"], a[href="#lab"], a[href="#featured"], a[href="#tools"], a[href="#about"]');
     if (!a || !section || section.hidden) return;
     e.preventDefault();
+    if (a.getAttribute("href") === "#about") select(ABOUT);
     section.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }
 
