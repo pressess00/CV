@@ -8,12 +8,18 @@
   var ORBITS = {
     active: { r: 1.4, tilt: 0.35, yaw: 0, sp: 1 },
     beta: { r: 1.65, tilt: -0.55, yaw: 0.9, sp: -0.7 },
-    experimental: { r: 1.9, tilt: 1.05, yaw: -0.6, sp: 0.5 }
+    experimental: { r: 1.9, tilt: 1.05, yaw: -0.6, sp: 0.5 },
+    tools: { r: 1.18, tilt: -0.12, yaw: 0.3, sp: -1.3 }
   };
+  var TOOL_COLOR = "#a78bfa";
+  var TOOLS = [
+    { id: "tool-fit", href: "tools.html#fit", h: "fitCardH", p: "fitCardP" },
+    { id: "tool-cpk", href: "tools.html#cpk", h: "cpkCardH", p: "cpkCardP" }
+  ];
   var ORDER = ["stable", "active", "beta", "experimental"];
   var TXT = {
-    pl: { title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Wybierz projekt z listy.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
-    en: { title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Pick a project from the list.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
+    pl: { tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Wybierz projekt z listy.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
+    en: { tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Pick a project from the list.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
@@ -75,7 +81,10 @@
       var grp = ps.filter(function (p) { return p.status === st; });
       grp.forEach(function (p, k) { items.push({ p: p, st: st, k: k, n: grp.length, v: st === "stable" ? verts[k] : null, c: rgb(CFG.STATUSES[st].color) }); });
     });
+    TOOLS.forEach(function (tl, k) { items.push({ tool: tl, st: "tools", k: k, n: TOOLS.length, v: null, c: rgb(TOOL_COLOR) }); });
   }
+  function nameOf(it) { return it.tool ? (CFG.UI[lang()][it.tool.h] || it.tool.id) : it.p.name; }
+  function stColor(st) { return st === "tools" ? TOOL_COLOR : CFG.STATUSES[st].color; }
   function world(it) {
     if (it.st === "stable") return V[it.v];
     var o = ORBITS[it.st];
@@ -116,7 +125,7 @@
     });
     Object.keys(ORBITS).forEach(function (st) {
       if (!items.some(function (it) { return it.st === st; })) return;
-      var o = ORBITS[st], c = rgb(CFG.STATUSES[st].color), on = sel >= 0 && items[sel].st === st;
+      var o = ORBITS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
       ctx.beginPath();
       for (var j = 0; j <= 96; j++) { var q = pj(orbitPoint(o, j / 96 * Math.PI * 2)); if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
       ctx.strokeStyle = rgba(c, on ? 0.7 : 0.3 * dim);
@@ -135,7 +144,7 @@
         ctx.beginPath(); ctx.moveTo(d.q[0] + 10 * dx, d.q[1] - 10); ctx.lineTo(d.q[0] + 34 * dx, d.q[1] - 34); ctx.lineTo(d.q[0] + 44 * dx, d.q[1] - 34); ctx.stroke();
         ctx.font = "600 13px " + getComputedStyle(doc.body).fontFamily;
         ctx.textAlign = left ? "right" : "left";
-        ctx.fillText(items[d.i].p.name, d.q[0] + 48 * dx, d.q[1] - 30);
+        ctx.fillText(nameOf(items[d.i]), d.q[0] + 48 * dx, d.q[1] - 30);
         ctx.textAlign = "left";
       }
       hits.push({ i: d.i, q: d.q, f: f });
@@ -158,20 +167,21 @@
   function renderList() {
     var L = lang(), tx = TXT[L];
     list.innerHTML = ""; buttons = [];
-    ORDER.forEach(function (st) {
+    ["stable", "tools", "active", "beta", "experimental"].forEach(function (st) {
       var grp = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.st === st; });
       if (!grp.length) return;
-      var col = el("div", "holo-group"), s = CFG.STATUSES[st];
-      var head = el("p", "holo-group-head", C.tr(s.label, L) + " · " + (st === "stable" ? tx.sphere : tx.orbit + " " + (ORDER.indexOf(st))));
+      var col = el("div", "holo-group"), s = { color: stColor(st) };
+      var label = st === "tools" ? tx.tools + " · " + tx.ring : C.tr(CFG.STATUSES[st].label, L) + " · " + (st === "stable" ? tx.sphere : tx.orbit + " " + ORDER.indexOf(st));
+      var head = el("p", "holo-group-head", label);
       head.style.color = s.color;
       col.appendChild(head);
       grp.forEach(function (x) {
         var b = el("button", "holo-item");
         b.type = "button";
         b.setAttribute("aria-pressed", String(x.i === sel));
-        b.setAttribute("data-id", x.it.p.id);
+        b.setAttribute("data-id", x.it.tool ? x.it.tool.id : x.it.p.id);
         var dot = el("span", "holo-dot"); dot.style.background = s.color;
-        b.appendChild(dot); b.appendChild(el("span", null, x.it.p.name));
+        b.appendChild(dot); b.appendChild(el("span", null, nameOf(x.it)));
         b.addEventListener("click", function () { select(sel === x.i ? -1 : x.i); if (sel >= 0 && root.innerWidth <= 860) canvas.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
         buttons[x.i] = b;
         col.appendChild(b);
@@ -183,7 +193,15 @@
     var L = lang(), tx = TXT[L];
     card.innerHTML = "";
     if (sel < 0) { card.appendChild(el("p", "holo-pick", tx.pick)); return; }
-    var it = items[sel], p = it.p, s = CFG.STATUSES[it.st];
+    var it = items[sel];
+    if (it.tool) {
+      card.appendChild(el("h3", null, nameOf(it)));
+      var ts = el("p", "holo-status", tx.tool); ts.style.color = TOOL_COLOR; card.appendChild(ts);
+      var td = CFG.UI[L][it.tool.p]; if (td) card.appendChild(el("p", "holo-desc", td));
+      var tl = el("p", "holo-links"), ta = el("a", null, tx.openTool + " →"); ta.href = it.tool.href; tl.appendChild(ta); card.appendChild(tl);
+      return;
+    }
+    var p = it.p, s = CFG.STATUSES[it.st];
     card.appendChild(el("h3", null, p.name));
     var st = el("p", "holo-status", C.tr(s.label, L)); st.style.color = s.color;
     card.appendChild(st);
@@ -271,9 +289,9 @@
     });
   }
 
-  var HIDE = ["featured", "projects", "lab"];
+  var HIDE = ["featured", "projects", "tools", "lab"];
   function redirectAnchor(e) {
-    var a = e.target.closest && e.target.closest('a[href="#projects"], a[href="#lab"], a[href="#featured"]');
+    var a = e.target.closest && e.target.closest('a[href="#projects"], a[href="#lab"], a[href="#featured"], a[href="#tools"]');
     if (!a || !section || section.hidden) return;
     e.preventDefault();
     section.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });

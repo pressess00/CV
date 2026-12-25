@@ -169,12 +169,20 @@
     sec.hidden = dated.length === 0;
     if (nav) nav.parentNode.hidden = dated.length === 0;
     if (!dated.length) return;
-    dated.sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; });
+    function iso(d) { var m = String(d).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : String(d); }
+    dated.sort(function (a, b) { return iso(a.createdAt) < iso(b.createdAt) ? -1 : 1; });
+    var fold = doc.getElementById("timeline-fold");
+    if (fold && !fold._wired) {
+      fold._wired = true;
+      var openFold = function () { if (root.location.hash === "#timeline") fold.open = true; };
+      root.addEventListener("hashchange", openFold); openFold();
+      if (nav) nav.addEventListener("click", function () { fold.open = true; });
+    }
     var ul = doc.getElementById("timeline-list");
     ul.innerHTML = "";
     dated.forEach(function (p) {
       var li = el("li");
-      li.innerHTML = '<span class="year">' + esc(String(p.createdAt).slice(0, 4)) + '</span> — <a href="project.html?id=' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>";
+      li.innerHTML = '<span class="year">' + esc(iso(p.createdAt).slice(0, 4)) + '</span> — <a href="project.html?id=' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>";
       ul.appendChild(li);
     });
   }
