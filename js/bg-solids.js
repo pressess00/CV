@@ -340,6 +340,7 @@
 
   function frame(now) {
     if (!loopOn) return;
+    if (doc.documentElement.classList.contains("holo-on")) { last = now; root.requestAnimationFrame(frame); return; }
     var dt = Math.min(100, now - last); last = now;
     vt += dt * settings.speed;
     ctx.clearRect(0, 0, W, H);
