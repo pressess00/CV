@@ -466,15 +466,35 @@
     c.push(TOOL_COLOR, "#22d3ee");
     return c.map(rgb);
   }
-  /* kropki jako gwiazdy w przestrzeni 3D wokół sfery: obracają się razem z kamerą, bliższe przesuwają się szybciej */
+  /* tło: jesteśmy w środku wielkiej sfery – na jej ścianach są gwiazdy i delikatna siatka;
+     ściany obracają się razem z kulą w środku */
+  var wallV = null, wallE = null;
+  function buildWall() {
+    var VV = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(n3);
+    var FF = F.slice(), cache = {};
+    function md(a, b) {
+      var k = a < b ? a + "_" + b : b + "_" + a;
+      if (cache[k] == null) { VV.push(n3([(VV[a][0] + VV[b][0]) / 2, (VV[a][1] + VV[b][1]) / 2, (VV[a][2] + VV[b][2]) / 2])); cache[k] = VV.length - 1; }
+      return cache[k];
+    }
+    for (var lvl = 0; lvl < 2; lvl++) {
+      var nf = []; cache = {};
+      FF.forEach(function (f) { var ab = md(f[0], f[1]), bc = md(f[1], f[2]), ca = md(f[2], f[0]); nf.push([f[0], ab, ca], [f[1], bc, ab], [f[2], ca, bc], [ab, bc, ca]); });
+      FF = nf;
+    }
+    var es = {};
+    FF.forEach(function (f) { [[f[0], f[1]], [f[1], f[2]], [f[2], f[0]]].forEach(function (e) { es[e[0] < e[1] ? e[0] + "_" + e[1] : e[1] + "_" + e[0]] = 1; }); });
+    wallV = VV; wallE = Object.keys(es).map(function (k) { return k.split("_").map(Number); });
+  }
   function makeDots() {
-    var cols = dotColors(), n = Math.round(Math.min(460, Math.max(200, root.innerWidth * root.innerHeight / 3500)));
+    var cols = dotColors(), n = Math.round(Math.min(700, Math.max(320, root.innerWidth * root.innerHeight / 2600)));
     dots = [];
     for (var i = 0; i < n; i++) {
-      var u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 5 + Math.pow(Math.random(), 0.5) * 15, sq = Math.sqrt(1 - u * u);
-      dots.push({ p: [sq * Math.cos(th) * rr, u * rr, sq * Math.sin(th) * rr], r: 0.7 + Math.random() * 1.5, a: 0.35 + Math.random() * 0.5,
-        ph: Math.random() * 7, c: cols[i % cols.length] });
+      var u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, sq = Math.sqrt(1 - u * u), big = Math.random() < 0.12;
+      dots.push({ p: [sq * Math.cos(th), u, sq * Math.sin(th)], r: big ? 1.4 + Math.random() * 1.2 : 0.5 + Math.random() * 0.8,
+        a: big ? 0.55 + Math.random() * 0.35 : 0.25 + Math.random() * 0.4, ph: Math.random() * 7, c: cols[i % cols.length] });
     }
+    if (!wallV) buildWall();
   }
   function drawDots(step) {
     if (!dcv) return;
@@ -483,18 +503,26 @@
     dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     dctx.clearRect(0, 0, w, h);
     var now = (root.performance ? root.performance.now() : Date.now()) / 1000;
-    var D = 5, Rs = Math.min(w, h) * 0.2, cx = w / 2, cy = h / 2;
+    var f = Math.max(w, h) * 0.55, cx = w / 2, cy = h / 2;
+    /* widok ze środka: patrzymy w stronę -z, punkt ściany rzutowany przez kierunek */
+    function sky(v) { var q = rot(v), d = -q[2]; return d > 0.12 ? [cx + q[0] / d * f, cy + q[1] / d * f, d] : null; }
+    var WQ = wallV.map(sky);
+    dctx.lineWidth = 1;
+    wallE.forEach(function (e) {
+      var A = WQ[e[0]], B = WQ[e[1]];
+      if (!A || !B) return;
+      if ((A[0] < -50 && B[0] < -50) || (A[0] > w + 50 && B[0] > w + 50) || (A[1] < -50 && B[1] < -50) || (A[1] > h + 50 && B[1] > h + 50)) return;
+      var depth = Math.min(A[2], B[2]);
+      dctx.strokeStyle = "rgba(34,211,238," + (0.035 + 0.05 * depth) + ")";
+      dctx.beginPath(); dctx.moveTo(A[0], A[1]); dctx.lineTo(B[0], B[1]); dctx.stroke();
+    });
     dots.forEach(function (d) {
-      var q = rot(d.p), dz = D - q[2];
-      if (dz < 0.8) return;
-      var s = D / dz, X = cx + q[0] * Rs * s, Y = cy + q[1] * Rs * s;
-      if (X < -20 || X > w + 20 || Y < -20 || Y > h + 20) return;
-      var near = 0.5 + 0.5 * Math.min(1, s * 1.4), r = d.r * Math.min(3, 0.8 + s * 1.1);
-      var a = d.a * near * (reduce ? 1 : 0.7 + 0.3 * Math.sin(now * 0.8 + d.ph));
-      dctx.fillStyle = rgba(d.c, a * 0.22);
-      dctx.beginPath(); dctx.arc(X, Y, r * 3, 0, 7); dctx.fill();
+      var P = sky(d.p);
+      if (!P || P[0] < -10 || P[0] > w + 10 || P[1] < -10 || P[1] > h + 10) return;
+      var a = d.a * (reduce ? 1 : 0.7 + 0.3 * Math.sin(now * 0.8 + d.ph));
+      if (d.r > 1.3) { dctx.fillStyle = rgba(d.c, a * 0.2); dctx.beginPath(); dctx.arc(P[0], P[1], d.r * 3, 0, 7); dctx.fill(); }
       dctx.fillStyle = rgba(d.c, a);
-      dctx.beginPath(); dctx.arc(X, Y, r, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.arc(P[0], P[1], d.r, 0, 7); dctx.fill();
     });
   }
   function dotFrame() {
