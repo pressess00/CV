@@ -168,7 +168,11 @@
     var core = sel === ABOUT, fx = core ? (reduce ? 9 : (tn - fxT) / 1000) : 99;
     var scan = core ? Math.min(1, fx / 0.7) : 1, wave = core ? (fx - 0.35) / 1.1 : 9;
     var breathe = reduce ? 1 : core ? 1 + 0.025 * Math.sin(fx * 2.4) : (!awake ? 1 + 0.015 * Math.sin(tn / 700) : 1);
-    var R = Math.min(w, h) * 0.2 * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
+    /* dopasowanie do ekranu: w spoczynku kula wypełnia ekran, po aktywacji kamera się oddala, aż zmieszczą się wszystkie bryły */
+    var availW = w > 860 ? Math.max(w * 0.5, w - 2 * (card ? card.offsetWidth + 24 : 0)) : w;
+    var idleR = Math.min(w, h) * 0.36, awakeR = Math.min(availW, h) * 0.48 / 2.35;
+    var fitK = awake ? (reduce ? 1 : ease((tn - wakeT) / 1300)) : 0;
+    var R = (idleR + (awakeR - idleR) * fitK) * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
     function pj(v) { var q = rot(v), s = 5 / (5 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
     function pjo(v) { return pj([v[0] * kOrb, v[1] * kOrb, v[2] * kOrb]); }
     geom = { cx: cx, cy: cy, R: R };
@@ -241,7 +245,7 @@
     if (!awake) {
       ctx.font = "12px " + font; ctx.textAlign = "center";
       ctx.fillStyle = "rgba(34,211,238," + (reduce ? 0.7 : 0.45 + 0.25 * Math.sin(tn / 700)) + ")";
-      ctx.fillText(tx.wake, cx, cy + R * 1.55);
+      ctx.fillText(tx.wake, cx, Math.min(cy + R * 1.3, h - 14));
       ctx.textAlign = "left";
     }
     /* celownik: przyciąga się do najbliższego węzła albo obejmuje sferę */
@@ -250,7 +254,7 @@
       var best = null;
       hits.forEach(function (o) { var d = Math.hypot(o.q[0] - mouse.x, o.q[1] - mouse.y); if (d < 42 && o.f > 0.25 && (!best || d < best.d)) best = { d: d, o: o }; });
       if (best) tgt = { x: best.o.q[0], y: best.o.q[1], s: 11, c: items[best.o.i].c, label: nameOf(items[best.o.i]), lock: best.o.i };
-      else if (Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.05) tgt = { x: cx, y: cy, s: R * 1.12, c: WH, label: awake ? tx.aboutBtn : tx.enter, lock: ABOUT };
+      else if (Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.05) tgt = { x: cx, y: cy, s: Math.min(R * 1.12, Math.min(w, h) * 0.47), c: WH, label: awake ? tx.aboutBtn : tx.enter, lock: ABOUT };
       else tgt = { x: mouse.x, y: mouse.y, s: 9, c: acc, label: "", lock: null };
     }
     if (tgt) {
