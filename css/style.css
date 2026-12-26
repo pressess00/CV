@@ -581,3 +581,4 @@ html.holo-idle .holo-canvas { height: calc(100vh - 110px); }
 .holo-list.unfold > *:nth-child(6) { animation-delay: 1.5s; }
 html.holo-on .holo-card { animation: holoUnfold .5s .5s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .holo-list.unfold > *, html.holo-on .holo-card { animation: none; } }
+html.holo-pre #top, html.holo-pre #featured, html.holo-pre #projects, html.holo-pre #tools, html.holo-pre #lab, html.holo-pre #about, html.holo-pre #timeline, html.holo-pre footer { visibility: hidden; }

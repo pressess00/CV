@@ -24,7 +24,8 @@
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
-  function enabled() { try { return !!(JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}).holo; } catch (e) { return false; } }
+  /* HOLO jest domyślne; zwykły widok tylko po wyłączeniu w ustawieniach */
+  function enabled() { try { return (JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}).holo !== false; } catch (e) { return true; } }
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
   function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
@@ -418,7 +419,7 @@
       drag.m += Math.abs(dx) + Math.abs(dy);
       ry += dx * 0.008; rx = Math.max(-1.3, Math.min(1.3, rx + dy * 0.008));
       drag.x = e.clientX; drag.y = e.clientY;
-      if (reduce) draw();
+      if (reduce) { draw(); drawDots(false); }
     });
     function up(e) {
       canvas.classList.remove("grabbing");
@@ -465,12 +466,14 @@
     c.push(TOOL_COLOR, "#22d3ee");
     return c.map(rgb);
   }
+  /* kropki jako gwiazdy w przestrzeni 3D wokół sfery: obracają się razem z kamerą, bliższe przesuwają się szybciej */
   function makeDots() {
-    var cols = dotColors(), n = Math.round(Math.min(90, Math.max(36, root.innerWidth * root.innerHeight / 22000)));
+    var cols = dotColors(), n = Math.round(Math.min(460, Math.max(200, root.innerWidth * root.innerHeight / 3500)));
     dots = [];
     for (var i = 0; i < n; i++) {
-      dots.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, a: 0.18 + Math.random() * 0.4,
-        vx: (Math.random() - 0.5) * 0.00012, vy: (Math.random() - 0.5) * 0.00012, ph: Math.random() * 7, c: cols[i % cols.length] });
+      var u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 5 + Math.pow(Math.random(), 0.5) * 15, sq = Math.sqrt(1 - u * u);
+      dots.push({ p: [sq * Math.cos(th) * rr, u * rr, sq * Math.sin(th) * rr], r: 0.7 + Math.random() * 1.5, a: 0.35 + Math.random() * 0.5,
+        ph: Math.random() * 7, c: cols[i % cols.length] });
     }
   }
   function drawDots(step) {
@@ -480,16 +483,18 @@
     dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     dctx.clearRect(0, 0, w, h);
     var now = (root.performance ? root.performance.now() : Date.now()) / 1000;
+    var D = 5, Rs = Math.min(w, h) * 0.2, cx = w / 2, cy = h / 2;
     dots.forEach(function (d) {
-      if (step) {
-        d.x += d.vx + Math.sin(now * 0.3 + d.ph) * 0.00004; d.y += d.vy + Math.cos(now * 0.25 + d.ph) * 0.00004;
-        if (d.x < -0.02) d.x = 1.02; if (d.x > 1.02) d.x = -0.02; if (d.y < -0.02) d.y = 1.02; if (d.y > 1.02) d.y = -0.02;
-      }
-      var a = d.a * (reduce ? 1 : 0.7 + 0.3 * Math.sin(now * 0.8 + d.ph));
-      dctx.fillStyle = rgba(d.c, a * 0.25);
-      dctx.beginPath(); dctx.arc(d.x * w, d.y * h, d.r * 3, 0, 7); dctx.fill();
+      var q = rot(d.p), dz = D - q[2];
+      if (dz < 0.8) return;
+      var s = D / dz, X = cx + q[0] * Rs * s, Y = cy + q[1] * Rs * s;
+      if (X < -20 || X > w + 20 || Y < -20 || Y > h + 20) return;
+      var near = 0.5 + 0.5 * Math.min(1, s * 1.4), r = d.r * Math.min(3, 0.8 + s * 1.1);
+      var a = d.a * near * (reduce ? 1 : 0.7 + 0.3 * Math.sin(now * 0.8 + d.ph));
+      dctx.fillStyle = rgba(d.c, a * 0.22);
+      dctx.beginPath(); dctx.arc(X, Y, r * 3, 0, 7); dctx.fill();
       dctx.fillStyle = rgba(d.c, a);
-      dctx.beginPath(); dctx.arc(d.x * w, d.y * h, d.r, 0, 7); dctx.fill();
+      dctx.beginPath(); dctx.arc(X, Y, r, 0, 7); dctx.fill();
     });
   }
   function dotFrame() {
@@ -527,6 +532,7 @@
     if (on && !section) { buildItems(); build(); anchor.parentNode.insertBefore(section, anchor); renderList(); renderCard(); }
     if (section) section.hidden = !on;
     HIDE.forEach(function (id) { var s = doc.getElementById(id); if (s) s.hidden = on; });
+    doc.documentElement.classList.remove("holo-pre");
     doc.documentElement.classList.toggle("holo-on", on);
     doc.documentElement.classList.toggle("holo-idle", on && !awake);
     dotsOn(on);
