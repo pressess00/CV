@@ -18,8 +18,8 @@
   ];
   var ORDER = ["stable", "active", "beta", "experimental"];
   var TXT = {
-    pl: { aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
-    en: { aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
+    pl: { wake: "Kliknij sferę", enter: "Wejdź", click: "kliknij", aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
+    en: { wake: "Click the sphere", enter: "Enter", click: "click", aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
@@ -69,7 +69,8 @@
 
   /* ---------- stan ---------- */
   var section, canvas, ctx, card, list, buttons = [], items = [], hits = [];
-  var ABOUT = -2, geom = { cx: 0, cy: 0, R: 1 }, aboutBtn = null;
+  var ABOUT = -2, geom = { cx: 0, cy: 0, R: 1 }, aboutBtn = null, awake = false, wakeT = 0, fxT = 0, mouse = null;
+  var ret = { x: 0, y: 0, s: 9, a: 0, c: [34, 211, 238], label: "", lock: null };
   var ry = 0.4, rx = -0.25, zoom = 1, sel = -1, drag = null, T = 0, goal = null, raf = 0, visible = false;
   var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -107,6 +108,15 @@
   }
 
   /* ---------- rysowanie ---------- */
+  function now() { return root.performance ? root.performance.now() : Date.now(); }
+  function ease(v) { v = Math.min(1, Math.max(0, v)); return 1 - Math.pow(1 - v, 3); }
+  function bracket(x0, y0, s, c, a) {
+    var L = Math.max(5, s * 0.45);
+    ctx.strokeStyle = rgba(c, a); ctx.lineWidth = 1.5;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) {
+      ctx.beginPath(); ctx.moveTo(x0 + k[0] * s, y0 + k[1] * s - k[1] * L); ctx.lineTo(x0 + k[0] * s, y0 + k[1] * s); ctx.lineTo(x0 + k[0] * s - k[0] * L, y0 + k[1] * s); ctx.stroke();
+    });
+  }
   function draw() {
     if (!canvas) return;
     var w = canvas.clientWidth, h = canvas.clientHeight, dpr = root.devicePixelRatio || 1;
@@ -114,49 +124,106 @@
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    var R = Math.min(w, h) * 0.22 * zoom, cx = w / 2, cy = h / 2;
+    var tn = now(), tx = TXT[lang()], font = getComputedStyle(doc.body).fontFamily;
+    var rev = awake ? (reduce ? 1 : ease((tn - wakeT - 600) / 900)) : 0;
+    var core = sel === ABOUT, fx = core ? (reduce ? 9 : (tn - fxT) / 1000) : 99;
+    var scan = core ? Math.min(1, fx / 0.7) : 1, wave = core ? (fx - 0.35) / 1.1 : 9;
+    var breathe = reduce ? 1 : core ? 1 + 0.025 * Math.sin(fx * 2.4) : (!awake ? 1 + 0.015 * Math.sin(tn / 700) : 1);
+    var R = Math.min(w, h) * 0.22 * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
     function pj(v) { var q = rot(v), s = 4 / (4 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
+    function pjo(v) { return pj([v[0] * kOrb, v[1] * kOrb, v[2] * kOrb]); }
     geom = { cx: cx, cy: cy, R: R };
-    var core = sel === ABOUT, acc = core ? [255, 255, 255] : [34, 211, 238], dim = sel !== -1 ? 0.55 : 1;
-    var Q = V.map(pj);
-    if (core) {
-      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.6);
-      g.addColorStop(0, "rgba(255,255,255,0.10)"); g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, 7); ctx.fill();
+    var WH = [255, 255, 255], acc = [34, 211, 238], dim = sel !== -1 ? 0.55 : 1;
+    var Q = V.map(pj), scanY = cy - R * 1.15 + scan * R * 2.3, waveR = R * (1 + wave * 1.6);
+    var glowA = core ? 0.12 * ease(fx / 0.6) : (!awake ? 0.05 + 0.03 * Math.sin(tn / 700) : 0);
+    if (glowA > 0) {
+      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.7), gc = core ? "255,255,255" : "34,211,238";
+      g.addColorStop(0, "rgba(" + gc + "," + glowA + ")"); g.addColorStop(1, "rgba(" + gc + ",0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.7, 0, 7); ctx.fill();
     }
     ctx.lineWidth = core ? 1.2 : 1;
     EDGES.forEach(function (e) {
-      var z = (Q[e[0]][2] + Q[e[1]][2]) / 2;
-      ctx.strokeStyle = rgba(acc, core ? 0.22 + 0.6 * (z + 1) / 2 : (0.08 + 0.32 * (z + 1) / 2) * dim);
+      var z = (Q[e[0]][2] + Q[e[1]][2]) / 2, my = (Q[e[0]][1] + Q[e[1]][1]) / 2, base = 0.08 + 0.32 * (z + 1) / 2;
+      var lit = core && my <= scanY;
+      ctx.strokeStyle = lit ? rgba(WH, 0.22 + 0.6 * (z + 1) / 2) : rgba(acc, core ? base * 0.6 : (!awake ? base * 1.3 : base * dim));
       ctx.beginPath(); ctx.moveTo(Q[e[0]][0], Q[e[0]][1]); ctx.lineTo(Q[e[1]][0], Q[e[1]][1]); ctx.stroke();
     });
+    if (core && scan < 1) {
+      var half = Math.sqrt(Math.max(0, 1 - Math.pow((scanY - cy) / (R * 1.15), 2))) * R * 1.15;
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx - half, scanY); ctx.lineTo(cx + half, scanY); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(cx - half, scanY - 14, half * 2, 14);
+    }
+    if (core) Q.forEach(function (q) { if (q[1] <= scanY && q[2] > -0.2) { ctx.fillStyle = "rgba(255,255,255," + (0.35 + 0.5 * (q[2] + 1) / 2) + ")"; ctx.fillRect(q[0] - 1.2, q[1] - 1.2, 2.4, 2.4); } });
     ctx.lineWidth = 1;
-    Object.keys(ORBITS).forEach(function (st) {
-      if (!items.some(function (it) { return it.st === st; })) return;
-      var o = ORBITS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
-      ctx.beginPath();
-      for (var j = 0; j <= 96; j++) { var q = pj(orbitPoint(o, j / 96 * Math.PI * 2)); if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
-      ctx.strokeStyle = rgba(c, on ? 0.7 : 0.3 * dim);
-      ctx.setLineDash([3, 6]); ctx.stroke(); ctx.setLineDash([]);
-    });
-    var drawn = items.map(function (it, i) { return { i: i, q: pj(world(it)), c: it.c }; }).sort(function (a, b) { return a.q[2] - b.q[2]; });
     hits = [];
-    drawn.forEach(function (d) {
-      var f = Math.min(1, (d.q[2] + 1.9) / 3.8), on = d.i === sel, a = (0.3 + 0.7 * f) * dim;
-      ctx.fillStyle = rgba(d.c, on ? 1 : a);
-      ctx.beginPath(); ctx.arc(d.q[0], d.q[1], on ? 7 : 4.5 * (0.75 + 0.4 * f), 0, 7); ctx.fill();
-      if (on) {
-        ctx.strokeStyle = rgba(d.c, 1);
-        ctx.beginPath(); ctx.arc(d.q[0], d.q[1], 13 + (reduce ? 0 : Math.sin(T * 3) * 2), 0, 7); ctx.stroke();
-        var left = d.q[0] > w - 220, dx = left ? -1 : 1;
-        ctx.beginPath(); ctx.moveTo(d.q[0] + 10 * dx, d.q[1] - 10); ctx.lineTo(d.q[0] + 34 * dx, d.q[1] - 34); ctx.lineTo(d.q[0] + 44 * dx, d.q[1] - 34); ctx.stroke();
-        ctx.font = "600 13px " + getComputedStyle(doc.body).fontFamily;
-        ctx.textAlign = left ? "right" : "left";
-        ctx.fillText(nameOf(items[d.i]), d.q[0] + 48 * dx, d.q[1] - 30);
+    if (rev > 0) {
+      Object.keys(ORBITS).forEach(function (st) {
+        if (!items.some(function (it) { return it.st === st; })) return;
+        var o = ORBITS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
+        var near = core && wave > 0 && wave < 1 && Math.abs(waveR - R * o.r * kOrb) < R * 0.25;
+        ctx.beginPath();
+        for (var j = 0; j <= 96; j++) { var q = pjo(orbitPoint(o, j / 96 * Math.PI * 2)); if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+        ctx.strokeStyle = rgba(c, (near ? 0.8 : on ? 0.7 : 0.3 * dim) * rev);
+        ctx.setLineDash([3, 6]); ctx.stroke(); ctx.setLineDash([]);
+      });
+      if (core && wave > 0 && wave < 1) {
+        ctx.strokeStyle = "rgba(255,255,255," + 0.55 * (1 - wave) + ")"; ctx.lineWidth = 2 * (1 - wave) + 0.5;
+        ctx.beginPath(); ctx.arc(cx, cy, waveR, 0, 7); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255," + 0.2 * (1 - wave) + ")"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, waveR * 0.9, 0, 7); ctx.stroke();
+      }
+      var drawn = items.map(function (it, i) { return { i: i, q: it.st === "stable" ? pj(world(it)) : pjo(world(it)), c: it.c }; }).sort(function (a, b) { return a.q[2] - b.q[2]; });
+      drawn.forEach(function (d) {
+        var f = Math.min(1, (d.q[2] + 1.9) / 3.8), on = d.i === sel, a = (0.3 + 0.7 * f) * dim * rev;
+        var flash = core && wave > 0 && wave < 1 && Math.abs(Math.hypot(d.q[0] - cx, d.q[1] - cy) - waveR) < 14;
+        ctx.fillStyle = flash ? "rgba(255,255,255,1)" : rgba(d.c, on ? 1 : a);
+        ctx.beginPath(); ctx.arc(d.q[0], d.q[1], on ? 7 : (flash ? 6 : 4.5) * (0.75 + 0.4 * f), 0, 7); ctx.fill();
+        if (on) {
+          ctx.strokeStyle = rgba(d.c, 1); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(d.q[0], d.q[1], 13 + (reduce ? 0 : Math.sin(T * 3) * 2), 0, 7); ctx.stroke();
+          var left = d.q[0] > w - 220, dx = left ? -1 : 1;
+          ctx.beginPath(); ctx.moveTo(d.q[0] + 10 * dx, d.q[1] - 10); ctx.lineTo(d.q[0] + 34 * dx, d.q[1] - 34); ctx.lineTo(d.q[0] + 44 * dx, d.q[1] - 34); ctx.stroke();
+          ctx.font = "600 13px " + font; ctx.fillStyle = rgba(d.c, 1);
+          ctx.textAlign = left ? "right" : "left";
+          ctx.fillText(nameOf(items[d.i]), d.q[0] + 48 * dx, d.q[1] - 30);
+          ctx.textAlign = "left";
+        }
+        if (rev > 0.6) hits.push({ i: d.i, q: d.q, f: f });
+      });
+    }
+    if (!awake) {
+      ctx.font = "12px " + font; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(34,211,238," + (reduce ? 0.7 : 0.45 + 0.25 * Math.sin(tn / 700)) + ")";
+      ctx.fillText(tx.wake, cx, cy + R * 1.55);
+      ctx.textAlign = "left";
+    }
+    /* celownik: przyciąga się do najbliższego węzła albo obejmuje sferę */
+    var tgt = null;
+    if (mouse && !drag) {
+      var best = null;
+      hits.forEach(function (o) { var d = Math.hypot(o.q[0] - mouse.x, o.q[1] - mouse.y); if (d < 42 && o.f > 0.25 && (!best || d < best.d)) best = { d: d, o: o }; });
+      if (best) tgt = { x: best.o.q[0], y: best.o.q[1], s: 11, c: items[best.o.i].c, label: nameOf(items[best.o.i]), lock: best.o.i };
+      else if (Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.05) tgt = { x: cx, y: cy, s: R * 1.12, c: WH, label: awake ? tx.aboutBtn : tx.enter, lock: ABOUT };
+      else tgt = { x: mouse.x, y: mouse.y, s: 9, c: acc, label: "", lock: null };
+    }
+    if (tgt) {
+      var k = reduce ? 1 : 0.28;
+      if (ret.a === 0) { ret.x = tgt.x; ret.y = tgt.y; ret.s = tgt.s; }
+      ret.x += (tgt.x - ret.x) * k; ret.y += (tgt.y - ret.y) * k; ret.s += (tgt.s - ret.s) * k;
+      ret.c = tgt.c; ret.label = tgt.label; ret.lock = tgt.lock; ret.a = Math.min(1, ret.a + 0.15);
+    } else { ret.a = Math.max(0, ret.a - 0.15); ret.lock = null; }
+    if (ret.a > 0) {
+      bracket(ret.x, ret.y, ret.s, ret.c, ret.a);
+      if (!ret.label) { ctx.fillStyle = rgba(ret.c, ret.a); ctx.fillRect(ret.x - 1, ret.y - 1, 2, 2); }
+      else {
+        var right = ret.x + ret.s + 150 < w, lx = right ? ret.x + ret.s + 8 : ret.x - ret.s - 8, ly = ret.y - ret.s + 4;
+        ctx.textAlign = right ? "left" : "right";
+        ctx.font = "500 12px " + font; ctx.fillStyle = rgba(ret.c, ret.a); ctx.fillText(ret.label, lx, ly);
+        ctx.font = "11px " + font; ctx.fillStyle = rgba(ret.c, ret.a * 0.6); ctx.fillText(tx.click, lx, ly + 14);
         ctx.textAlign = "left";
       }
-      hits.push({ i: d.i, q: d.q, f: f });
-    });
+    }
   }
   function frame() {
     raf = 0;
@@ -253,10 +320,20 @@
     var st = card.parentNode;
     st.style.minHeight = root.innerWidth > 860 ? Math.max(canvas.offsetHeight, card.offsetHeight) + "px" : "";
   }
+  function wake() {
+    if (awake) return;
+    awake = true; wakeT = now();
+    doc.documentElement.classList.remove("holo-idle");
+    list.classList.add("unfold");
+    root.setTimeout(function () { list.classList.remove("unfold"); }, 3000);
+    select(ABOUT);
+    fitStage();
+  }
   function select(i) {
     sel = i;
     buttons.forEach(function (b, j) { if (b) b.setAttribute("aria-pressed", String(j === i)); });
     if (aboutBtn) aboutBtn.setAttribute("aria-pressed", String(i === ABOUT));
+    if (i === ABOUT) fxT = now();
     if (i >= 0) aim(items[i]);
     renderCard();
     kick();
@@ -285,6 +362,7 @@
 
     canvas.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, m: 0 }; goal = null; canvas.setPointerCapture(e.pointerId); canvas.classList.add("grabbing"); });
     canvas.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse") { var rr = canvas.getBoundingClientRect(); mouse = { x: e.clientX - rr.left, y: e.clientY - rr.top }; kick(); }
       if (!drag) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.m += Math.abs(dx) + Math.abs(dy);
@@ -298,10 +376,20 @@
         var r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, best = null;
         hits.forEach(function (o) { var d = Math.hypot(o.q[0] - px, o.q[1] - py); if (d < 16 && (!best || o.f > best.f)) best = { i: o.i, f: o.f }; });
         var inCore = Math.hypot(px - geom.cx, py - geom.cy) < geom.R * 1.05;
-        select(best ? best.i : (inCore ? (sel === ABOUT ? -1 : ABOUT) : -1));
+        var lock = e.pointerType === "mouse" && ret.a > 0.5 ? ret.lock : undefined;
+        if (!awake) { if (inCore || lock === ABOUT) wake(); }
+        else if (lock != null) select(sel === lock ? -1 : lock);
+        else select(best ? best.i : (inCore ? (sel === ABOUT ? -1 : ABOUT) : -1));
       }
       drag = null; kick();
     }
+    canvas.addEventListener("pointerleave", function () { mouse = null; kick(); });
+    canvas.tabIndex = 0;
+    canvas.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if (!awake) wake(); else select(sel === ABOUT ? -1 : ABOUT);
+    });
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
     canvas.addEventListener("wheel", function (e) { e.preventDefault(); zoom = Math.max(0.6, Math.min(2.2, zoom * (e.deltaY < 0 ? 1.1 : 0.9))); if (reduce) draw(); }, { passive: false });
@@ -390,6 +478,7 @@
     if (section) section.hidden = !on;
     HIDE.forEach(function (id) { var s = doc.getElementById(id); if (s) s.hidden = on; });
     doc.documentElement.classList.toggle("holo-on", on);
+    doc.documentElement.classList.toggle("holo-idle", on && !awake);
     dotsOn(on);
     if (on) { doc.addEventListener("click", redirectAnchor); kick(); }
     else doc.removeEventListener("click", redirectAnchor);
