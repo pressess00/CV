@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Film na piksele</title>
+<title>ClipToPixel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd02e,#2b2204);--ink:light-dark(#17130a,#ffeeb0);--card:light-dark(#fff6d6,#3d3109);--line:light-dark(#17130a,#ffd02e);--cut:light-dark(#d9221c,#ff5a48);--on:light-dark(#fff,#17130a);--case:#14110b}
@@ -33,7 +33,7 @@ main{display:grid;gap:22px;padding:0 max(4vw,16px) 130px;max-width:1240px;margin
 #msg{margin-top:10px;font-weight:600;min-height:24px}
 #msg.err{background:var(--cut);color:var(--on);padding:10px 12px;border-radius:10px}
 </style>
-<header><h1>Film na piksele</h1>
+<header><h1>ClipToPixel</h1>
 <label class="pick" for="file">Wgraj film<input id="file" type="file" accept="video/*,image/gif,image/webp,.mkv,.mov,.mp4,.webm,.m4v,.3gp,.avi"></label></header>
 <main id="drop">
 <div class="left">
@@ -67,6 +67,22 @@ label.f{display:grid;gap:3px;font-size:14px;font-weight:600}
  <label class="f">Długość<output id="len"></output></label></div>
  <div class="row" id="lens"></div></section>
 <style>
+#bs{margin:12px 0}#bs p+p{margin-top:4px}#bi{font-weight:700;font-size:18px}
+#bp{height:12px;border-radius:6px;background:var(--case);overflow:hidden;margin:12px 0}#bp i{display:block;height:100%;width:0;background:var(--cut)}
+#parts{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+#parts li{background:var(--case);color:#fff6d6;border-radius:10px;padding:8px;font-size:14px}#parts img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+#parts button{width:100%;margin-top:8px;border-color:#fff6d6}
+</style>
+<section id="batch"><h2>Cały film na części</h2>
+ <div class="row" role="group" aria-label="Zakres"><button id="rall" aria-pressed="true">Cały film</button><button id="rsel" aria-pressed="false">Tylko zaznaczenie</button></div>
+ <label class="s gap" for="cnt">Ile GIF-ów<input id="cnt" type="range" min="1" max="20" step="1" value="15"><output></output></label>
+ <div class="row" role="group" aria-label="Czas jednego GIF-a" id="fps"></div>
+ <div class="row gap"><button id="whole" aria-pressed="true">Pełne sekundy</button></div>
+ <div id="bs"><p id="bi"></p><p id="bx"></p><p id="bw" hidden></p><p id="bn" role="status">Kadr i kolory z ustawień poniżej, takie same w każdej części.</p></div>
+ <div id="bp" hidden><i></i></div>
+ <div class="row"><button class="main" id="bgo">Zrób paczkę</button><button class="main" id="bzip" hidden>Zapisz ZIP</button><button id="bstop" hidden>Przerwij</button></div>
+ <ul id="parts"></ul></section>
+<style>
 #crop{display:block;margin:0 auto 10px;max-width:100%;touch-action:none;cursor:move;border-radius:6px;background:var(--case)}
 .s{display:grid;grid-template-columns:104px minmax(0,1fr) 48px;gap:10px;align-items:center;min-height:44px;font-weight:600;font-size:15px}
 .s output{text-align:right;font-variant-numeric:tabular-nums}
@@ -88,6 +104,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--cut);backgr
  <label class="s" for="sh">Ostrość<input id="sh" type="range" min="0" max="150" value="40"><output></output></label>
  <label class="s" for="pal">Paleta<input id="pal" type="range" min="2" max="8" value="8"><output></output></label>
  <div class="row"><button id="auto" aria-pressed="true">Auto poziomy</button><button id="dith" aria-pressed="false">Kropkowanie</button></div></section>
+<section><h2>Rozmiar pliku</h2><div class="row" role="group" aria-label="Limit rozmiaru" id="kbs"><button data-k="100">Do 100 KB</button><button data-k="200">Do 200 KB</button><button data-k="0">Bez limitu</button></div><p class="gap">Za duży plik sam dostaje mniej kolorów. Liczba klatek zostaje.</p></section>
 </div></main>
 <style>
 footer{position:fixed;inset:auto 0 0;background:var(--case);color:#fff6d6;padding:10px max(4vw,16px)}
@@ -104,7 +121,7 @@ footer .main{background:#ffd02e;border-color:#ffd02e;color:#14110b}footer button
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pl=(v,d=1)=>v.toFixed(d).replace('.',',');
 const mk=(w,h,r)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.x=c.getContext('2d',{willReadFrequently:!!r});return c};
-const S={w:52,a:0,b:6,cx:.5,cy:.5,zoom:1,fit:'cover',max:100,speed:1,loop:'norm',br:0,co:10,sa:25,sh:40,pal:8,auto:true,dith:false};
+const S={w:52,a:0,b:6,cx:.5,cy:.5,zoom:1,fit:'cover',max:100,speed:1,loop:'norm',br:0,co:10,sa:25,sh:40,pal:8,auto:true,dith:false,rule:8,n:15,whole:true,all:true,kb:100};
 const LOOKS={Naturalny:{br:0,co:10,sa:25,sh:40,pal:8,dith:false},Mocny:{br:4,co:35,sa:75,sh:80,pal:8,dith:false},Retro:{br:4,co:30,sa:50,sh:60,pal:4,dith:true},Kreskówka:{br:2,co:25,sa:60,sh:20,pal:5,dith:false},'Czarno-biały':{br:0,co:30,sa:-100,sh:60,pal:8,dith:false}};
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
 let src,frames=[],key='',job=0,anim=[],gif=null,pos=0,run=true,still=null,name='przyklad';
@@ -160,10 +177,16 @@ function mapTo(f,w,P,spread){const n=w*32,o=new Uint8Array(n);for(let i=0;i<n;i+
 
 const order=(L)=>{const n=L.length;if(S.loop==='ping'&&n>2)return[...L,...L.slice(1,-1).reverse()];
  if(S.loop==='fade'&&n>5){const k=Math.max(2,Math.round(n*.15)),m=n-k,o=[];for(let i=0;i<m;i++)o.push(i<k?L[m+i].map((v,j)=>v+(L[i][j]-v)*(i/k)):L[i]);return o}return L};
+const shared=(L,w,max)=>{if(!max)return null;const st=Math.max(1,Math.ceil(L.length*w*32/40000)),px=[];L.forEach((f,q)=>{for(let i=q%st;i<w*32;i+=st)px.push(f[i*3],f[i*3+1],f[i*3+2])});return palette(Float32Array.from(px),max)};
+const index=(f,w,G,cs)=>{const P=G||palette(f,256);return{P,ix:mapTo(f,w,P,G&&S.dith&&G.length<256?230/Math.cbrt(G.length):0),cs,glob:!!G}};
+/* size limit: 0 = own 256 colours in every frame, then one shared palette that keeps shrinking */
+const tiers=()=>[0,256,128,64,32,16,8,4].filter(m=>S.pal===8||(m&&m<=2**S.pal)),cap=()=>S.kb?S.kb*1000-500:Infinity;
+const guess=(L,w,G,n)=>{const st=Math.max(1,Math.floor(L.length/8)),q=L.filter((_,i)=>i%st===0);return encode(q.map(f=>index(f,w,G,8)),w).length/q.length*n};
 function build(w){let L=order(frames.map(c=>small(c,w)));const[lo,hi]=levels(L);L=L.map(f=>look(f,w,lo,hi));
- let sec=(S.b-S.a)/S.speed*L.length/frames.length;const max=2**S.pal,cs=Math.max(2*L.length,Math.round(sec*100));let G=null;
- if(max<256){const st=Math.max(1,Math.ceil(L.length*w*32/40000)),px=[];L.forEach((f,q)=>{for(let i=q%st;i<w*32;i+=st)px.push(f[i*3],f[i*3+1],f[i*3+2])});G=palette(Float32Array.from(px),max)}
- return L.map((f,i)=>{const P=G||palette(f,256);return{P,ix:mapTo(f,w,P,G&&S.dith?230/Math.cbrt(max):0),cs:Math.round(cs*(i+1)/L.length)-Math.round(cs*i/L.length),glob:!!G}})}
+ const sec=(S.b-S.a)/S.speed*L.length/frames.length,cs=Math.max(2*L.length,Math.round(sec*100)),lim=cap(),T=tiers();let A,data,m;
+ for(m of T){const G=shared(L,w,m),end=m===T[T.length-1];if(!end&&lim<1/0&&guess(L,w,G,L.length)>lim*1.15)continue;
+  A=L.map((f,i)=>index(f,w,G,Math.round(cs*(i+1)/L.length)-Math.round(cs*i/L.length)));data=encode(A,w);if(data.length<=lim)break}
+ return{A,data,m}}
 
 /* --- GIF file --- */
 function lzw(ix,bits){const o=[],clr=1<<bits,end=clr+1;let size=bits+1,next=end+1,d=new Map,acc=0,n=0;const put=c=>{acc|=c<<n;n+=size;while(n>7){o.push(acc&255);acc>>>=8;n-=8}};put(clr);let p=ix[0];
@@ -193,8 +216,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=clamp(S.zoom*Math.exp(
 
 /* --- pipeline --- */
 let lt;const later=(ms=60)=>{clearTimeout(lt);lt=setTimeout(render,ms)};
-function render(){if(!frames.length)return;const c=still||frames[0];drawCrop();anim=build(S.w);gif=encode(anim,S.w);pos%=anim.length;const cs=anim.reduce((s,f)=>s+f.cs,0);
- $('stat').textContent=`${anim.length} klatek · ${pl(cs/100)} s · ${pl(anim.length*100/cs)} kl./s · ${Math.round(gif.length/1000)} KB`;$('save').disabled=$('save2').disabled=false;
+function render(){if(!frames.length)return;const c=still||frames[0];drawCrop();const R=build(S.w);anim=R.A;gif=R.data;pos%=anim.length;const cs=anim.reduce((s,f)=>s+f.cs,0);
+ $('stat').textContent=`${anim.length} klatek · ${pl(cs/100)} s · ${pl(anim.length*100/cs)} kl./s · ${Math.ceil(gif.length/1000)} KB · ${R.m||256} kolorów`;$('save').disabled=$('save2').disabled=false;
  if(!$('msg').classList.contains('err')&&!src.demo)say(anim.length*100/cs<8?'Mało klatek na sekundę. Skróć film, będzie płynniej.':'Gotowe. Popraw albo zapisz.');if(tiny.width!==S.w)panel();show()}
 async function extract(){const d=S.b-S.a,lim=S.loop==='ping'?Math.floor(S.max/2)+1:S.max,extra=S.loop==='fade'?1/.85:1;
  const n=Math.round(clamp(Math.ceil(d/S.speed*25),2,Math.floor(lim*(extra>1?1.17:1)))),k=[S.a,S.b,n].map(v=>v.toFixed(3)).join();if(k===key)return later(0);
@@ -208,8 +231,45 @@ let et;const recut=(ms=250)=>{clearTimeout(et);job++;et=setTimeout(extract,ms)};
 let want=null,busy=false;async function peek(t){want=t;if(busy)return;busy=true;while(want!==null){const q=want;want=null;try{still=await grab(q);drawCrop()}catch{}}busy=false}
 async function thumbs(){const c=$('th'),W=c.clientWidth*2,H=128,s=src;c.width=W;c.height=H;const x=c.getContext('2d'),n=clamp(Math.round(W/(H*src.w/src.h)),3,12);for(let i=0;i<n;i++){const f=await grab(src.dur*(i+.5)/n);if(s!==src)return;const w=W/n,k=Math.max(w/f.width,H/f.height),a=w/k,b=H/k;x.drawImage(f,(f.width-a)/2,(f.height-b)/2,a,b,i*w,0,w,H)}}
 async function load(f){job++;clearTimeout(et);say('Wczytuję film…');$('save').disabled=$('save2').disabled=true;$('out').hidden=true;
- try{const s=/^image\//.test(f.type)||/\.(gif|webp)$/i.test(f.name)?await fromImage(f):await fromVideo(f);src?.end?.();src=s;name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,40)||'film';Object.assign(S,{a:0,b:Math.min(src.dur,8),cx:.5,cy:.5,zoom:1});key='';pos=0;$('msg').className='';ui();say('Tnę film…');await thumbs();if(src===s)recut(0)}
+ try{const s=/^image\//.test(f.type)||/\.(gif|webp)$/i.test(f.name)?await fromImage(f):await fromVideo(f);src?.end?.();src=s;going++;clearPack();note('Kadr i kolory z ustawień poniżej, takie same w każdej części.');name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,40)||'film';Object.assign(S,{a:0,b:Math.min(src.dur,8),cx:.5,cy:.5,zoom:1});key='';pos=0;$('msg').className='';ui();say('Tnę film…');await thumbs();if(src===s)recut(0)}
  catch(e){say(e.message||'Nie udało się wczytać filmu.',1);if(frames.length)render()}}
+
+/* --- whole film: equal parts of at most S.max frames, packed in one ZIP --- */
+const many=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c),gifs=n=>many(n,'GIF','GIF-y','GIF-ów'),mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* rule = wanted seconds per GIF, or null when the count is set by hand; a playlist holds 20 */
+const LIMIT=20;
+function plan(){const a=S.all?0:S.a,b=S.all?src.dur:S.b,total=(b-a)/S.speed,top=clamp(Math.floor(total/2),1,LIMIT),parts=clamp(S.rule?Math.round(total/S.rule):S.n,1,top),sec=S.whole?Math.max(1,Math.round(total/parts)):Math.round(total/parts*100)/100,each=clamp(Math.round(sec*25),2,S.max);
+ return{a,b,parts,top,sec,each,fps:each/sec,tempo:total/(parts*sec),cs:i=>Math.round(sec*100*(i+1)/each)-Math.round(sec*100*i/each)}}
+const secs=v=>(Number.isInteger(v)?v:pl(v,2))+' s';
+const CRC=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0}),crc=d=>{let c=~0;for(const b of d)c=CRC[(c^b)&255]^c>>>8;return ~c>>>0};
+function zip(files){const out=[],dir=[];let at=0,len=0;const d=new Date,time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,date=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate();
+ const head=(sig,f,more)=>{const h=new DataView(new ArrayBuffer(more?46:30));let p=0;const u2=v=>{h.setUint16(p,v,true);p+=2},u4=v=>{h.setUint32(p,v,true);p+=4};u4(sig);if(more)u2(20);u2(20);u2(0x800);u2(0);u2(time);u2(date);u4(f.crc);u4(f.data.length);u4(f.data.length);u2(f.n.length);u2(0);if(more){u2(0);u2(0);u2(0);u4(0);u4(f.at)}return new Uint8Array(h.buffer)};
+ for(const f of files){f.n=new TextEncoder().encode(f.name);f.crc=crc(f.data);f.at=at;const h=head(0x04034b50,f);out.push(h,f.n,f.data);at+=h.length+f.n.length+f.data.length}
+ for(const f of files){const h=head(0x02014b50,f,1);dir.push(h,f.n);len+=h.length+f.n.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,len,true);e.setUint32(16,at,true);return new Blob([...out,...dir,e.buffer],{type:'application/zip'})}
+let going=0,cutting=false,pack=null,urls=[];const note=t=>$('bn').textContent=t,prog=v=>$('bp').firstChild.style.width=100*v+'%';
+const lock=v=>{for(const e of document.querySelectorAll('header,.left .case,footer,.right section:not(#batch)'))e.inert=v;cutting=v;$('rall').disabled=$('rsel').disabled=$('whole').disabled=v;$('cnt').disabled=v||plan().top===1;$('fps').querySelectorAll('button').forEach(b=>b.disabled=v);$('bgo').hidden=v;$('bstop').hidden=!v;$('bp').hidden=!v};
+function clearPack(){pack=null;$('bzip').hidden=true;$('bgo').textContent='Zrób paczkę';$('parts').replaceChildren();urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+async function batch(){const id=++going,p=plan(),w=S.w,n=p.parts*p.each,T=[...Array(n)].map((_,i)=>p.a+(p.b-p.a)*i/n),live=()=>id===going,L=[];
+ clearPack();clearTimeout(et);job++;lock(true);prog(0);note('Czytam film. Nie gaś ekranu.');let wake=null;try{wake=await navigator.wakeLock?.request('screen')}catch{}
+ const add=c=>{if(!live())return;L.push(Uint8Array.from(small(snap(c),w),v=>v*255+.5));if(L.length%5===0){prog(L.length/n*.8);note(`Czytam film: ${mmss(T[L.length-1]-p.a)} z ${mmss(p.b-p.a)}. Nie gaś ekranu.`)}};
+ try{
+  let play=!!src.fast,slow=false;const t0=performance.now();
+  while(L.length<n&&live()){
+   if(play&&slow){await src.at(T[L.length]);const k=L.length;await src.fast(T.slice(k),add,live);if(L.length-k<3)play=false}
+   else{add(await src.at(T[L.length]));if(L.length===8)slow=(performance.now()-t0)/8>1200*(p.b-p.a)/n;if(L.length%8===0)await sleep(0)}
+  }
+  if(!live())return;
+  const F=f=>Float32Array.from(f,v=>v/255),pick=L.filter((_,i)=>i%Math.max(1,Math.floor(n/60))===0).map(F),[lo,hi]=levels(pick),seen=pick.map(f=>look(f,w,lo,hi)),lim=cap(),Q=tiers();let files=[],m;const pad=String(p.parts).length<2?2:String(p.parts).length;
+  for(m of Q){const G=shared(seen,w,m),end=m===Q[Q.length-1];if(!end&&lim<1/0&&guess(seen,w,G,p.each)>lim*1.15)continue;files=[];let fits=true;
+   for(let k=0;k<p.parts&&fits;k++){const A=[];for(let i=0;i<p.each;i++){A.push(index(look(F(L[k*p.each+i]),w,lo,hi),w,G,p.cs(i)));if(i%10===9){await sleep(0);if(!live())return}}
+    const data=encode(A,w);if(data.length>lim&&!end)fits=false;else files.push({name:`${name}_${String(k+1).padStart(pad,'0')}_${w}x32.gif`,data});prog(.8+.2*(k+1)/p.parts);note(`Składam część ${k+1} z ${p.parts}.`)}
+   if(fits)break}
+  for(const[k,f]of files.entries()){
+   const li=document.createElement('li'),im=new Image,s=document.createElement('button'),u=URL.createObjectURL(new Blob([f.data],{type:'image/gif'}));urls.push(u);im.src=u;im.alt=f.name;im.width=w;im.height=32;s.textContent='Zapisz '+(k+1);s.onclick=()=>give(f.name,new Blob([f.data],{type:'image/gif'}),note);li.append(im,s);$('parts').append(li)}
+  const z=zip(files);pack={name:`${name}_${w}x32_${p.parts}_czesci.zip`,z,sec:p.sec};$('bzip').textContent=`Zapisz ZIP (${pl(z.size/1e6)} MB)`;$('bzip').hidden=false;$('bgo').textContent='Zrób od nowa';note(`Gotowe: ${gifs(p.parts)}, największy ${Math.ceil(Math.max(...files.map(f=>f.data.length))/1000)} KB. Rozpakuj ZIP, wgraj po kolei i ustaw w playliście ${secs(p.sec)} na scenę.`)
+ }catch(e){if(live()){clearPack();note('Nie mogę odczytać filmu do końca. Spróbuj krótszy fragment.')}}
+ finally{wake?.release?.().catch(()=>{});lock(false);if(!frames.length||!anim.length)recut(0)}}
 
 /* --- controls --- */
 const RNG={zoom:v=>pl(v)+'×',max:v=>v,speed:v=>pl(v,2).replace(/,?0+$/,'')+'×',br:v=>v,co:v=>v,sa:v=>v,sh:v=>v,pal:v=>2**v};
@@ -219,8 +279,12 @@ function ui(){const p=v=>100*v/src.dur+'%';$('ha').style.left=p(S.a);$('hb').sty
  $('len').textContent=pl(S.b-S.a)+' s';for(const i in RNG){$(i).value=S[i];$(i).nextElementSibling.textContent=RNG[i](+S[i])}
  on('s52',S.w===52);on('s32',S.w===32);on('cover',S.fit==='cover');on('contain',S.fit==='contain');on('auto',S.auto);on('dith',S.dith);$('play').textContent=run?'Pauza':'Graj';
  $('loops').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.loop));$('looks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Object.entries(LOOKS[b.textContent]).every(([k,v])=>S[k]===v)));
+ {const p=plan(),k=Math.round((p.tempo-1)*100),low=p.fps<8;$('bi').textContent=gifs(p.parts)+' po '+secs(p.sec);$('cnt').max=p.top;$('cnt').value=p.parts;$('cnt').disabled=p.top===1||cutting;$('cnt').nextElementSibling.textContent=p.parts;
+  $('bx').textContent=`${p.each} klatek w każdym, ${pl(p.fps)} kl./s. W playliście panelu ustaw ${secs(p.sec)} na scenę.`+(Math.abs(k)>1?` Film ${k>0?'przyspieszy':'zwolni'} o ${Math.abs(k)}%, żeby wyszły pełne sekundy.`:'');
+  $('bw').hidden=!low;if(low)$('bw').textContent=p.parts===p.top&&p.top===LIMIT?`Film za długi na płynny ruch w 20 GIF-ach. Zaznacz do ${mmss(LIMIT*S.max/10)} albo przyspiesz tempo.`:'Mało klatek na sekundę. Dodaj GIF-ów.';on('whole',S.whole);
+  $('kbs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.kb));on('rall',S.all);on('rsel',!S.all);$('fps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===S.rule))}
  $('save2').textContent='Zapisz też '+(S.w===52?32:52)+'×32';if(frames.length)drawCrop();
- try{localStorage.setItem('fnp',JSON.stringify({w:S.w,max:S.max,speed:S.speed,loop:S.loop,fit:S.fit,br:S.br,co:S.co,sa:S.sa,sh:S.sh,pal:S.pal,auto:S.auto,dith:S.dith}))}catch{}}
+ try{localStorage.setItem('fnp',JSON.stringify({w:S.w,max:S.max,speed:S.speed,loop:S.loop,fit:S.fit,br:S.br,co:S.co,sa:S.sa,sh:S.sh,pal:S.pal,auto:S.auto,dith:S.dith,rule:S.rule,n:S.n,whole:S.whole,kb:S.kb}))}catch{}}
 const MIN=.2,cut=(a,b)=>{const m=Math.min(MIN,src.dur);S.a=clamp(a,0,src.dur-m);S.b=clamp(b,S.a+m,src.dur);ui();recut()};
 const drag=(el,fn)=>{let x0,a0,b0,go=false;el.onpointerdown=e=>{e.preventDefault();el.focus?.({preventScroll:true});el.setPointerCapture(e.pointerId);x0=e.clientX;a0=S.a;b0=S.b;go=true};el.onpointermove=e=>{if(go)fn((e.clientX-x0)/$('tl').clientWidth*src.dur,a0,b0)};el.onpointerup=el.onpointercancel=()=>{go=false;want=null;recut(60)}};
 const setA=v=>{cut(Math.min(v,S.b-Math.min(MIN,src.dur)),S.b);clearTimeout(et);peek(S.a)},setB=v=>{cut(S.a,v);clearTimeout(et);peek(S.b)};
@@ -232,17 +296,23 @@ $('lens').onclick=e=>{const s=e.target.dataset.s;if(s===undefined)return;if(+s){
 $('looks').innerHTML=Object.keys(LOOKS).map(k=>`<button>${k}</button>`).join('');$('looks').onclick=e=>{const l=LOOKS[e.target.textContent];if(l){Object.assign(S,l);ui();later()}};
 $('loops').onclick=e=>{const l=e.target.dataset.l;if(l){S.loop=l;ui();recut(0)}};
 for(const i in RNG)$(i).oninput=e=>{S[i]=+e.target.value;ui();i==='max'||i==='speed'?recut():later()};
+$('fps').innerHTML=[[4,'25'],[5,'20'],[8,'12,5'],[10,'10']].map(([v,f])=>`<button data-f="${v}">${v} s · ${f} kl./s</button>`).join('');$('fps').onclick=e=>{const f=+e.target.dataset.f;if(f){S.rule=f;ui()}};
+$('cnt').oninput=e=>{S.rule=null;S.n=+e.target.value;ui()};$('whole').onclick=()=>{S.whole=!S.whole;ui()};
+$('kbs').onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){S.kb=+k;ui();later(0)}};
+$('rall').onclick=()=>{S.all=true;ui()};$('rsel').onclick=()=>{S.all=false;ui()};
 const btn=(i,f)=>$(i).onclick=()=>{f();ui();later(0)};
 btn('s52',()=>S.w=52);btn('s32',()=>S.w=32);btn('cover',()=>S.fit='cover');btn('contain',()=>S.fit='contain');btn('mid',()=>Object.assign(S,{cx:.5,cy:.5,zoom:1}));btn('auto',()=>S.auto=!S.auto);btn('dith',()=>{S.dith=!S.dith;if(S.dith&&S.pal===8)S.pal=4});
 $('play').onclick=()=>{run=!run;ui()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)load(f)});
 let dl=null;const inClaude=!!window.claude?.use;if(inClaude)claude.use('downloads').then(d=>dl=d);
-let ourl;async function save(w){const data=w===S.w?gif:encode(build(w),w),blob=new Blob([data],{type:'image/gif'}),filename=`${name}_${w}x32.gif`,o=$('out');URL.revokeObjectURL(ourl);ourl=URL.createObjectURL(blob);
- const img=new Image;img.src=ourl;img.alt=filename;const tell=t=>{o.replaceChildren(img,t);o.hidden=false};
- if(dl)try{await dl.save({filename,data:blob});tell('Zapisane. Wgraj GIF w aplikacji swojego panelu LED.')}catch(e){tell(e.code==='declined'?'Zapis anulowany.':e.code==='rate_limited'?'Poczekaj chwilę i spróbuj znowu.':'Tu nie da się zapisać. Otwórz stronę w Chrome.')}
- else if(!inClaude){const a=document.createElement('a');a.href=ourl;a.download=filename;a.click();tell('Zapisane. Wgraj GIF w aplikacji swojego panelu LED.')}
- else tell('Tu nie da się zapisać. Przytrzymaj obrazek albo otwórz stronę w Chrome.')}
+async function give(filename,blob,tell){
+ if(dl)try{await dl.save({filename,data:blob});tell('Zapisane.');return true}catch(e){tell(e.code==='declined'?'Zapis anulowany.':e.code==='rate_limited'?'Poczekaj chwilę i spróbuj znowu.':'Tu nie da się zapisać. Otwórz stronę w Chrome.');return false}
+ if(inClaude){tell('Tu nie da się zapisać. Otwórz stronę w Chrome.');return false}
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);tell('Zapisane.');return true}
+let ourl;async function save(w){const data=w===S.w?gif:build(w).data,blob=new Blob([data],{type:'image/gif'}),filename=`${name}_${w}x32.gif`,o=$('out');URL.revokeObjectURL(ourl);ourl=URL.createObjectURL(blob);
+ const img=new Image;img.src=ourl;img.alt=filename;await give(filename,blob,t=>{o.replaceChildren(img,t==='Zapisane.'?'Zapisane. Wgraj GIF w aplikacji swojego panelu LED.':t);o.hidden=false})}
+$('bgo').onclick=batch;$('bstop').onclick=()=>{going++;clearPack();note('Przerwane.')};$('bzip').onclick=()=>pack&&give(pack.name,pack.z,m=>note(m==='Zapisane.'?`Zapisane. Rozpakuj ZIP, wgraj po kolei i ustaw w playliście ${secs(pack.sec)} na scenę.`:m));
 $('save').onclick=()=>save(S.w);$('save2').onclick=()=>save(S.w===52?32:52);
 const sized=new ResizeObserver(()=>{panel();drawCrop()});
 
