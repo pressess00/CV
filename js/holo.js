@@ -24,7 +24,8 @@
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
-  function enabled() { try { return !!(JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}).holo; } catch (e) { return false; } }
+  /* HOLO jest domyślne; zwykły widok tylko po wyłączeniu w ustawieniach */
+  function enabled() { try { return (JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}).holo !== false; } catch (e) { return true; } }
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
   function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
@@ -527,6 +528,7 @@
     if (on && !section) { buildItems(); build(); anchor.parentNode.insertBefore(section, anchor); renderList(); renderCard(); }
     if (section) section.hidden = !on;
     HIDE.forEach(function (id) { var s = doc.getElementById(id); if (s) s.hidden = on; });
+    doc.documentElement.classList.remove("holo-pre");
     doc.documentElement.classList.toggle("holo-on", on);
     doc.documentElement.classList.toggle("holo-idle", on && !awake);
     dotsOn(on);
