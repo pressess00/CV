@@ -267,14 +267,10 @@
     var L = lang(), tx = TXT[L];
     section = el("section", "block holo"); section.id = "holo";
     var wrap = el("div", "wrap");
-    var head = el("div", "block-head");
-    var hd = el("div");
-    hd.appendChild(el("p", "eyebrow", "HOLO · beta"));
-    var h2 = el("h2", null, tx.title); hd.appendChild(h2);
-    head.appendChild(hd);
-    var hint = el("p", "holo-hint muted", tx.hint); head.appendChild(hint);
-    wrap.appendChild(head);
+    var h2 = el("h2", "sr-only", tx.title); wrap.appendChild(h2);
     var stage = el("div", "holo-stage");
+    stage.appendChild(el("p", "holo-tag", "HOLO · beta"));
+    var hint = el("p", "holo-hint", tx.hint); stage.appendChild(hint);
     canvas = el("canvas", "holo-canvas");
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", tx.aria);
@@ -378,7 +374,7 @@
     if (on) { if (reduce) drawDots(false); else if (!draf) draf = root.requestAnimationFrame(dotFrame); }
   }
 
-  var HIDE = ["featured", "projects", "tools", "lab", "about"];
+  var HIDE = ["top", "featured", "projects", "tools", "lab", "about"];
   function redirectAnchor(e) {
     var a = e.target.closest && e.target.closest('a[href="#projects"], a[href="#lab"], a[href="#featured"], a[href="#tools"], a[href="#about"]');
     if (!a || !section || section.hidden) return;
