@@ -155,7 +155,7 @@
     stl.querySelector("input").addEventListener("change", function (e) { var o = uiGet(); o.stats = e.target.checked; uiSet(o); applyStats(); });
     pageSec.appendChild(stl);
     if (root.HubHolo && doc.getElementById("featured")) {
-      var hol = el("label", { class: "bgp-row bgp-switch" }, '<span>' + esc(t.holo) + '</span><input type="checkbox" id="bgp-holo"' + (uiGet().holo ? " checked" : "") + '><i aria-hidden="true"></i>');
+      var hol = el("label", { class: "bgp-row bgp-switch" }, '<span>' + esc(t.holo) + '</span><input type="checkbox" id="bgp-holo"' + (uiGet().holo !== false ? " checked" : "") + '><i aria-hidden="true"></i>');
       hol.querySelector("input").addEventListener("change", function (e) { var o = uiGet(); o.holo = e.target.checked; uiSet(o); root.HubHolo.apply(); });
       pageSec.appendChild(hol);
     }
