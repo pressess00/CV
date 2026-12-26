@@ -5,11 +5,12 @@
   if (!doc || !C || !CFG || !root.PROJECTS) return;
 
   var UIKEY = "hub-ui-v1";
-  var ORBITS = {
-    active: { r: 1.4, tilt: 0.35, yaw: 0, sp: 1 },
-    beta: { r: 1.65, tilt: -0.55, yaw: 0.9, sp: -0.7 },
-    experimental: { r: 1.9, tilt: 1.05, yaw: -0.6, sp: 0.5 },
-    tools: { r: 1.18, tilt: -0.12, yaw: 0.3, sp: -1.3 }
+  /* bryły wokół kuli: narzędzia, w rozwoju, beta, eksperymenty – każda w kolorze statusu */
+  var SHELLS = {
+    tools: { r: 1.32, sp: 0.5, ax: [1, 1, 0] },
+    active: { r: 1.58, sp: -0.35, ax: [0, 1, 1] },
+    beta: { r: 1.84, sp: 0.25, ax: [1, 0, 1] },
+    experimental: { r: 2.1, sp: -0.18, ax: [1, 1, 1] }
   };
   var TOOL_COLOR = "#a78bfa";
   var TOOLS = [
@@ -18,8 +19,8 @@
   ];
   var ORDER = ["stable", "active", "beta", "experimental"];
   var TXT = {
-    pl: { wake: "Kliknij sferę", enter: "Wejdź", click: "kliknij", aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "sfera", orbit: "orbita", aria: "Sfera z projektami stabilnymi i orbity dla pozostałych" },
-    en: { wake: "Click the sphere", enter: "Enter", click: "click", aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", orbit: "orbit", aria: "Sphere with stable projects and orbits for the rest" }
+    pl: { wake: "Kliknij sferę", enter: "Wejdź", click: "kliknij", aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "kula", shapes: { tools: "ośmiościan", active: "sześcian", beta: "dwunastościan", experimental: "dwudziestościan" }, aria: "Kula z projektami stabilnymi i zagnieżdżone bryły dla pozostałych" },
+    en: { wake: "Click the sphere", enter: "Enter", click: "click", aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", shapes: { tools: "octahedron", active: "cube", beta: "dodecahedron", experimental: "icosahedron" }, aria: "Sphere with stable projects and nested solids for the rest" }
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
@@ -60,12 +61,47 @@
     }
     return picked;
   }
-  function orbitPoint(o, a) {
-    var p = [Math.cos(a) * o.r, 0, Math.sin(a) * o.r];
-    p = [p[0], p[1] * Math.cos(o.tilt) - p[2] * Math.sin(o.tilt), p[1] * Math.sin(o.tilt) + p[2] * Math.cos(o.tilt)];
-    var cy = Math.cos(o.yaw), sy = Math.sin(o.yaw);
-    return [p[0] * cy + p[2] * sy, p[1], -p[0] * sy + p[2] * cy];
+  function edgesByDist(VV) {
+    var d = Infinity, i, j, E = [];
+    for (i = 0; i < VV.length; i++) for (j = i + 1; j < VV.length; j++) d = Math.min(d, dist3(VV[i], VV[j]));
+    for (i = 0; i < VV.length; i++) for (j = i + 1; j < VV.length; j++) if (dist3(VV[i], VV[j]) < d * 1.05) E.push([i, j]);
+    return E;
   }
+  function dist3(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+  function spreadOn(VV, count) {
+    var picked = [0];
+    while (picked.length < Math.min(count, VV.length)) {
+      var best = -1, bestD = -1;
+      for (var i = 0; i < VV.length; i++) {
+        if (picked.indexOf(i) !== -1) continue;
+        var d = Infinity;
+        picked.forEach(function (j) { d = Math.min(d, dist3(VV[i], VV[j])); });
+        if (d > bestD) { bestD = d; best = i; }
+      }
+      picked.push(best);
+    }
+    return picked;
+  }
+  (function () {
+    var ip = 1 / t, cube = [], dod = [];
+    [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { [-1, 1].forEach(function (c) { cube.push(n3([a, b, c])); }); }); });
+    cube.forEach(function (v) { dod.push(v); });
+    [[0, ip, t], [0, ip, -t], [0, -ip, t], [0, -ip, -t], [ip, t, 0], [ip, -t, 0], [-ip, t, 0], [-ip, -t, 0], [t, 0, ip], [t, 0, -ip], [-t, 0, ip], [-t, 0, -ip]].forEach(function (v) { dod.push(n3(v)); });
+    var shapes = { tools: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], active: cube, beta: dod, experimental: V.slice(0, 12) };
+    Object.keys(SHELLS).forEach(function (k) { var sh = SHELLS[k]; sh.V = shapes[k]; sh.E = edgesByDist(sh.V); sh.ax = n3(sh.ax); });
+  })();
+  /* wierzchołki bryły do rozmieszczenia projektów; przy nadmiarze dochodzą środki krawędzi */
+  function shellSlots(sh, count) {
+    var VV = sh.V.slice();
+    if (count > VV.length) sh.E.forEach(function (e) { VV.push(n3([(sh.V[e[0]][0] + sh.V[e[1]][0]) / 2, (sh.V[e[0]][1] + sh.V[e[1]][1]) / 2, (sh.V[e[0]][2] + sh.V[e[1]][2]) / 2])); });
+    return spreadOn(VV, count).map(function (i) { return VV[i]; });
+  }
+  function axisRot(v, a, ang) {
+    var c = Math.cos(ang), s = Math.sin(ang), d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2];
+    var cr = [a[1] * v[2] - a[2] * v[1], a[2] * v[0] - a[0] * v[2], a[0] * v[1] - a[1] * v[0]];
+    return [0, 1, 2].map(function (i) { return v[i] * c + cr[i] * s + a[i] * d * (1 - c); });
+  }
+  function shellPoint(sh, v) { var q = axisRot(v, sh.ax, T * sh.sp); return [q[0] * sh.r, q[1] * sh.r, q[2] * sh.r]; }
 
   /* ---------- stan ---------- */
   var section, canvas, ctx, card, list, buttons = [], items = [], hits = [];
@@ -84,13 +120,16 @@
       grp.forEach(function (p, k) { items.push({ p: p, st: st, k: k, n: grp.length, v: st === "stable" ? verts[k] : null, c: rgb(CFG.STATUSES[st].color) }); });
     });
     TOOLS.forEach(function (tl, k) { items.push({ tool: tl, st: "tools", k: k, n: TOOLS.length, v: null, c: rgb(TOOL_COLOR) }); });
+    Object.keys(SHELLS).forEach(function (st) {
+      var grp = items.filter(function (it) { return it.st === st; }), slots = shellSlots(SHELLS[st], grp.length);
+      grp.forEach(function (it, k) { it.sv = slots[k]; });
+    });
   }
   function nameOf(it) { return it.tool ? (CFG.UI[lang()][it.tool.h] || it.tool.id) : it.p.name; }
   function stColor(st) { return st === "tools" ? TOOL_COLOR : CFG.STATUSES[st].color; }
   function world(it) {
     if (it.st === "stable") return V[it.v];
-    var o = ORBITS[it.st];
-    return orbitPoint(o, T * o.sp * 0.25 + it.k / it.n * Math.PI * 2);
+    return shellPoint(SHELLS[it.st], it.sv);
   }
   function rot(v) {
     var a = v[0], b = v[1], c = v[2], cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), c1;
@@ -129,8 +168,8 @@
     var core = sel === ABOUT, fx = core ? (reduce ? 9 : (tn - fxT) / 1000) : 99;
     var scan = core ? Math.min(1, fx / 0.7) : 1, wave = core ? (fx - 0.35) / 1.1 : 9;
     var breathe = reduce ? 1 : core ? 1 + 0.025 * Math.sin(fx * 2.4) : (!awake ? 1 + 0.015 * Math.sin(tn / 700) : 1);
-    var R = Math.min(w, h) * 0.22 * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
-    function pj(v) { var q = rot(v), s = 4 / (4 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
+    var R = Math.min(w, h) * 0.2 * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
+    function pj(v) { var q = rot(v), s = 5 / (5 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
     function pjo(v) { return pj([v[0] * kOrb, v[1] * kOrb, v[2] * kOrb]); }
     geom = { cx: cx, cy: cy, R: R };
     var WH = [255, 255, 255], acc = [34, 211, 238], dim = sel !== -1 ? 0.55 : 1;
@@ -158,15 +197,22 @@
     ctx.lineWidth = 1;
     hits = [];
     if (rev > 0) {
-      Object.keys(ORBITS).forEach(function (st) {
+      Object.keys(SHELLS).forEach(function (st) {
         if (!items.some(function (it) { return it.st === st; })) return;
-        var o = ORBITS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
-        var near = core && wave > 0 && wave < 1 && Math.abs(waveR - R * o.r * kOrb) < R * 0.25;
-        ctx.beginPath();
-        for (var j = 0; j <= 96; j++) { var q = pjo(orbitPoint(o, j / 96 * Math.PI * 2)); if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
-        ctx.strokeStyle = rgba(c, (near ? 0.8 : on ? 0.7 : 0.3 * dim) * rev);
-        ctx.setLineDash([3, 6]); ctx.stroke(); ctx.setLineDash([]);
+        var sh = SHELLS[st], c = rgb(stColor(st)), on = sel >= 0 && items[sel].st === st;
+        var near = core && wave > 0 && wave < 1 && Math.abs(waveR - R * sh.r * kOrb) < R * 0.25;
+        var fade = sel >= 0 && !on ? 0.35 : 1;
+        var SQ = sh.V.map(function (v) { return pjo(shellPoint(sh, v)); });
+        ctx.lineWidth = on ? 1.3 : 1;
+        sh.E.forEach(function (e) {
+          var z = (SQ[e[0]][2] + SQ[e[1]][2]) / 2 / (sh.r * kOrb), base = 0.06 + 0.22 * (z + 1) / 2;
+          ctx.strokeStyle = rgba(c, (near ? 0.75 : on ? base * 2.4 : base * fade) * rev);
+          ctx.beginPath(); ctx.moveTo(SQ[e[0]][0], SQ[e[0]][1]); ctx.lineTo(SQ[e[1]][0], SQ[e[1]][1]); ctx.stroke();
+        });
+        ctx.fillStyle = rgba(c, (on ? 0.6 : 0.18 * fade) * rev);
+        SQ.forEach(function (q) { ctx.fillRect(q[0] - 1, q[1] - 1, 2, 2); });
       });
+      ctx.lineWidth = 1;
       if (core && wave > 0 && wave < 1) {
         ctx.strokeStyle = "rgba(255,255,255," + 0.55 * (1 - wave) + ")"; ctx.lineWidth = 2 * (1 - wave) + 0.5;
         ctx.beginPath(); ctx.arc(cx, cy, waveR, 0, 7); ctx.stroke();
@@ -246,7 +292,7 @@
       var grp = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.st === st; });
       if (!grp.length) return;
       var col = el("div", "holo-group"), s = { color: stColor(st) };
-      var label = st === "tools" ? tx.tools + " · " + tx.ring : C.tr(CFG.STATUSES[st].label, L) + " · " + (st === "stable" ? tx.sphere : tx.orbit + " " + ORDER.indexOf(st));
+      var label = (st === "tools" ? tx.tools : C.tr(CFG.STATUSES[st].label, L)) + " · " + (st === "stable" ? tx.sphere : tx.shapes[st]);
       var head = el("p", "holo-group-head", label);
       head.style.color = s.color;
       col.appendChild(head);
