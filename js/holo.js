@@ -13,6 +13,20 @@
     experimental: { r: 2.1, sp: -0.18, ax: [1, 1, 1] }
   };
   var TOOL_COLOR = "#a78bfa";
+
+  /* ---------- DRUGA (LUSTRZANA) SFERA – wyłączona ----------
+     Gdyby trzeba było przenieść część projektów na osobną kulę obok głównej,
+     odkomentuj linię "var MIRROR = {...}" poniżej i usuń "var MIRROR = null;".
+       ids   – id projektów z js/projects.js, które mają trafić na drugą sferę
+               (znikają wtedy ze swoich brył; na liście dostają osobną grupę),
+       label – podpis grupy na liście (PL/EN),
+       color – kolor siatki i kropek drugiej sfery.
+     Druga sfera stoi po prawej, jest mniejsza (75%), kręci się w przeciwną stronę
+     i pojawia się dopiero po kliknięciu głównej kuli; całość sama dopasowuje się do ekranu.
+
+     var MIRROR = { ids: ["hill-of-names", "rp2040-screen"], label: { pl: "Druga sfera", en: "Second sphere" }, color: "#f472b6" };
+  */
+  var MIRROR = null;
   var TOOLS = [
     { id: "tool-fit", href: "tools.html#fit", h: "fitCardH", p: "fitCardP" },
     { id: "tool-cpk", href: "tools.html#cpk", h: "cpkCardH", p: "cpkCardP" }
@@ -112,7 +126,8 @@
   var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function buildItems() {
-    var ps = root.PROJECTS.filter(function (p) { return ORDER.indexOf(p.status) !== -1; });
+    var mids = MIRROR ? MIRROR.ids : [];
+    var ps = root.PROJECTS.filter(function (p) { return ORDER.indexOf(p.status) !== -1 && mids.indexOf(p.id) === -1; });
     var stable = ps.filter(function (p) { return p.status === "stable"; });
     var verts = spreadVertices(stable.length);
     items = [];
@@ -125,11 +140,16 @@
       var grp = items.filter(function (it) { return it.st === st; }), slots = shellSlots(SHELLS[st], grp.length);
       grp.forEach(function (it, k) { it.sv = slots[k]; });
     });
+    if (MIRROR) {
+      var mp = root.PROJECTS.filter(function (p) { return mids.indexOf(p.id) !== -1; }), mv = spreadVertices(mp.length);
+      mp.forEach(function (p, k) { items.push({ p: p, st: "mirror", k: k, n: mp.length, mv: mv[k], c: rgb(MIRROR.color) }); });
+    }
   }
   function nameOf(it) { return it.tool ? (CFG.UI[lang()][it.tool.h] || it.tool.id) : it.p.name; }
-  function stColor(st) { return st === "tools" ? TOOL_COLOR : CFG.STATUSES[st].color; }
+  function stColor(st) { return st === "tools" ? TOOL_COLOR : st === "mirror" ? MIRROR.color : CFG.STATUSES[st].color; }
   function world(it) {
     if (it.st === "stable") return V[it.v];
+    if (it.st === "mirror") return V[it.mv];
     return shellPoint(SHELLS[it.st], it.sv);
   }
   function rot(v) {
@@ -142,6 +162,7 @@
     var w = world(it), Y = Math.atan2(-w[0], w[2]);
     var c1 = -w[0] * Math.sin(Y) + w[2] * Math.cos(Y);
     var X = Math.max(-1.2, Math.min(1.2, Math.atan2(-w[1], c1)));
+    if (it.st === "mirror") Y = -Y; /* druga sfera kręci się w przeciwną stronę */
     var d = Math.atan2(Math.sin(Y - ry), Math.cos(Y - ry));
     goal = { Y: ry + d, X: X };
     if (reduce) { ry = goal.Y; rx = goal.X; goal = null; }
@@ -171,9 +192,18 @@
     var breathe = reduce ? 1 : core ? 1 + 0.025 * Math.sin(fx * 2.4) : (!awake ? 1 + 0.015 * Math.sin(tn / 700) : 1);
     /* dopasowanie do ekranu: w spoczynku kula wypełnia ekran, po aktywacji kamera się oddala, aż zmieszczą się wszystkie bryły */
     var availW = w > 860 ? Math.max(w * 0.5, w - 2 * (card ? card.offsetWidth + 24 : 0)) : w;
-    var idleR = Math.min(w, h) * 0.36, awakeR = Math.min(availW, h) * 0.48 / 2.35;
+    var idleR = Math.min(w, h) * 0.36, awakeR = Math.min(availW * 0.96 / (MIRROR ? 6.4 : 4.7), h * 0.96 / 4.7);
     var fitK = awake ? (reduce ? 1 : ease((tn - wakeT) / 1300)) : 0;
-    var R = (idleR + (awakeR - idleR) * fitK) * zoom * breathe, cx = w / 2, cy = h / 2, kOrb = 0.55 + 0.45 * rev;
+    var R = (idleR + (awakeR - idleR) * fitK) * zoom * breathe, kOrb = 0.55 + 0.45 * rev;
+    var cx = w / 2 - (MIRROR ? R * 0.8 * fitK : 0), cy = h / 2;
+    var Rm = R * 0.75, mcx = cx + R * 3.1;
+    function pjm(v) {
+      var a = v[0], b = v[1], c = v[2], cy2 = Math.cos(-ry), sy2 = Math.sin(-ry), cx2 = Math.cos(rx), sx2 = Math.sin(rx), c1;
+      c1 = -a * sy2 + c * cy2; a = a * cy2 + c * sy2; c = c1;
+      c1 = b * sx2 + c * cx2; b = b * cx2 - c * sx2; c = c1;
+      var s = 5 / (5 - c);
+      return [mcx + a * Rm * s, cy + b * Rm * s, c];
+    }
     function pj(v) { var q = rot(v), s = 5 / (5 - q[2]); return [cx + q[0] * R * s, cy + q[1] * R * s, q[2]]; }
     function pjo(v) { return pj([v[0] * kOrb, v[1] * kOrb, v[2] * kOrb]); }
     geom = { cx: cx, cy: cy, R: R };
@@ -224,7 +254,16 @@
         ctx.strokeStyle = "rgba(255,255,255," + 0.2 * (1 - wave) + ")"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(cx, cy, waveR * 0.9, 0, 7); ctx.stroke();
       }
-      var drawn = items.map(function (it, i) { return { i: i, q: it.st === "stable" ? pj(world(it)) : pjo(world(it)), c: it.c }; }).sort(function (a, b) { return a.q[2] - b.q[2]; });
+      if (MIRROR) {
+        var MQ = V.map(pjm), mc = rgb(MIRROR.color), mon = sel >= 0 && items[sel].st === "mirror";
+        ctx.lineWidth = 1;
+        EDGES.forEach(function (e) {
+          var z = (MQ[e[0]][2] + MQ[e[1]][2]) / 2;
+          ctx.strokeStyle = rgba(mc, (0.06 + 0.26 * (z + 1) / 2) * (mon ? 2 : sel >= 0 ? 0.5 : 1) * rev);
+          ctx.beginPath(); ctx.moveTo(MQ[e[0]][0], MQ[e[0]][1]); ctx.lineTo(MQ[e[1]][0], MQ[e[1]][1]); ctx.stroke();
+        });
+      }
+      var drawn = items.map(function (it, i) { return { i: i, q: it.st === "mirror" ? pjm(world(it)) : it.st === "stable" ? pj(world(it)) : pjo(world(it)), c: it.c }; }).sort(function (a, b) { return a.q[2] - b.q[2]; });
       drawn.forEach(function (d) {
         var f = Math.min(1, (d.q[2] + 1.9) / 3.8), on = d.i === sel, a = (0.3 + 0.7 * f) * dim * rev;
         var flash = core && wave > 0 && wave < 1 && Math.abs(Math.hypot(d.q[0] - cx, d.q[1] - cy) - waveR) < 14;
@@ -233,7 +272,7 @@
         if (on) {
           ctx.strokeStyle = rgba(d.c, 1); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.arc(d.q[0], d.q[1], 13 + (reduce ? 0 : Math.sin(T * 3) * 2), 0, 7); ctx.stroke();
-          var left = d.q[0] > w - 220, dx = left ? -1 : 1;
+          var left = d.q[0] > w - (card && w > 860 ? card.offsetWidth + 260 : 220), dx = left ? -1 : 1;
           ctx.beginPath(); ctx.moveTo(d.q[0] + 10 * dx, d.q[1] - 10); ctx.lineTo(d.q[0] + 34 * dx, d.q[1] - 34); ctx.lineTo(d.q[0] + 44 * dx, d.q[1] - 34); ctx.stroke();
           ctx.font = "600 13px " + font; ctx.fillStyle = rgba(d.c, 1);
           ctx.textAlign = left ? "right" : "left";
@@ -293,11 +332,11 @@
   function renderList() {
     var L = lang(), tx = TXT[L];
     list.innerHTML = ""; buttons = [];
-    ["stable", "tools", "active", "beta", "experimental"].forEach(function (st) {
+    ["stable", "tools", "active", "beta", "experimental", "mirror"].forEach(function (st) {
       var grp = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.st === st; });
       if (!grp.length) return;
       var col = el("div", "holo-group"), s = { color: stColor(st) };
-      var label = (st === "tools" ? tx.tools : C.tr(CFG.STATUSES[st].label, L)) + " · " + (st === "stable" ? tx.sphere : tx.shapes[st]);
+      var label = st === "mirror" ? C.tr(MIRROR.label, L) : (st === "tools" ? tx.tools : C.tr(CFG.STATUSES[st].label, L)) + " · " + (st === "stable" ? tx.sphere : tx.shapes[st]);
       var head = el("p", "holo-group-head", label);
       head.style.color = s.color;
       col.appendChild(head);
@@ -345,7 +384,7 @@
       var tl = el("p", "holo-links"), ta = el("a", null, tx.openTool + " →"); ta.href = it.tool.href; tl.appendChild(ta); card.appendChild(tl);
       fitStage(); return;
     }
-    var p = it.p, s = CFG.STATUSES[it.st];
+    var p = it.p, s = CFG.STATUSES[it.p.status] || CFG.STATUSES[it.st];
     card.appendChild(el("h3", null, p.name));
     var st = el("p", "holo-status", C.tr(s.label, L)); st.style.color = s.color;
     card.appendChild(st);
