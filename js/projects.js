@@ -429,28 +429,30 @@
     }),
 
     base({
-      id: "film-na-piksele",
-      name: "Film na piksele",
-      images: [{ src: "assets/img/film-na-piksele/film-na-piksele.webp", alt: { pl: "Film na piksele – podgląd panelu LED i cięcie filmu", en: "Film na piksele – LED panel preview and video trimming" }, caption: { pl: "Podgląd na panelu LED, cięcie filmu i wybór kadru.", en: "LED panel preview, video trimming and framing." } }],
+      id: "cliptopixel",
+      name: "ClipToPixel",
+      images: [{ src: "assets/img/cliptopixel/cliptopixel.webp", alt: { pl: "ClipToPixel – podgląd panelu LED i cięcie filmu", en: "ClipToPixel – LED panel preview and video trimming" }, caption: { pl: "Podgląd na panelu LED, cięcie filmu i wybór kadru.", en: "LED panel preview, video trimming and framing." } }],
       createdAt: "25.12.2026",
       type: ["experimental"],
       tags: ["Software"],
       status: "experimental",
       lab: true,
       order: 11,
-      links: { demo: "demos/film-na-piksele/index.html", github: null, download: null, docs: null },
+      links: { demo: "demos/cliptopixel/index.html", github: null, download: null, docs: null },
       technologies: ["HTML", "JavaScript", "Canvas"],
       short: { pl: "Zamienia film w pikselowy GIF na panele LED 52×32 i 32×32.", en: "Turns a video into a pixel GIF for 52×32 and 32×32 LED panels." },
       description: {
-        pl: "Narzędzie w przeglądarce: ucina fragment filmu, dopasowuje kadr i kolory, a potem zapisuje zapętlony GIF na panel LED. Film nie opuszcza urządzenia.",
-        en: "A browser tool that trims a clip, adjusts framing and colours, and saves a looping GIF for an LED panel. The video never leaves the device. The interface is in Polish."
+        pl: "Narzędzie w przeglądarce: ucina fragment filmu, dopasowuje kadr i kolory, a potem zapisuje zapętlony GIF na panel LED. Dłuższy film dzieli na maksymalnie 20 GIF-ów i pakuje w ZIP. Film nie opuszcza urządzenia.",
+        en: "A browser tool that trims a clip, adjusts framing and colours, and saves a looping GIF for an LED panel. Longer videos are split into up to 20 GIFs in one ZIP. The video never leaves the device. The interface is in Polish."
       },
       sections: {
         architecture: [
           { pl: "Odczyt klatek z filmu lub GIF-a w przeglądarce", en: "Frames read from a video or GIF in the browser" },
           { pl: "Zmniejszanie obrazu z uśrednianiem światła", en: "Downscaling with light averaging" },
           { pl: "Dobór palety do 256 kolorów", en: "Palette selection, up to 256 colours" },
-          { pl: "Własny koder GIF, do 100 klatek", en: "Custom GIF encoder, up to 100 frames" }
+          { pl: "Własny koder GIF, do 100 klatek", en: "Custom GIF encoder, up to 100 frames" },
+          { pl: "Limit rozmiaru pliku: paleta zmniejsza się sama", en: "File size limit: the palette shrinks automatically" },
+          { pl: "Podział filmu na równe części i eksport do ZIP", en: "Splitting a video into equal parts with ZIP export" }
         ]
       }
     })
