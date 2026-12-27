@@ -387,6 +387,7 @@
     base({
       id: "rp2040-screen",
       name: "Ekran biurkowy RP2040",
+      images: [{ src: "assets/img/rp2040/motywy.webp", alt: { pl: "Ekran biurkowy RP2040 – cztery motywy", en: "RP2040 desk screen – four themes" }, caption: { pl: "Cztery z ośmiu motywów. Obraz z podglądu, nie zdjęcie ekranu.", en: "Four of the eight themes. Rendered preview, not a photo of the screen." } }],
       createdAt: "10.07.2026",
       type: ["hardware"],
       tags: ["Hardware"],
@@ -394,17 +395,18 @@
       lab: true,
       order: 9,
       links: { demo: "demos/preses/index-1.html", github: null, download: null, docs: null },
-      technologies: ["RP2040-Zero"],
-      short: { pl: "Mały ekran obok monitora z animowanymi postaciami.", en: "A small screen next to the monitor with animated characters." },
+      technologies: ["RP2040-Zero", "C", "C#", "Python"],
+      short: { pl: "Dotykowy ekran obok monitora: temperatury, motywy i skróty.", en: "A touch screen next to the monitor: temperatures, themes and shortcuts." },
       description: {
-        pl: "Gadżet na biurko oparty o mikrokontroler RP2040-Zero, z ekranem 3,5\" i kartą pamięci, wyświetlający animowane postacie.",
-        en: "A desk gadget built on an RP2040-Zero microcontroller with a 3.5\" screen and a memory card, showing animated characters."
+        pl: "Gadżet na biurko z mikrokontrolerem RP2040-Zero i dotykowym ekranem 3,5\". Pokazuje temperatury i obciążenie komputera, ma 8 motywów i dotykowe skróty do programów. Własne motywy powstają w ClipToPixel.",
+        en: "A desk gadget with an RP2040-Zero microcontroller and a 3.5\" touch screen. It shows PC temperatures and load, with 8 themes and touch shortcuts to programs. Custom themes are made in ClipToPixel."
       },
       sections: {
         architecture: [
-          { pl: "Mikrokontroler RP2040-Zero", en: "RP2040-Zero microcontroller" },
-          { pl: "Ekran 3,5\"", en: "3.5\" screen" },
-          { pl: "Karta pamięci na animacje", en: "Memory card for animations" }
+          { pl: "RP2040-Zero i ekran dotykowy 3,5\" połączone po SPI", en: "RP2040-Zero and a 3.5\" touch screen connected over SPI" },
+          { pl: "Program płytki w C: motywy, pion i poziom, kalibracja dotyku", en: "Board firmware in C: themes, portrait and landscape, touch calibration" },
+          { pl: "Aplikacja na Windows i usługa na Linux wysyłają dane przez USB", en: "A Windows app and a Linux service send data over USB" },
+          { pl: "48 skrótów dotykowych na 4 stronach", en: "48 touch shortcuts on 4 pages" }
         ]
       }
     }),
