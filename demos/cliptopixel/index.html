@@ -23,6 +23,7 @@ button:disabled{opacity:.45;cursor:default}
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px max(4vw,16px) 14px;max-width:1240px;margin:auto}
 .pick{display:inline-flex;align-items:center;background:var(--cut);border-color:var(--cut);color:var(--on);position:relative}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#tabs{display:flex;gap:4px;border:2px solid var(--line);border-radius:12px;padding:3px}#tabs button{border:0;border-radius:8px;min-height:40px}
 .pick:focus-within{outline:3px solid var(--line);outline-offset:2px}
 main{display:grid;gap:22px;padding:0 max(4vw,16px) 130px;max-width:1240px;margin:auto}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:16px}}
@@ -34,7 +35,8 @@ main{display:grid;gap:22px;padding:0 max(4vw,16px) 130px;max-width:1240px;margin
 #msg.err{background:var(--cut);color:var(--on);padding:10px 12px;border-radius:10px}
 </style>
 <header><h1>ClipToPixel</h1>
-<label class="pick" for="file">Wgraj film<input id="file" type="file" accept="video/*,image/gif,image/webp,.mkv,.mov,.mp4,.webm,.m4v,.3gp,.avi"></label></header>
+<div id="tabs" role="group" aria-label="Ekran docelowy"><button id="tled" aria-pressed="true">Panel LED</button><button id="tekr" aria-pressed="false">Ekran 3,5″</button></div>
+<label class="pick" for="file"><span id="fl">Wgraj film</span><input id="file" type="file" accept="video/*,image/*,.json,.mkv,.mov,.mp4,.webm,.m4v,.3gp,.avi"></label></header>
 <main id="drop">
 <div class="left">
  <div class="case"><canvas id="led" role="img" aria-label="Podgląd na panelu LED"></canvas>
@@ -106,15 +108,41 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--cut);backgr
  <div class="row"><button id="auto" aria-pressed="true">Auto poziomy</button><button id="dith" aria-pressed="false">Kropkowanie</button></div></section>
 <section><h2>Rozmiar pliku</h2><div class="row" role="group" aria-label="Limit rozmiaru" id="kbs"><button data-k="100">Do 100 KB</button><button data-k="200">Do 200 KB</button><button data-k="0">Bez limitu</button></div><p class="gap">Za duży plik sam dostaje mniej kolorów. Liczba klatek zostaje.</p></section>
 </div></main>
+
+<style>
+main[hidden],#mplik[hidden]{display:none}
+#mekran{display:block;margin:auto;max-width:100%;height:auto;max-height:min(62vh,480px);image-rendering:pixelated;border-radius:4px;cursor:pointer}
+#temat .case .s{color:#fff6d6}#temat select,#mnazwa{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px;width:100%}
+#temat .case select{border-color:#fff6d6;background:var(--case);color:#fff6d6}
+#mgal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#mgal button{padding:6px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}#mgal canvas{display:block;width:100%;height:auto;border-radius:5px;margin-bottom:5px}
+#mkol{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 14px;margin-bottom:12px}#mkol label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}#mkol input{width:48px;height:44px;flex:none;padding:0;border:2px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+#mkol input::-webkit-color-swatch-wrapper{padding:3px}#mkol input::-webkit-color-swatch{border:0;border-radius:6px}
+#temat section>.row:not(:last-child){margin-bottom:10px}#temat section>.row:empty{display:none}#mi{font-weight:600;font-size:15px;margin-top:10px}#mi:empty{display:none}#mi.err{background:var(--cut);color:var(--on);padding:10px 12px;border-radius:10px}#mplik .pick{margin-bottom:8px}
+@media(max-width:899px){#temat .left{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:8px}#mekran{max-height:34vh;image-rendering:auto}#mgal{display:flex;overflow-x:auto;margin-inline:-16px;padding:3px 16px 6px}#mgal button{flex:0 0 104px}}
+</style>
+<main id="temat" hidden>
+<div class="left"><div class="case"><canvas id="mekran" width="320" height="480" role="img" aria-label="Podgląd ekranu 3,5 cala"></canvas>
+ <div class="row"><div class="row" role="group" aria-label="Ustawienie ekranu"><button id="mpion" aria-pressed="true">Pion</button><button id="mpoz" aria-pressed="false">Poziom</button></div><button id="mbrak" aria-pressed="false">Bez PC</button></div></div></div>
+<div class="right">
+<section><h2>Motywy</h2><div id="mgal"></div></section>
+<section><h2>Tło</h2><div class="row" id="mscena" role="group" aria-label="Tło"></div><div class="row" id="mpost" role="group" aria-label="Postać"></div>
+ <div id="mplik"><label class="pick" for="mplikin">Wgraj plik na tło<input id="mplikin" type="file" accept="image/*,video/*,.json,.mkv,.mov,.mp4,.webm,.gif"></label> <button id="mfilm">Weź film z Panelu LED</button><div id="msuw"></div></div><p id="mi" role="status"></p></section>
+<section id="mruch"><h2>Ruch</h2><div class="row" id="mgl" role="group" aria-label="Znaki"></div><div id="mrs"></div><div class="row" id="mef"></div></section>
+<section><h2>Kolory</h2><div id="mkol"></div><div class="row"><button id="mlos">Losuj kolory</button><button id="mobr" hidden>Kolory z obrazu</button></div></section>
+<section><h2>Wskaźniki</h2><div class="row" id="muk" role="group" aria-label="Układ"></div><div class="row" id="mfont" role="group" aria-label="Czcionka"></div><div class="row" id="mpok" role="group" aria-label="Co pokazać"></div><div id="mal"></div><div class="row"><button id="mlin" aria-pressed="false">Linie starego monitora</button></div></section>
+<section><h2>Sprawdź na danych</h2><label class="s" for="mtemp">Temp.<input id="mtemp" type="range" min="20" max="100" value="58"><output>58°</output></label><label class="s" for="mcpu">CPU<input id="mcpu" type="range" min="0" max="100" value="43"><output>43%</output></label><label class="s" for="mnast">Nastrój<select id="mnast"></select></label><p>Nastrój zmienia tylko postać. Stuknij podgląd, żeby ją pogłaskać.</p></section>
+<section><h2><label for="mnazwa">Nazwa motywu</label></h2><input id="mnazwa" maxlength="24" autocomplete="off"></section>
+</div></main>
 <style>
 footer{position:fixed;inset:auto 0 0;background:var(--case);color:#fff6d6;padding:10px max(4vw,16px)}
+footer>div[hidden]{display:none!important}#mstat{font-weight:600;font-size:15px}
 footer>div{max-width:1208px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 #stat{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
 footer .main{background:#ffd02e;border-color:#ffd02e;color:#14110b}footer button{border-color:#fff6d6}
 #bar{position:absolute;top:0;left:0;height:4px;width:0;background:#ff5a48}
 #out{max-width:1208px;margin:8px auto 0;font-size:14px}#out img{width:104px;image-rendering:pixelated;vertical-align:middle;margin-right:10px;-webkit-touch-callout:default}
 </style>
-<footer><i id="bar"></i><div><span id="stat">Liczę…</span><span class="row"><button class="main" id="save" disabled>Zapisz GIF</button><button id="save2" disabled>Zapisz też 32×32</button></span></div><p id="out" hidden></p></footer>
+<footer><i id="bar"></i><div id="fmot" hidden><span id="mstat" role="status">Motyw zapisz do pliku i wczytaj w programie Preses.</span><span class="row"><button class="main" id="mwyslij" hidden>Wyślij na ekran</button><button class="main" id="mzapisz">Zapisz motyw</button></span></div><div id="fled"><span id="stat">Liczę…</span><span class="row"><button class="main" id="save" disabled>Zapisz GIF</button><button id="save2" disabled>Zapisz też 32×32</button></span></div><p id="out" hidden></p></footer>
 
 <script>
 {
@@ -303,8 +331,8 @@ $('rall').onclick=()=>{S.all=true;ui()};$('rsel').onclick=()=>{S.all=false;ui()}
 const btn=(i,f)=>$(i).onclick=()=>{f();ui();later(0)};
 btn('s52',()=>S.w=52);btn('s32',()=>S.w=32);btn('cover',()=>S.fit='cover');btn('contain',()=>S.fit='contain');btn('mid',()=>Object.assign(S,{cx:.5,cy:.5,zoom:1}));btn('auto',()=>S.auto=!S.auto);btn('dith',()=>{S.dith=!S.dith;if(S.dith&&S.pal===8)S.pal=4});
 $('play').onclick=()=>{run=!run;ui()};
-$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)load(f)});
+const take=f=>tab?MOTYW.wez(f):load(f);$('file').onchange=e=>{const f=e.target.files[0];if(f)take(f);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)take(f)});
 let dl=null;const inClaude=!!window.claude?.use;if(inClaude)claude.use('downloads').then(d=>dl=d);
 async function give(filename,blob,tell){
  if(dl)try{await dl.save({filename,data:blob});tell('Zapisane.');return true}catch(e){tell(e.code==='declined'?'Zapis anulowany.':e.code==='rate_limited'?'Poczekaj chwilę i spróbuj znowu.':'Tu nie da się zapisać. Otwórz stronę w Chrome.');return false}
@@ -316,7 +344,13 @@ $('bgo').onclick=batch;$('bstop').onclick=()=>{going++;clearPack();note('Przerwa
 $('save').onclick=()=>save(S.w);$('save2').onclick=()=>save(S.w===52?32:52);
 const sized=new ResizeObserver(()=>{panel();drawCrop()});
 
-async function start(old){try{Object.assign(S,JSON.parse(localStorage.getItem('fnp')||'{}'))}catch{}if(old&&old.w)for(const k in RNG)if(k in old)S[k]=old[k];S.a=0;S.b=6;src=demo();src.demo=1;ui();panel();sized.observe(led.parentNode);requestAnimationFrame(tick);await thumbs();recut(0)}
+/* --- second tab: theme maker for the 3.5" screen (motyw.js, engine in silnik.js), loaded on first use --- */
+self.CTP={$,clamp,mk,sleep,pl,S,palette,crc,fromImage,fromVideo,src:()=>src,name:()=>name,give:(...a)=>give(...a)};
+let tab=false,js=null;const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(Error(u));document.body.append(s)});
+async function go(v,quiet){if(cutting)return;if(v)try{await(js??=add('silnik.js').then(()=>add('motyw.js')))}catch{js=null;$('tekr').textContent='Brak pliku motyw.js';return}
+ tab=v;$('drop').hidden=v;$('temat').hidden=!v;$('fled').hidden=v;$('fmot').hidden=!v;if(v)$('out').hidden=true;on('tled',!v);on('tekr',v);$('fl').textContent=v?'Wgraj plik':'Wgraj film';if(!quiet)history.replaceState(null,'',v?'#ekran':'#led');if(v)await MOTYW.pokaz();else{panel();drawCrop()}}
+$('tled').onclick=()=>go(false);$('tekr').onclick=()=>go(true);addEventListener('hashchange',()=>{const v=location.hash==='#ekran';if(v!==tab)go(v,1)});
+async function start(old){try{Object.assign(S,JSON.parse(localStorage.getItem('fnp')||'{}'))}catch{}if(old&&old.w)for(const k in RNG)if(k in old)S[k]=old[k];S.a=0;S.b=6;src=demo();src.demo=1;ui();panel();sized.observe(led.parentNode);requestAnimationFrame(tick);if(location.hash==='#ekran'||self.PRESES)go(true,1);await thumbs();recut(0)}
 window.claude?.hot?.snapshot?.(()=>({...S}));
 if(window.claude?.hot?.ready)claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
