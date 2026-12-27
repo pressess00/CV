@@ -27,14 +27,24 @@
      var MIRROR = { ids: ["hill-of-names", "rp2040-screen"], label: { pl: "Druga sfera", en: "Second sphere" }, color: "#f472b6" };
   */
   var MIRROR = null;
+
+  /* ---------- KSIĘŻYCE ----------
+     Mniejsza sfera projektu, która krąży wokół głównej jak księżyc; wokół niej po własnej orbicie
+     krążą jego dodatki. Projekt-księżyc i jego dodatki znikają ze swoich zwykłych miejsc.
+       id       – id projektu, który staje się księżycem (kliknięcie księżyca otwiera jego kartę),
+       children – id projektów krążących wokół księżyca,
+       orbit    – promień orbity wokół głównej kuli (w promieniach kuli), nachylenie, obrót płaszczyzny, prędkość. */
+  var MOONS = [
+    { id: "jigsmith", children: ["Jig-Obudowa"], orbit: { r: 2.6, tilt: 0.45, yaw: 0.5, sp: 0.16 }, size: 0.3, kidOrbit: 0.55 }
+  ];
   var TOOLS = [
     { id: "tool-fit", href: "tools.html#fit", h: "fitCardH", p: "fitCardP" },
     { id: "tool-cpk", href: "tools.html#cpk", h: "cpkCardH", p: "cpkCardP" }
   ];
   var ORDER = ["stable", "active", "beta", "experimental"];
   var TXT = {
-    pl: { wake: "Kliknij sferę", enter: "Wejdź", click: "kliknij", aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "kula", shapes: { tools: "ośmiościan", active: "sześcian", beta: "dwunastościan", experimental: "dwudziestościan" }, aria: "Kula z projektami stabilnymi i zagnieżdżone bryły dla pozostałych" },
-    en: { wake: "Click the sphere", enter: "Enter", click: "click", aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", shapes: { tools: "octahedron", active: "cube", beta: "dodecahedron", experimental: "icosahedron" }, aria: "Sphere with stable projects and nested solids for the rest" }
+    pl: { wake: "Kliknij sferę", enter: "Wejdź", click: "kliknij", aboutBtn: "O mnie", core: "Sfera główna", tools: "Narzędzia online", ring: "pierścień", tool: "Narzędzie online", openTool: "Otwórz", title: "Widok HOLO", hint: "Przeciągnij, żeby obrócić. Kółko myszy przybliża. Kliknij sferę – o mnie.", pick: "Wybierz projekt z listy albo kliknij punkt na sferze.", open: "Zobacz projekt", demo: "Demo", sphere: "kula", moon: "księżyc", shapes: { tools: "ośmiościan", active: "sześcian", beta: "dwunastościan", experimental: "dwudziestościan" }, aria: "Kula z projektami stabilnymi i zagnieżdżone bryły dla pozostałych" },
+    en: { wake: "Click the sphere", enter: "Enter", click: "click", aboutBtn: "About me", core: "Core sphere", tools: "Online tools", ring: "ring", tool: "Online tool", openTool: "Open", title: "HOLO view", hint: "Drag to rotate. Mouse wheel zooms. Click the sphere – about me.", pick: "Pick a project from the list or click a point on the sphere.", open: "View project", demo: "Demo", sphere: "sphere", moon: "moon", shapes: { tools: "octahedron", active: "cube", beta: "dodecahedron", experimental: "icosahedron" }, aria: "Sphere with stable projects and nested solids for the rest" }
   };
 
   function lang() { return doc.documentElement.lang === "en" ? "en" : "pl"; }
@@ -126,7 +136,9 @@
   var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function buildItems() {
-    var mids = MIRROR ? MIRROR.ids : [];
+    var mids = (MIRROR ? MIRROR.ids : []).slice();
+    var moons = MOONS.filter(function (M) { return root.PROJECTS.some(function (p) { return p.id === M.id; }); });
+    moons.forEach(function (M) { mids.push(M.id); M.children.forEach(function (c) { mids.push(c); }); });
     var ps = root.PROJECTS.filter(function (p) { return ORDER.indexOf(p.status) !== -1 && mids.indexOf(p.id) === -1; });
     var stable = ps.filter(function (p) { return p.status === "stable"; });
     var verts = spreadVertices(stable.length);
@@ -144,12 +156,34 @@
       var mp = root.PROJECTS.filter(function (p) { return mids.indexOf(p.id) !== -1; }), mv = spreadVertices(mp.length);
       mp.forEach(function (p, k) { items.push({ p: p, st: "mirror", k: k, n: mp.length, mv: mv[k], c: rgb(MIRROR.color) }); });
     }
+    moons.forEach(function (M, mi) {
+      var mp = root.PROJECTS.filter(function (p) { return p.id === M.id; })[0];
+      M.phase = mi * 2.1;
+      M.color = (CFG.STATUSES[mp.status] || CFG.STATUSES.stable).color;
+      items.push({ p: mp, st: "moon", moon: M, c: rgb(M.color) });
+      var kids = root.PROJECTS.filter(function (p) { return M.children.indexOf(p.id) !== -1; });
+      kids.forEach(function (p, k) { items.push({ p: p, st: "moonkid", moon: M, k: k, n: kids.length, c: rgb((CFG.STATUSES[p.status] || CFG.STATUSES.stable).color) }); });
+    });
+  }
+  function orbitPt(o, a) {
+    var p = [Math.cos(a) * o.r, 0, Math.sin(a) * o.r];
+    p = [p[0], p[1] * Math.cos(o.tilt) - p[2] * Math.sin(o.tilt), p[1] * Math.sin(o.tilt) + p[2] * Math.cos(o.tilt)];
+    var cy = Math.cos(o.yaw), sy = Math.sin(o.yaw);
+    return [p[0] * cy + p[2] * sy, p[1], -p[0] * sy + p[2] * cy];
+  }
+  function moonCenter(M) { return orbitPt(M.orbit, T * M.orbit.sp + M.phase); }
+  function kidPoint(it) {
+    var M = it.moon, c = moonCenter(M), o = { r: M.kidOrbit, tilt: -0.6, yaw: 0.2 };
+    var q = orbitPt(o, T * 0.9 + it.k / it.n * Math.PI * 2);
+    return [c[0] + q[0], c[1] + q[1], c[2] + q[2]];
   }
   function nameOf(it) { return it.tool ? (CFG.UI[lang()][it.tool.h] || it.tool.id) : it.p.name; }
-  function stColor(st) { return st === "tools" ? TOOL_COLOR : st === "mirror" ? MIRROR.color : CFG.STATUSES[st].color; }
+  function stColor(st) { return st === "tools" ? TOOL_COLOR : st === "mirror" ? MIRROR.color : (st === "moon" || st === "moonkid") ? (MOONS[0].color || CFG.STATUSES.stable.color) : CFG.STATUSES[st].color; }
   function world(it) {
     if (it.st === "stable") return V[it.v];
     if (it.st === "mirror") return V[it.mv];
+    if (it.st === "moon") return moonCenter(it.moon);
+    if (it.st === "moonkid") return kidPoint(it);
     return shellPoint(SHELLS[it.st], it.sv);
   }
   function rot(v) {
@@ -192,7 +226,7 @@
     var breathe = reduce ? 1 : core ? 1 + 0.025 * Math.sin(fx * 2.4) : (!awake ? 1 + 0.015 * Math.sin(tn / 700) : 1);
     /* dopasowanie do ekranu: w spoczynku kula wypełnia ekran, po aktywacji kamera się oddala, aż zmieszczą się wszystkie bryły */
     var availW = w > 860 ? Math.max(w * 0.5, w - 2 * (card ? card.offsetWidth + 24 : 0)) : w;
-    var idleR = Math.min(w, h) * 0.36, awakeR = Math.min(availW * 0.96 / (MIRROR ? 6.4 : 4.7), h * 0.96 / 4.7);
+    var idleR = Math.min(w, h) * 0.36, awakeR = Math.min(availW * 0.96 / ((MOONS.length ? 6.6 : 4.7) + (MIRROR ? 1.7 : 0)), h * 0.96 / (MOONS.length ? 6.0 : 4.7));
     var fitK = awake ? (reduce ? 1 : ease((tn - wakeT) / 1300)) : 0;
     var R = (idleR + (awakeR - idleR) * fitK) * zoom * breathe, kOrb = 0.55 + 0.45 * rev;
     var cx = w / 2 - (MIRROR ? R * 0.8 * fitK : 0), cy = h / 2;
@@ -263,9 +297,42 @@
           ctx.beginPath(); ctx.moveTo(MQ[e[0]][0], MQ[e[0]][1]); ctx.lineTo(MQ[e[1]][0], MQ[e[1]][1]); ctx.stroke();
         });
       }
+      /* księżyce: orbita wokół kuli, mała siatkowa sfera i orbitka dodatków */
+      items.forEach(function (it) {
+        if (it.st !== "moon") return;
+        var M = it.moon, mc = rgb(M.color), on = sel >= 0 && (items[sel].moon === M), fade = sel >= 0 && !on ? 0.4 : 1;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var j = 0; j <= 120; j++) { var oq = pjo(orbitPt(M.orbit, j / 120 * Math.PI * 2)); if (j) ctx.lineTo(oq[0], oq[1]); else ctx.moveTo(oq[0], oq[1]); }
+        ctx.strokeStyle = rgba(mc, (on ? 0.45 : 0.18 * fade) * rev); ctx.setLineDash([2, 7]); ctx.stroke(); ctx.setLineDash([]);
+        var c = moonCenter(M), spin = T * 1.4, cs = Math.cos(spin), sn = Math.sin(spin);
+        var MQ = V.map(function (v) { var x0 = v[0] * cs + v[2] * sn, z0 = -v[0] * sn + v[2] * cs; return pjo([c[0] + x0 * M.size, c[1] + v[1] * M.size, c[2] + z0 * M.size]); });
+        var near = core && wave > 0 && wave < 1 && Math.abs(waveR - R * M.orbit.r * kOrb) < R * 0.3;
+        EDGES.forEach(function (e) {
+          ctx.strokeStyle = near ? "rgba(255,255,255,0.8)" : rgba(mc, (on ? 0.75 : 0.42 * fade) * rev);
+          ctx.beginPath(); ctx.moveTo(MQ[e[0]][0], MQ[e[0]][1]); ctx.lineTo(MQ[e[1]][0], MQ[e[1]][1]); ctx.stroke();
+        });
+        var kc = pjo(c);
+        ctx.beginPath();
+        for (var k2 = 0; k2 <= 60; k2++) { var kq = orbitPt({ r: M.kidOrbit, tilt: -0.6, yaw: 0.2 }, k2 / 60 * Math.PI * 2); var kp = pjo([c[0] + kq[0], c[1] + kq[1], c[2] + kq[2]]); if (k2) ctx.lineTo(kp[0], kp[1]); else ctx.moveTo(kp[0], kp[1]); }
+        ctx.strokeStyle = rgba(mc, (on ? 0.5 : 0.22 * fade) * rev); ctx.setLineDash([2, 5]); ctx.stroke(); ctx.setLineDash([]);
+        it.px = Math.abs(MQ[0][0] - kc[0]) + Math.abs(MQ[0][1] - kc[1]) > 0 ? Math.max.apply(null, MQ.map(function (q) { return Math.hypot(q[0] - kc[0], q[1] - kc[1]); })) : 10;
+      });
       var drawn = items.map(function (it, i) { return { i: i, q: it.st === "mirror" ? pjm(world(it)) : it.st === "stable" ? pj(world(it)) : pjo(world(it)), c: it.c }; }).sort(function (a, b) { return a.q[2] - b.q[2]; });
       drawn.forEach(function (d) {
         var f = Math.min(1, (d.q[2] + 1.9) / 3.8), on = d.i === sel, a = (0.3 + 0.7 * f) * dim * rev;
+        if (items[d.i].st === "moon") {
+          var mr = items[d.i].px || 12;
+          if (on) {
+            ctx.strokeStyle = rgba(d.c, 1); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(d.q[0], d.q[1], mr + 6 + (reduce ? 0 : Math.sin(T * 3) * 2), 0, 7); ctx.stroke();
+            var lft = d.q[0] > w - (card && w > 860 ? card.offsetWidth + 260 : 220), ddx = lft ? -1 : 1;
+            ctx.font = "600 13px " + font; ctx.fillStyle = rgba(d.c, 1); ctx.textAlign = lft ? "right" : "left";
+            ctx.fillText(nameOf(items[d.i]), d.q[0] + (mr + 12) * ddx, d.q[1] - mr - 4); ctx.textAlign = "left";
+          }
+          if (rev > 0.6) hits.push({ i: d.i, q: d.q, f: Math.max(f, 0.5), r: mr });
+          return;
+        }
         var flash = core && wave > 0 && wave < 1 && Math.abs(Math.hypot(d.q[0] - cx, d.q[1] - cy) - waveR) < 14;
         ctx.fillStyle = flash ? "rgba(255,255,255,1)" : rgba(d.c, on ? 1 : a);
         ctx.beginPath(); ctx.arc(d.q[0], d.q[1], on ? 7 : (flash ? 6 : 4.5) * (0.75 + 0.4 * f), 0, 7); ctx.fill();
@@ -292,8 +359,8 @@
     var tgt = null;
     if (mouse && !drag) {
       var best = null;
-      hits.forEach(function (o) { var d = Math.hypot(o.q[0] - mouse.x, o.q[1] - mouse.y); if (d < 42 && o.f > 0.25 && (!best || d < best.d)) best = { d: d, o: o }; });
-      if (best) tgt = { x: best.o.q[0], y: best.o.q[1], s: 11, c: items[best.o.i].c, label: nameOf(items[best.o.i]), lock: best.o.i };
+      hits.forEach(function (o) { var d = Math.hypot(o.q[0] - mouse.x, o.q[1] - mouse.y); if (d < Math.max(42, (o.r || 0) + 10) && o.f > 0.25 && (!best || d - (o.r || 0) < best.d)) best = { d: d - (o.r || 0), o: o }; });
+      if (best) tgt = { x: best.o.q[0], y: best.o.q[1], s: Math.max(11, (best.o.r || 0) + 4), c: items[best.o.i].c, label: nameOf(items[best.o.i]), lock: best.o.i };
       else if (Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.05) tgt = { x: cx, y: cy, s: Math.min(R * 1.12, Math.min(w, h) * 0.47), c: WH, label: awake ? tx.aboutBtn : tx.enter, lock: ABOUT };
       else tgt = { x: mouse.x, y: mouse.y, s: 9, c: acc, label: "", lock: null };
     }
@@ -332,20 +399,20 @@
   function renderList() {
     var L = lang(), tx = TXT[L];
     list.innerHTML = ""; buttons = [];
-    ["stable", "tools", "active", "beta", "experimental", "mirror"].forEach(function (st) {
-      var grp = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.st === st; });
+    ["stable", "moon", "tools", "active", "beta", "experimental", "mirror"].forEach(function (st) {
+      var grp = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.st === st || (st === "moon" && x.it.st === "moonkid"); });
       if (!grp.length) return;
       var col = el("div", "holo-group"), s = { color: stColor(st) };
-      var label = st === "mirror" ? C.tr(MIRROR.label, L) : (st === "tools" ? tx.tools : C.tr(CFG.STATUSES[st].label, L)) + " · " + (st === "stable" ? tx.sphere : tx.shapes[st]);
+      var label = st === "moon" ? grp[0].it.p.name + " · " + tx.moon : st === "mirror" ? C.tr(MIRROR.label, L) : (st === "tools" ? tx.tools : C.tr(CFG.STATUSES[st].label, L)) + " · " + (st === "stable" ? tx.sphere : tx.shapes[st]);
       var head = el("p", "holo-group-head", label);
       head.style.color = s.color;
       col.appendChild(head);
       grp.forEach(function (x) {
-        var b = el("button", "holo-item");
+        var b = el("button", "holo-item" + (x.it.st === "moonkid" ? " holo-sub" : ""));
         b.type = "button";
         b.setAttribute("aria-pressed", String(x.i === sel));
         b.setAttribute("data-id", x.it.tool ? x.it.tool.id : x.it.p.id);
-        var dot = el("span", "holo-dot"); dot.style.background = s.color;
+        var dot = el("span", "holo-dot"); dot.style.background = x.it.st === "moonkid" ? rgba(x.it.c, 1) : s.color;
         b.appendChild(dot); b.appendChild(el("span", null, nameOf(x.it)));
         b.addEventListener("click", function () { select(sel === x.i ? -1 : x.i); if (sel >= 0 && root.innerWidth <= 860) canvas.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
         buttons[x.i] = b;
@@ -464,7 +531,7 @@
       canvas.classList.remove("grabbing");
       if (drag && drag.m < 6 && e.type === "pointerup") {
         var r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, best = null;
-        hits.forEach(function (o) { var d = Math.hypot(o.q[0] - px, o.q[1] - py); if (d < 16 && (!best || o.f > best.f)) best = { i: o.i, f: o.f }; });
+        hits.forEach(function (o) { var d = Math.hypot(o.q[0] - px, o.q[1] - py); if (d < Math.max(16, (o.r || 0) + 4) && (!best || o.f > best.f)) best = { i: o.i, f: o.f }; });
         var inCore = Math.hypot(px - geom.cx, py - geom.cy) < geom.R * 1.05;
         var lock = e.pointerType === "mouse" && ret.a > 0.5 ? ret.lock : undefined;
         if (!awake) { if (inCore || lock === ABOUT) wake(); }

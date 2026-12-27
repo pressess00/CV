@@ -268,8 +268,7 @@
           { pl: "Wybór wariantu dla żywicy: otwór 6,6 mm, gniazdo nakrętki 10,4 mm", en: "Pick the resin variant: 6.6 mm hole, 10.4 mm nut pocket" },
           { pl: "Generowanie elementów w aplikacji i druk", en: "Generate elements in the app and print" }
         ],
-        benefits: [{ pl: "Zastąpienie drogich komercyjnych zestawów tanimi wydrukami", en: "Replacing expensive commercial kits with low-cost prints" }],
-        next: [{ pl: "Osobny dodatek do projektowania obudów elektroniki", en: "Separate add-on for designing electronics enclosures" }]
+        benefits: [{ pl: "Zastąpienie drogich komercyjnych zestawów tanimi wydrukami", en: "Replacing expensive commercial kits with low-cost prints" }]
       }
     }),
 
