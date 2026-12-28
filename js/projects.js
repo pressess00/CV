@@ -359,27 +359,33 @@
     base({
       id: "Jig-Obudowa",
       createdAt: "11.11.2026",
-      name: "Mini PC z płyty laptopa",
-      images: [{ src: "assets/img/jig-smith-obudowa/jig-smith-obudowa.png", caption: { pl: "Organizer kierownika: checklista, otwarte punkty, personel.", en: "Manager's organizer: checklist, open points, staff." } }],
-      type: ["hardware"],
-      tags: ["Hardware"],
+      name: "JigSmith Obudowa",
+      images: [{ src: "assets/img/jig-smith-obudowa/jig-smith-obudowa.png", alt: { pl: "JigSmith Obudowa – projekt obudowy mini PC w widoku rozłożonym", en: "JigSmith Obudowa – mini PC enclosure design, exploded view" }, caption: { pl: "Obudowa mini PC z płyty laptopa: widok rozłożony, części podzielone pod stół drukarki.", en: "Mini PC enclosure from a laptop motherboard: exploded view, parts split to fit the printer bed." } }],
+      type: ["software"],
+      tags: ["Software", "Hardware"],
       status: "stable",
       lab: true,
       links: { demo: "demos/jig-obudowa/index-2.html", github: null, download: null, docs: null },
       order: 8,
-      technologies: ["i5-7300HQ", "GTX 1050 4 GB", "Windows 10"],
-      short: { pl: "Komputer z płyty głównej laptopa we własnej obudowie.", en: "A computer built from a laptop motherboard in a custom case." },
+      technologies: ["HTML", "JavaScript", "3D", "STL"],
+      short: { pl: "Dodatek do JigSmith: projektowanie obudów elektroniki do druku 3D.", en: "JigSmith add-on: designing electronics enclosures for 3D printing." },
       description: {
-        pl: "Płyta główna laptopa (i5-7300HQ, GTX 1050 4 GB) przerobiona na mini PC we własnej obudowie, z Windows 10 w stylu konsoli.",
-        en: "A laptop motherboard (i5-7300HQ, GTX 1050 4 GB) turned into a mini PC in a custom case, running Windows 10 with a console-like look."
+        pl: "Dodatek do JigSmith do projektowania obudów elektroniki drukowanych w 3D: wymiary wnętrza, ścianki, pokrywa, otwory, przyciski i wentylatory. Pierwszy projekt to obudowa mini PC z płyty głównej laptopa.",
+        en: "A JigSmith add-on for designing 3D-printed electronics enclosures: inner dimensions, walls, lid, holes, buttons and fans. The first project is an enclosure for a mini PC built from a laptop motherboard."
       },
       sections: {
-        architecture: [
-          { pl: "Zewnętrzny przycisk zasilania", en: "External power button" },
-          { pl: "Dodatkowe radiatory na CPU i GPU", en: "Extra heatsinks on CPU and GPU" },
-          { pl: "Złącze ekranu laptopa jako drugie wyjście HDMI", en: "Laptop screen connector reused as a second HDMI output" },
-          { pl: "Oryginalny układ złączy USB/audio i gniazda zasilania", en: "Original USB/audio and power jack layout kept" }
-        ]
+        features: [
+          { pl: "Wymiary wnętrza, grubość ścianek, podłogi i pokrywy", en: "Inner dimensions, wall, floor and lid thickness" },
+          { pl: "Otwory, przyciski i otwory na wentylatory na ściankach i pokrywie", en: "Holes, buttons and fan openings on walls and lid" },
+          { pl: "Gniazda na wtopki M3 i kołnierz centrujący pokrywę", en: "M3 heat-set insert holes and a lid centring collar" },
+          { pl: "Widoki: złożona, bez pokrywy, rozłożona, do druku", en: "Views: assembled, without lid, exploded, print layout" },
+          { pl: "Podział na części pod stół drukarki, eksport STL, szacunek masy i czasu druku", en: "Splitting into parts for the printer bed, STL export, print weight and time estimate" },
+          { pl: "Zapis i import projektów", en: "Saving and importing projects" }
+        ],
+        result: {
+          pl: "Obudowa mini PC z płyty laptopa (i5-7300HQ, GTX 1050 4 GB): zewnętrzny przycisk zasilania, dodatkowe radiatory na CPU i GPU, złącze ekranu laptopa jako drugie wyjście HDMI, oryginalny układ złączy USB/audio i gniazda zasilania.",
+          en: "Enclosure for a mini PC built from a laptop motherboard (i5-7300HQ, GTX 1050 4 GB): external power button, extra heatsinks on CPU and GPU, laptop screen connector reused as a second HDMI output, original USB/audio and power jack layout kept."
+        }
       }
     }),
 
