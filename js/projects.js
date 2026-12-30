@@ -391,28 +391,91 @@
 
     base({
       id: "rp2040-screen",
-      name: "Ekran biurkowy RP2040",
-      images: [{ src: "assets/img/rp2040/motywy.webp", alt: { pl: "Ekran biurkowy RP2040 – cztery motywy", en: "RP2040 desk screen – four themes" }, caption: { pl: "Cztery z ośmiu motywów. Obraz z podglądu, nie zdjęcie ekranu.", en: "Four of the eight themes. Rendered preview, not a photo of the screen." } }],
       createdAt: "10.07.2026",
+      name: "Ekran biurkowy RP2040",
+      images: [
+        { src: "assets/img/rp2040/ekrany.webp", alt: { pl: "Ekran biurkowy – motywy i przyciski", en: "Desk screen – themes and buttons" }, caption: { pl: "Motywy, przyciski i wykres temperatury.", en: "Themes, buttons and a temperature graph." } },
+        { src: "assets/img/rp2040/muzyka.webp", alt: { pl: "Ekran biurkowy – sześć grafik do muzyki", en: "Desk screen – six music visuals" }, caption: { pl: "Sześć grafik do muzyki w rytmie i kolorach okładki.", en: "Six music visuals following the beat and cover colours." } },
+        { src: "assets/img/rp2040/motywy.webp", alt: { pl: "Ekran biurkowy RP2040 – cztery motywy", en: "RP2040 desk screen – four themes" }, caption: { pl: "Cztery z ośmiu motywów. Obraz z podglądu, nie zdjęcie ekranu.", en: "Four of the eight themes. Rendered preview, not a photo of the screen." } }
+      ],
       type: ["hardware"],
-      tags: ["Hardware"],
+      tags: ["Hardware", "Software"],
       status: "experimental",
       lab: true,
       order: 9,
-      links: { demo: "demos/preses/index-1.html", github: null, download: null, docs: null },
+      links: { demo: "demos/preses/index-1.html", github: "https://github.com/pressess00/ClipToPixel-app", download: null, docs: null },
       technologies: ["RP2040-Zero", "C", "C#", "Python"],
-      short: { pl: "Dotykowy ekran obok monitora: temperatury, motywy i skróty.", en: "A touch screen next to the monitor: temperatures, themes and shortcuts." },
+      short: { pl: "Dotykowy ekran obok monitora: temperatury, przyciski, muzyka i zegar.", en: "A touch screen next to the monitor: temperatures, buttons, music and a clock." },
       description: {
-        pl: "Gadżet na biurko z mikrokontrolerem RP2040-Zero i dotykowym ekranem 3,5\". Pokazuje temperatury i obciążenie komputera, ma 8 motywów i dotykowe skróty do programów. Własne motywy powstają w ClipToPixel.",
-        en: "A desk gadget with an RP2040-Zero microcontroller and a 3.5\" touch screen. It shows PC temperatures and load, with 8 themes and touch shortcuts to programs. Custom themes are made in ClipToPixel."
+        pl: "Gadżet na biurko z mikrokontrolerem RP2040-Zero i dotykowym ekranem 3,5\". Program sam rozpoznaje system komputera, do którego podłączono ekran: na Windows i SteamOS instaluje aplikację na pulpit, a na Debianie wersję serwerową (osobny projekt „Ekran serwera”). Pokazuje temperatury i obciążenie, uruchomioną grę albo program, muzykę i zegar. Własne motywy powstają w ClipToPixel.",
+        en: "A desk gadget with an RP2040-Zero microcontroller and a 3.5\" touch screen. The program detects the system of the computer the screen is plugged into: on Windows and SteamOS it installs a desktop app, on Debian the server version (separate project “Server screen”). It shows temperatures and load, the running game or program, music and a clock. Custom themes are made in ClipToPixel."
       },
       sections: {
+        features: [
+          { pl: "Temperatura, obciążenie procesora, karty graficznej i pamięci, bateria", en: "Temperature, CPU, GPU and memory load, battery" },
+          { pl: "Przyciski do programów, gier, stron i głośności; każdą zmianę można cofnąć", en: "Buttons for programs, games, websites and volume; every change can be undone" },
+          { pl: "Ikona i nazwa uruchomionej gry albo programu, temperatura obok", en: "Icon and name of the running game or program, temperature beside it" },
+          { pl: "Muzyka: 6 grafik w rytmie i kolorach okładki; gestami pauza, następny utwór i głośność", en: "Music: 6 visuals following the beat and cover colours; gestures for pause, next track and volume" },
+          { pl: "Licznik klatek w grach i postęp pobierania gier", en: "Frame counter in games and game download progress" },
+          { pl: "Rozmowa głosowa: kto mówi i mikrofon wyciszany dotykiem", en: "Voice chat: who is speaking and a microphone muted by touch" },
+          { pl: "Zegar cyfrowy albo analogowy, gdy duży ekran zgaśnie; przytrzymanie budzi komputer", en: "Digital or analog clock when the main display turns off; a long press wakes the computer" },
+          { pl: "8 motywów i własne; przytrzymanie 1 s – następny motyw, 4 s – obrót o 180°", en: "8 themes plus your own; hold 1 s for the next theme, 4 s to rotate 180°" },
+          { pl: "Nowe wersje programu i płytki znajduje sam, instaluje po kliknięciu", en: "Finds new versions of the program and the board itself, installs them on click" }
+        ],
+        process: [
+          { pl: "Podłącz ekran do komputera – pokaże się dysk CLIPTOPIXEL", en: "Plug the screen into the computer – a CLIPTOPIXEL drive appears" },
+          { pl: "Program sam rozpoznaje system komputera", en: "The program detects the computer's system" },
+          { pl: "Windows: na tym dysku kliknij „KLIKNIJ MNIE - Windows” – aplikacja na pulpit zainstaluje się i poprowadzi dalej", en: "Windows: on that drive click “KLIKNIJ MNIE - Windows” – the desktop app installs and guides you on" },
+          { pl: "SteamOS: w trybie pulpitu jedna linia w terminalu, raz hasło do portu USB", en: "SteamOS: one line in the terminal in desktop mode, a password once for the USB port" },
+          { pl: "Debian: instaluje się wersja serwerowa – patrz „Ekran serwera”", en: "Debian: the server version is installed – see “Server screen”" }
+        ],
         architecture: [
           { pl: "RP2040-Zero i ekran dotykowy 3,5\" połączone po SPI", en: "RP2040-Zero and a 3.5\" touch screen connected over SPI" },
           { pl: "Program płytki w C: motywy, pion i poziom, kalibracja dotyku", en: "Board firmware in C: themes, portrait and landscape, touch calibration" },
-          { pl: "Aplikacja na Windows i usługa na Linux wysyłają dane przez USB", en: "A Windows app and a Linux service send data over USB" },
-          { pl: "48 skrótów dotykowych na 4 stronach", en: "48 touch shortcuts on 4 pages" }
+          { pl: "Aplikacja na Windows (C#) i usługa na SteamOS (Python) wysyłają dane przez USB", en: "A Windows app (C#) and a SteamOS service (Python) send data over USB" },
+          { pl: "Nowa płytka: program sam proponuje wgranie oprogramowania", en: "New board: the program offers to flash the firmware" }
         ]
+      }
+    }),
+
+    base({
+      id: "screen-server",
+      createdAt: "29.12.2026",
+      name: "Ekran serwera (Debian)",
+      images: [{ src: "assets/img/ekran-serwer/serwer.webp", alt: { pl: "Ekran serwera – tablica, przyciski i konsola", en: "Server screen – dashboard, buttons and console" }, caption: { pl: "Tablica serwera, przyciski i konsola na małym ekranie.", en: "Server dashboard, buttons and console on the small screen." } }],
+      type: ["software"],
+      tags: ["Software", "Hardware"],
+      status: "experimental",
+      lab: true,
+      order: 10,
+      links: { demo: null, github: "https://github.com/pressess00/ClipToPixel-app", download: null, docs: null },
+      technologies: ["Debian", "Python", "RP2040-Zero"],
+      short: { pl: "Ten sam ekran 3,5\" na serwerze z Debianem: dyski, kopie, chmura, konsola i dom.", en: "The same 3.5\" screen on a Debian server: disks, backups, cloud, console and home." },
+      description: {
+        pl: "Osobna wersja programu ekranu na domowy serwer z Debianem. Program sam rozpoznaje system komputera, do którego podłączono ekran: na Debianie zamiast aplikacji na pulpit instaluje nakładkę serwerową, a na Windows i SteamOS zwykłą aplikację (projekt „Ekran biurkowy RP2040”). Mały ekran pokazuje stan serwera i pozwala go obsługiwać bez monitora.",
+        en: "A separate version of the screen program for a home Debian server. The program detects the system of the computer the screen is plugged into: on Debian it installs a server overlay instead of the desktop app, on Windows and SteamOS the regular app (project “RP2040 desk screen”). The small screen shows the server's state and lets you run it without a monitor."
+      },
+      sections: {
+        features: [
+          { pl: "Tablica: zajętość dysków, data ostatniej kopii, stan własnej chmury, adres IP, temperatura", en: "Dashboard: disk usage, date of the last backup, own cloud status, IP address, temperature" },
+          { pl: "Przyciski: start i stop chmury, kopia, konsola, obrót ekranu", en: "Buttons: cloud start and stop, backup, console, screen rotation" },
+          { pl: "Adresy IP serwera, porty usług i gier oraz urządzenia z sieci VPN", en: "Server IP addresses, service and game ports, devices on the VPN" },
+          { pl: "Dom: stany i przyciski urządzeń inteligentnego domu z tego serwera; zamków i alarmu nie da się przełączyć", en: "Home: states and buttons of smart-home devices on this server; locks and the alarm cannot be switched" },
+          { pl: "Układanie kafelków z telefonu z podglądem na żywo; ekran sam pobiera zmiany", en: "Arranging tiles from a phone with a live preview; the screen pulls changes by itself" },
+          { pl: "Konsola z klawiatury USB na małym ekranie: 60×20 znaków w poziomie, 40×30 w pionie", en: "Console from a USB keyboard on the small screen: 60×20 characters landscape, 40×30 portrait" },
+          { pl: "Serwery gier: instalacja jedną komendą, przycisk na ekranie, liczba graczy, kopia światów co pół godziny", en: "Game servers: installed with one command, a button on the screen, player count, worlds backed up every half hour" }
+        ],
+        process: [
+          { pl: "Zaloguj się na serwer", en: "Log in to the server" },
+          { pl: "Wpisz jedną komendę: wget -qO- https://raw.githubusercontent.com/pressess00/ClipToPixel-app/main/linux.sh | bash", en: "Type one command: wget -qO- https://raw.githubusercontent.com/pressess00/ClipToPixel-app/main/linux.sh | bash" },
+          { pl: "Skrypt sam rozpoznaje system: na Debianie instaluje nakładkę na serwer, na SteamOS zwykłą aplikację", en: "The script detects the system: on Debian it installs the server overlay, on SteamOS the regular app" },
+          { pl: "Podłącz ekran – płytka ze starszym programem sama dostanie nowy", en: "Plug in the screen – a board with older firmware gets the new one automatically" },
+          { pl: "Układ ekranu: w przeglądarce adres serwera z portem 8090 i kod z ekranu", en: "Screen layout: the server address with port 8090 in a browser and the code shown on the screen" }
+        ],
+        limitations: {
+          pl: "Monitor jest potrzebny raz: do ustawień BIOS i instalacji Debiana.",
+          en: "A monitor is needed once: for BIOS settings and installing Debian."
+        }
       }
     }),
 
