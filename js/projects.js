@@ -442,7 +442,7 @@
       id: "screen-server",
       createdAt: "29.12.2026",
       name: "Ekran serwera (Debian)",
-      images: [{ src: "assets/img/ekran-serwer/serwer.webp", alt: { pl: "Ekran serwera – tablica, przyciski i konsola", en: "Server screen – dashboard, buttons and console" }, caption: { pl: "Tablica serwera, przyciski i konsola na małym ekranie.", en: "Server dashboard, buttons and console on the small screen." } }],
+      images: [{ src: "assets/img/ekran-serwer/serwer-ukryte.webp", alt: { pl: "Ekran serwera – tablica, przyciski i konsola", en: "Server screen – dashboard, buttons and console" }, caption: { pl: "Tablica serwera, przyciski i konsola na małym ekranie.", en: "Server dashboard, buttons and console on the small screen." } }],
       type: ["software"],
       tags: ["Software", "Hardware"],
       status: "experimental",
