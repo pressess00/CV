@@ -470,7 +470,7 @@
           { pl: "Wpisz jedną komendę: wget -qO- https://raw.githubusercontent.com/pressess00/ClipToPixel-app/main/linux.sh | bash", en: "Type one command: wget -qO- https://raw.githubusercontent.com/pressess00/ClipToPixel-app/main/linux.sh | bash" },
           { pl: "Skrypt sam rozpoznaje system: na Debianie instaluje nakładkę na serwer, na SteamOS zwykłą aplikację", en: "The script detects the system: on Debian it installs the server overlay, on SteamOS the regular app" },
           { pl: "Podłącz ekran – płytka ze starszym programem sama dostanie nowy", en: "Plug in the screen – a board with older firmware gets the new one automatically" },
-          { pl: "Układ ekranu: w przeglądarce adres serwera z portem 8090 i kod z ekranu", en: "Screen layout: the server address with port 8090 in a browser and the code shown on the screen" }
+          { pl: "Układ ekranu: strona serwera w przeglądarce w sieci domowej i kod pokazany na ekranie", en: "Screen layout: the server page in a browser on the home network and the code shown on the screen" }
         ],
         limitations: {
           pl: "Monitor jest potrzebny raz: do ustawień BIOS i instalacji Debiana.",
