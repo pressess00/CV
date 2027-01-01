@@ -527,6 +527,47 @@
           { pl: "Podgląd motywu liczy ten sam kod C co mikrokontroler", en: "Theme preview runs the same C code as the microcontroller" }
         ]
       }
+    }),
+
+    base({
+      id: "console-screen",
+      createdAt: "01.01.2027",
+      name: "Ekran z konsoli retro",
+      images: [
+        { src: "assets/img/ekran-konsola/konsola.webp", alt: { pl: "Ekran z konsoli retro – działający podgląd z zegarem", en: "Retro console screen – live preview with a clock" }, caption: { pl: "Podgląd w przeglądarce: ten sam program, działające przyciski.", en: "Browser preview: the same program, working buttons." } },
+        { src: "assets/img/ekran-konsola/generator.webp", alt: { pl: "Ekran z konsoli retro – generator motywów z GIF-a", en: "Retro console screen – theme maker from a GIF" }, caption: { pl: "Generator motywów: godzinę i datę przesuwa się po obrazie.", en: "Theme maker: the time and date are dragged over the picture." } },
+        { src: "assets/img/ekran-konsola/tarcze.webp", alt: { pl: "Ekran z konsoli retro – pięć tarcz zegara", en: "Retro console screen – five clock faces" }, caption: { pl: "Pięć wbudowanych tarcz. Obraz z podglądu, nie zdjęcie ekranu.", en: "Five built-in clock faces. Rendered preview, not a photo of the screen." } }
+      ],
+      type: ["hardware"],
+      tags: ["Hardware", "Software"],
+      status: "experimental",
+      lab: true,
+      order: 12,
+      links: { demo: "demos/ekran-konsola/index.html", github: null, download: null, docs: null },
+      technologies: ["C", "MIPS", "WebAssembly", "JavaScript"],
+      short: { pl: "Kieszonkowa konsola jako zegar na półkę, z motywami robionymi z GIF-ów.", en: "A handheld console turned into a shelf clock, with themes made from GIFs." },
+      description: {
+        pl: "Program, który zamienia kieszonkową konsolę SF2000 w ekran dekoracyjny: zegar, motywy i filmy, start po podaniu prądu, przyciski do nawigacji. Generator w przeglądarce robi motyw z GIF-a, zdjęcia albo filmu, pozwala ustawić na nim godzinę i składa paczkę na kartę pamięci. Pliki nie opuszczają urządzenia.",
+        en: "A program that turns the SF2000 handheld console into a decorative screen: a clock, themes and videos, starting when power is applied, with the buttons for navigation. A browser tool makes a theme from a GIF, photo or video, lets you place the time on it and builds a package for the memory card. Files never leave the device. The interface is in Polish."
+      },
+      sections: {
+        features: [
+          { pl: "Pięć tarcz zegara z animacją i datą", en: "Five animated clock faces with the date" },
+          { pl: "Motywy z GIF-a, zdjęcia albo filmu: miejsce, czcionka, kolor i obrys godziny", en: "Themes from a GIF, photo or video: position, font, colour and outline of the time" },
+          { pl: "Zegar i motyw na zmianę, jasność, przyciemnianie w nocy", en: "Clock and theme taking turns, brightness, night dimming" },
+          { pl: "Działający podgląd konsoli w przeglądarce", en: "A working preview of the console in the browser" }
+        ],
+        architecture: [
+          { pl: "Program w C bez biblioteki standardowej i liczb zmiennoprzecinkowych, pod procesor MIPS", en: "A C program with no standard library or floating point, for a MIPS processor" },
+          { pl: "Własny dekoder JPEG i czytnik GIF", en: "Custom JPEG decoder and GIF reader" },
+          { pl: "Ten sam kod C działa w konsoli i w podglądzie (WebAssembly)", en: "The same C code runs on the console and in the preview (WebAssembly)" },
+          { pl: "Mała łatka autostartu w kodzie maszynowym", en: "A small machine-code patch for starting on power-up" }
+        ],
+        limitations: {
+          pl: "Sprawdzony w emulatorze procesora, jeszcze nie na prawdziwej konsoli. Konsola nie ma zegara na baterii, więc po zaniku prądu godzinę ustawia się od nowa.",
+          en: "Tested in a processor emulator, not yet on a real console. The console has no battery-backed clock, so the time has to be set again after a power cut."
+        }
+      }
     })
   ];
 });

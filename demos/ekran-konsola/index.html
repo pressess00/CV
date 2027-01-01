@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Ekran na SF2000</title>
+<meta name="description" content="Generator motywów na ekran konsoli: tło z GIF-a, zdjęcia albo filmu i własne miejsce godziny.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@700&family=Golos+Text:wght@400;500;700&family=Orbitron:wght@700&family=Playfair+Display:wght@700&family=Press+Start+2P&family=Rubik+Mono+One&family=Share+Tech+Mono&family=Unbounded:wght@600&family=VT323&display=swap">
+<style>
+:root{color-scheme:light dark;--tlo:light-dark(#b8a9e6,#3a2c66);--na-tle:light-dark(#21163f,#efe9ff);--bg:light-dark(#f3f2f5,#191523);--ink:light-dark(#21163f,#ece8f6);--cichy:light-dark(#5d5573,#aaa1c2);--linia:light-dark(#cfcad9,#3b3350);--akcent:light-dark(#5a36a8,#c3aef7);--na-akc:light-dark(#fff,#21163f);--zle:light-dark(#a3221c,#ff9d8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,48px)}h2{font-size:24px}p{margin:0}
+.w{max-width:1120px;margin:auto;padding-inline:16px}
+button,input,label.plik{font:inherit}
+:focus-visible{outline:3px solid var(--akcent);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--tlo);color:var(--na-tle);padding-block:28px 40px}
+header h1{margin-bottom:24px}
+.konsola{background:#dcdbe0;border-radius:34px;padding:20px 16px 24px;display:grid;gap:18px 12px;grid-template:"e e" auto "l r" auto "k p" auto "s s" auto/1fr 1fr;box-shadow:inset 0 -7px 0 #b9b7c1,inset 0 3px 0 #f4f3f6;max-width:440px;margin:auto}
+.ekran{grid-area:e;background:#17161b;border-radius:14px;padding:12px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;image-rendering:auto;border-radius:3px}
+.konsola button{border:0;color:#fff;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;font-weight:700}
+.konsola button:active,.konsola button.on{filter:brightness(.78);transform:translateY(2px)}
+.bark{background:#8d8b96;border-radius:12px 12px 6px 6px;height:44px;width:100%}
+.krzyz{grid-area:k;justify-self:center;display:grid;grid-template:repeat(3,46px)/repeat(3,46px);position:relative}
+.krzyz button{background:#37353e;font-size:0}
+.krzyz::after{content:"";background:#37353e;grid-area:2/2}
+.krzyz button::after{content:"";display:block;margin:auto;border:7px solid transparent;width:0;height:0}
+[data-k="4"]{grid-area:1/2;border-radius:9px 9px 0 0}[data-k="4"]::after{border-bottom-color:#8d8b96!important;transform:translateY(-4px)}
+[data-k="5"]{grid-area:3/2;border-radius:0 0 9px 9px}[data-k="5"]::after{border-top-color:#8d8b96!important;transform:translateY(4px)}
+[data-k="6"]{grid-area:2/1;border-radius:9px 0 0 9px}[data-k="6"]::after{border-right-color:#8d8b96!important;transform:translateX(-4px)}
+[data-k="7"]{grid-area:2/3;border-radius:0 9px 9px 0}[data-k="7"]::after{border-left-color:#8d8b96!important;transform:translateX(4px)}
+.litery{grid-area:p;justify-self:center;display:grid;grid-template:repeat(3,46px)/repeat(3,46px)}
+.litery button{border-radius:50%;width:48px;height:48px;box-shadow:inset 0 -4px 0 #0003}
+.litery [data-k="9"]{grid-area:1/2;background:#9c86d3}.litery [data-k="1"]{grid-area:2/1;background:#9c86d3}
+.litery [data-k="8"]{grid-area:2/3;background:#55379c}.litery [data-k="0"]{grid-area:3/2;background:#55379c}
+.male{grid-area:s;display:flex;justify-content:center;gap:14px}
+.male button{background:#6d6a78;border-radius:22px;height:44px;padding-inline:18px;font-size:14px}
+.opis{margin:26px auto 0;max-width:440px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:0}
+.opis dt{font-weight:700}.opis dd{margin:0}
+@media(min-width:900px){
+header h1{margin-bottom:28px}
+.konsola{max-width:none;border-radius:74px;padding:34px 40px;grid-template:"l e r" 44px "k e p" 1fr "s s s" auto/1fr minmax(0,500px) 1fr;gap:12px 22px;align-items:center}
+.ekran{padding:16px}.krzyz,.litery{align-self:center;grid-template:repeat(3,54px)/repeat(3,54px)}.litery button{width:56px;height:56px}
+.opis{max-width:none;grid-template-columns:repeat(3,auto 1fr);gap:8px 14px}}
+</style>
+<header><div class="w">
+<h1>Ekran na SF2000</h1>
+<div class="konsola" id="konsola">
+<button class="bark" data-k="10" style="grid-area:l">L</button><button class="bark" data-k="11" style="grid-area:r">R</button>
+<div class="ekran"><canvas id="lcd" width="320" height="240" role="img" aria-label="Podgląd ekranu konsoli"></canvas></div>
+<div class="krzyz"><button data-k="4">Góra</button><button data-k="6">Lewo</button><button data-k="7">Prawo</button><button data-k="5">Dół</button></div>
+<div class="litery"><button data-k="9">X</button><button data-k="1">Y</button><button data-k="8">A</button><button data-k="0">B</button></div>
+<div class="male"><button data-k="2">Select</button><button data-k="3">Start</button></div>
+</div>
+<dl class="opis">
+<dt>L, R</dt><dd>zegar albo motyw</dd><dt>Lewo, prawo</dt><dd>inna tarcza, inny motyw</dd><dt>Góra, dół</dt><dd>jasność</dd>
+<dt>Start</dt><dd>ustaw godzinę</dd><dt>Select</dt><dd>zegar i motyw na zmianę</dd><dt>A, B</dt><dd>godzina na filmie, pauza</dd>
+</dl>
+</div></header>
+<style>
+main{padding-block:40px 56px}
+main h2{margin-bottom:8px}
+.krok{display:grid;gap:14px;padding-block:26px;border-top:2px solid var(--linia)}
+.krok:first-of-type{margin-top:22px}
+.krok h3{margin:0;font-size:19px;line-height:1.25}
+.krok p{color:var(--cichy);max-width:62ch}
+label.plik,.duzy{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--akcent);color:var(--akcent);font-weight:700;cursor:pointer;background:none}
+.duzy{background:var(--akcent);color:var(--na-akc)}
+.duzy:disabled{opacity:.5;cursor:default}
+label.plik:focus-within{outline:3px solid var(--akcent);outline-offset:3px}
+label.plik input{position:absolute;opacity:0;width:1px;height:1px}
+.krok a{color:var(--akcent)}.stan{font-weight:500;color:var(--ink)!important}.stan.zle{color:var(--zle)!important}
+.edytor{display:grid;gap:18px;width:100%}
+.lcd2{position:relative;background:#17161b;border-radius:10px;overflow:hidden;touch-action:none}
+.lcd2 canvas{border-radius:0}
+.uchwyt{position:absolute;border:2px dashed #fff;outline:1px dashed #000;border-radius:6px;cursor:grab;touch-action:none;transform:translate(-50%,-50%);min-height:32px}
+.uchwyt:active{cursor:grabbing}.uchwyt:focus-visible{outline:3px solid #c3aef7;outline-offset:1px}
+.pola{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.pola label{display:grid;gap:4px;font-size:15px}
+.pola select,.pola input[type=color]{width:100%}
+.pola input[type=color]{height:44px;padding:4px;border:2px solid var(--linia);border-radius:10px;background:var(--bg);cursor:pointer}
+.pola input[type=range]{width:100%;height:44px;accent-color:var(--akcent);margin:0}
+.pola .ptak{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.ptak input{width:24px;height:24px;accent-color:var(--akcent);margin:0;flex:none}
+.rzad{display:flex;flex-wrap:wrap;gap:10px}
+.cichy{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--linia);background:none;color:var(--ink);font-weight:500;cursor:pointer}
+@media(min-width:1060px){.edytor{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.rzad{grid-column:1/-1}}
+select{font:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--linia);background:var(--bg);color:var(--ink)}
+ul.filmy{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.filmy li{display:grid;grid-template-columns:80px minmax(0,1fr) auto auto;gap:4px 10px;align-items:center}ul.filmy li[aria-current]{box-shadow:inset 0 -3px 0 var(--akcent)}
+ul.filmy img,ul.filmy .puste{width:80px;height:60px;object-fit:cover;background:#17161b;border-radius:6px;display:block}
+ul.filmy b{overflow-wrap:anywhere}ul.filmy span{display:block;color:var(--cichy);font-size:15px}
+ul.filmy button{min-height:44px;padding:6px 8px;border:0;background:none;color:var(--akcent);font-weight:700;cursor:pointer}
+progress{width:100%;accent-color:var(--akcent)}
+@media(min-width:900px){.krok{grid-template-columns:280px minmax(0,1fr);gap:0 40px}.krok>h3{grid-row:span 9}.krok>:not(h3){grid-column:2;justify-self:start;margin-bottom:14px}.krok ul,.krok progress,.krok .edytor{justify-self:stretch}}
+</style>
+<main class="w">
+<h2>Przygotuj kartę</h2>
+<section class="krok"><h3>1. Motywy z GIF-a</h3>
+<p>Wybierz GIF, zdjęcie albo film. Potem przesuń godzinę i datę tam, gdzie mają być.</p>
+<label class="plik">Dodaj GIF, zdjęcie, film<input type="file" id="pliki" accept="image/*,video/*" multiple></label>
+<progress id="pasek" max="1" value="0" hidden></progress>
+<p class="stan" id="filmStan" role="status"></p>
+<ul class="filmy" id="lista"></ul>
+<div class="edytor" id="edytor" hidden>
+<div class="lcd2" id="lcd2"><canvas id="ed" width="320" height="240" role="img" aria-label="Podgląd motywu"></canvas>
+<div class="uchwyt" id="uG" tabindex="0" role="button" aria-label="Godzina. Przesuń palcem albo strzałkami"></div>
+<div class="uchwyt" id="uD" tabindex="0" role="button" aria-label="Data. Przesuń palcem albo strzałkami"></div></div>
+<div class="pola">
+<label>Godzina<select id="eUklad"><option value="linia">w linii</option><option value="pion">minuty pod spodem</option><option value="brak">bez godziny</option></select></label>
+<label class="g">Czcionka<select id="eFont"></select></label>
+<label class="g">Wielkość<input type="range" id="eRozmiar" min="20" max="130"></label>
+<label class="g">Kolor godziny<input type="color" id="eKolor"></label>
+<label class="g">Obrys<select id="eObrys"><option value="brak">brak</option><option value="cienki">cienki</option><option value="gruby">gruby</option><option value="blask">blask</option></select></label>
+<label class="g">Kolor obrysu<input type="color" id="eKolorO"></label>
+<label class="g">Data<select id="eData"><option value="0">brak</option><option value="1">mała</option><option value="2">większa</option></select></label>
+<label class="g">Kolor daty<input type="color" id="eKolorD"></label>
+<label>Kadr<select id="eKadr"><option value="1">wypełnij ekran</option><option value="0">cały obraz</option></select></label>
+<label>Kolor tła<input type="color" id="eTlo"></label>
+<label>Długość filmu<select id="eDlug"><option value="15">do 15 s</option><option value="30">do 30 s</option><option value="60">do 1 min</option><option value="180">do 3 min</option></select></label>
+<label class="ptak"><input type="checkbox" id="eMiga">Dwukropek miga</label>
+<label class="ptak"><input type="checkbox" id="eOstre">Ostre piksele</label>
+</div>
+<div class="rzad"><button class="cichy" id="srodek">Wyśrodkuj godzinę</button><button class="cichy" id="naKonsole">Pokaż na konsoli</button></div>
+</div>
+</section>
+<section class="krok"><h3>2. Start po podłączeniu prądu</h3>
+<p>Potrzebny <a href="https://github.com/madcock/sf2000_multicore_cores/releases">Multicore</a> na karcie. Wybierz plik <b>bisrv.asd</b> z folderu bios, a dopiszę do niego autostart. Plik nie opuszcza telefonu ani komputera.</p>
+<label class="plik">Wybierz bisrv.asd<input type="file" id="bios"></label>
+<p class="stan" id="biosStan" role="status">Bez tego kroku zegar włączasz z listy gier.</p>
+</section>
+<section class="krok"><h3>3. Paczka na kartę</h3>
+<button class="duzy" id="zapisz">Pobierz paczkę</button>
+<p class="stan" id="zipStan" role="status"></p>
+<p>Wgrywanie działa tylko przez kartę pamięci. Kabel USB konsolę ładuje, plików nie przesyła.</p>
+<p>Zrób kopię karty. Rozpakuj paczkę na kartę i zgódź się na podmianę plików. Folder bios ma zostać tylko z tymi plikami, które już miał.</p>
+<p>Chcesz grać? Trzymaj dowolny przycisk przy włączaniu. Wróci zwykłe menu.</p>
+</section>
+<section class="krok"><h3>Zanim zostawisz pod prądem</h3>
+<p><b>Ładowarka tylko zwykła, 5 V.</b> Szybka (PD, QC) potrafi spalić układ ładowania. Użyj kabla z dużym wtykiem USB-A.</p>
+<p>Konsola nie ma zegara na baterii. Po całkowitym zaniku prądu godzinę ustawiasz od nowa. Naładowana bateria w środku podtrzyma czas.</p>
+<p>Sprawdzone w emulatorze procesora, jeszcze nie na prawdziwej konsoli.</p>
+</section>
+</main>
+<script src="dane.js"></script>
+<script src="karta.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), filmy = [];
+let bisrv = null, pod = null, klaw = 0, zajety = false;
+const mow = (i, t, zle) => { $(i).textContent = t; $(i).classList.toggle("zle", !!zle); };
+
+/* podgląd */
+const ctx = $("lcd").getContext("2d"), obraz = ctx.createImageData(320, 240), px = new Uint32Array(obraz.data.buffer);
+const KLAWISZE = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, Enter: 3, Backspace: 2, x: 8, z: 0, q: 10, w: 11 };
+let koncz = 0;                                  /* krótkie stuknięcie trwa co najmniej jeden krok */
+const wcisnij = (k, tak) => { if (tak) { klaw |= 1 << k; koncz &= ~(1 << k); } else koncz |= 1 << k; };
+for (const b of document.querySelectorAll("#konsola button")) {
+  const k = +b.dataset.k;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId); wcisnij(k, 1); });
+  for (const z of ["pointerup", "pointercancel"]) b.addEventListener(z, () => wcisnij(k, 0));
+  b.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); wcisnij(k, 1); } });
+  b.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.stopPropagation(); wcisnij(k, 0); } });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
+const klawisz = tak => e => {
+  const k = KLAWISZE[e.key];
+  if (k === undefined || (e.target !== document.body && !e.target.closest("#konsola")) || e.ctrlKey || e.metaKey) return;
+  e.preventDefault(); wcisnij(k, tak);
+};
+addEventListener("keydown", klawisz(1)); addEventListener("keyup", klawisz(0));
+let ost = 0;
+const petla = t => {
+  requestAnimationFrame(petla);
+  if (!pod || t - ost < 18) return;
+  ost = t;
+  if (pod.krok(klaw, px)) ctx.putImageData(obraz, 0, 0);
+  klaw &= ~koncz; koncz = 0;
+};
+uruchomPodglad(filmy).then(p => { pod = p; requestAnimationFrame(petla); });
+function pokazFilm(f) { if (pod) { f.a = null; pod.start(); pod.film(filmy.indexOf(f)); } }     /* karta się zmieniła */
+
+/* bisrv */
+$("bios").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { bisrv = zalataj(await f.arrayBuffer()); mow("biosStan", "Gotowe. Autostart trafi do paczki."); }
+  catch (x) { bisrv = null; mow("biosStan", x.message, true); }
+});
+
+/* motywy */
+const FONTY = [["Unbounded", 600], ["Bebas Neue", 400], ["Orbitron", 700], ["VT323", 400], ["Press Start 2P", 400], ["Share Tech Mono", 400],
+  ["Rubik Mono One", 400], ["Caveat", 700], ["Playfair Display", 700], ["Golos Text", 700]];
+for (const [n] of FONTY) $("eFont").append(new Option(n, n));
+const czekaj = (v, z) => new Promise((ok, zle) => {
+  const t = setTimeout(() => koniec(zle, new Error("Film nie odpowiada.")), 15000);
+  const koniec = (f, x) => { clearTimeout(t); v.removeEventListener(z, a); v.removeEventListener("error", b); f(x); };
+  const a = () => koniec(ok), b = () => koniec(zle, new Error("Przeglądarka nie zna tego formatu."));
+  v.addEventListener(z, a); v.addEventListener("error", b);
+});
+/* plik -> klatki JPEG 320x240 */
+async function przerob(f, postep) {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 240;
+  const g = c.getContext("2d", { alpha: false }), klatki = [];
+  const klatka = async (zr, w0, h0) => {
+    const sk = (f.kadr ? Math.max : Math.min)(320 / w0, 240 / h0), w = w0 * sk, h = h0 * sk;
+    g.fillStyle = f.tlo; g.fillRect(0, 0, 320, 240);
+    g.imageSmoothingEnabled = !f.ostre; g.imageSmoothingQuality = "high";
+    g.drawImage(zr, (320 - w) / 2, (240 - h) / 2, w, h);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", f.ostre ? .88 : .75));
+    return new Uint8Array(await b.arrayBuffer());
+  };
+  const glowa = new Uint8Array(await f.plik.slice(0, 6).arrayBuffer());
+  let fps;
+  if (String.fromCharCode(...glowa.subarray(0, 3)) === "GIF") {
+    const d = new Uint8Array(await f.plik.arrayBuffer()), k = document.createElement("canvas");
+    let kg, img, t = 0, n = 0;
+    fps = 25; f.rodzaj = "gif";
+    await czytajGif(d, (w, h) => { k.width = w; k.height = h; kg = k.getContext("2d"); img = kg.createImageData(w, h); }, async (px, ms) => {
+      const od = Math.round(t / 40), dl = Math.round((t + ms) / 40);
+      t += ms;
+      if (dl > od) {                              /* klatki gęstsze niż co 40 ms odpadają */
+        img.data.set(px); kg.putImageData(img, 0, 0);
+        klatki.push(await klatka(k, k.width, k.height));
+        for (let i = od + 1; i < dl; i++) klatki.push(new Uint8Array(0));
+      }
+      postep(1 - 1 / (1 + ++n / 20));
+      return klatki.length < 180 * 25;
+    });
+    if (!klatki.length) throw new Error("Ten GIF jest pusty.");
+    if (n === 1) { klatki.length = 1; fps = 1; }
+  } else if (f.plik.type.startsWith("image/")) {
+    let b;
+    try { b = await createImageBitmap(f.plik); } catch { throw new Error("Przeglądarka nie zna tego formatu."); }
+    klatki.push(await klatka(b, b.width, b.height)); fps = 1; f.rodzaj = "zdjęcie"; b.close();
+  } else {
+    const v = document.createElement("video"), url = URL.createObjectURL(f.plik);
+    v.muted = true; v.playsInline = true; v.preload = "auto"; f.rodzaj = "film"; fps = 20;
+    try {
+      const gotowy = czekaj(v, "loadeddata"); v.src = url; v.load(); await gotowy;
+      if (!v.videoWidth) throw new Error("W tym pliku nie ma obrazu.");
+      if (!isFinite(v.duration)) { const s = czekaj(v, "seeked"); v.currentTime = 1e6; await s; }
+      const ile = Math.max(1, Math.floor(Math.min(v.duration || 1, f.dlug) * fps));
+      for (let i = 0; i < ile; i++) {
+        const t = (i + .5) / fps;
+        if (Math.abs(v.currentTime - t) > 1e-3) { const s = czekaj(v, "seeked"); v.currentTime = t; await s; }
+        klatki.push(await klatka(v, v.videoWidth, v.videoHeight));
+        postep((i + 1) / ile);
+      }
+    } finally { v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url); }
+  }
+  if (f.mini) URL.revokeObjectURL(f.mini);
+  const pelne = klatki.filter(k => k.length);
+  Object.assign(f, { klatki, fps, czas: klatki.length / fps, a: null, mini: URL.createObjectURL(new Blob([pelne[pelne.length >> 1]], { type: "image/jpeg" })) });
+}
+const nowy = plik => ({
+  plik, nazwa: "", klatki: [], kadr: 1, tlo: "#000000", ostre: false, dlug: 30, a: null,
+  m: { uklad: "linia", font: "Unbounded", waga: 600, rozmiar: 54, kolor: "#ffffff", obrys: "cienki", kolorObrysu: "#101018", kolorDaty: "#ffffff", data: 1, miga: true, x: 160, y: 120, dx: 160, dy: 212 },
+  blok() {
+    const m = this.m;
+    if (m.uklad === "brak") return null;
+    return zrobMotyw({ ...m, font: '"' + m.font + '", "Golos Text", sans-serif', pion: m.uklad === "pion", odstep: Math.round(m.rozmiar * .18), data: m.data > 0, dataDuza: m.data > 1 });
+  },
+  get avi() { return this.a ??= zrobAvi(this.klatki, this.fps, 320, 240, this.blok()?.blok); }
+});
+
+/* edytor: drugi egzemplarz programu gra wybrany motyw */
+const ekarta = [], ectx = $("ed").getContext("2d"), eobraz = ectx.createImageData(320, 240), epx = new Uint32Array(eobraz.data.buffer);
+let ed = null, wyb = null, eost = 0;
+const epetla = t => {
+  requestAnimationFrame(epetla);
+  if (!wyb || t - eost < 18) return;
+  eost = t;
+  if (ed.krok(0, epx)) ectx.putImageData(eobraz, 0, 0);
+};
+const POLA = { eUklad: "uklad", eFont: "font", eRozmiar: "rozmiar", eKolor: "kolor", eObrys: "obrys", eKolorO: "kolorObrysu", eData: "data", eKolorD: "kolorDaty", eMiga: "miga" };
+const OBRAZ = { eKadr: "kadr", eTlo: "tlo", eDlug: "dlug", eOstre: "ostre" };
+async function odswiez() {
+  const f = wyb, m = f.m;
+  try { await document.fonts.load(m.waga + ' 48px "' + m.font + '"', "0123456789:"); } catch {}
+  if (f !== wyb) return;
+  f.a = null;
+  const mot = f.blok(), brak = !mot;
+  ed.motyw(mot && mot.blok);
+  for (const l of document.querySelectorAll("#edytor .g")) l.hidden = brak;
+  $("eKolorO").closest("label").hidden = brak || m.obrys === "brak";
+  $("eKolorD").closest("label").hidden = brak || !+m.data;
+  $("eMiga").closest("label").hidden = m.uklad !== "linia";
+  $("eDlug").closest("label").hidden = f.rodzaj !== "film";
+  $("srodek").hidden = brak;
+  $("uG").hidden = brak; $("uD").hidden = brak || !+m.data;
+  const ustaw = (e, x, y, w, h) => { e.style.cssText = "left:" + x / 3.2 + "%;top:" + y / 2.4 + "%;width:" + w / 3.2 + "%;height:" + h / 2.4 + "%"; };
+  if (mot) { ustaw($("uG"), m.x, m.y, mot.szer + 10, mot.wys + 12); ustaw($("uD"), m.dx, m.dy, ed.dataSzer(m.data > 1) + 10, 24); }
+}
+async function edytuj(f) {
+  if (!ed) { ekarta[0] = f; ed = await uruchomPodglad(ekarta); requestAnimationFrame(epetla); }
+  wyb = f; ekarta[0] = f; f.a = null; f.blok();
+  $("edytor").hidden = false;
+  for (const [i, k] of Object.entries(POLA)) if ($(i).type === "checkbox") $(i).checked = f.m[k]; else $(i).value = f.m[k];
+  for (const [i, k] of Object.entries(OBRAZ)) if ($(i).type === "checkbox") $(i).checked = f[k]; else $(i).value = f[k];
+  ed.start(); ed.film(0); lista(); await odswiez();
+}
+for (const [i, k] of Object.entries(POLA)) $(i).addEventListener("input", () => {
+  const e = $(i); wyb.m[k] = e.type === "checkbox" ? e.checked : e.type === "range" || i === "eData" ? +e.value : e.value;
+  if (i === "eFont") wyb.m.waga = FONTY.find(x => x[0] === e.value)[1];
+  odswiez();
+});
+for (const [i, k] of Object.entries(OBRAZ)) $(i).addEventListener("change", async () => {
+  const e = $(i), f = wyb; f[k] = e.type === "checkbox" ? e.checked : e.type === "color" ? e.value : +e.value;
+  await zPaskiem("Przerabiam jeszcze raz", p => przerob(f, p));
+  await edytuj(f);
+});
+$("srodek").onclick = () => { wyb.m.x = 160; wyb.m.y = 120; odswiez(); };
+$("naKonsole").onclick = () => { pokazFilm(wyb); $("konsola").scrollIntoView({ block: "center" }); };
+for (const [i, x, y] of [["uG", "x", "y"], ["uD", "dx", "dy"]]) {
+  const e = $(i); let od = null;
+  const daj = (nx, ny, klej) => {
+    if (klej && Math.abs(nx - 160) < 4) nx = 160;
+    if (klej && Math.abs(ny - 120) < 4) ny = 120;
+    wyb.m[x] = Math.max(0, Math.min(320, Math.round(nx))); wyb.m[y] = Math.max(0, Math.min(240, Math.round(ny))); odswiez();
+  };
+  e.addEventListener("pointerdown", z => { z.preventDefault(); e.focus({ preventScroll: true }); e.setPointerCapture(z.pointerId); od = [z.clientX, z.clientY, wyb.m[x], wyb.m[y]]; });
+  e.addEventListener("pointermove", z => { if (!od) return; const s = 320 / $("lcd2").clientWidth; daj(od[2] + (z.clientX - od[0]) * s, od[3] + (z.clientY - od[1]) * s, true); });
+  for (const k of ["pointerup", "pointercancel"]) e.addEventListener(k, () => { od = null; });
+  e.addEventListener("keydown", z => {
+    const r = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[z.key];
+    if (r) { z.preventDefault(); z.stopPropagation(); const s = z.shiftKey ? 10 : 1; daj(wyb.m[x] + r[0] * s, wyb.m[y] + r[1] * s); }
+  });
+}
+function lista() {
+  $("lista").replaceChildren(...filmy.map(f => {
+    const li = document.createElement("li"), im = new Image(), d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+    const guzik = (t, co) => { const u = document.createElement("button"); u.textContent = t; u.setAttribute("aria-label", t + " " + f.nazwa); u.disabled = zajety; u.onclick = co; return u; };
+    im.src = f.mini; im.alt = ""; b.textContent = f.nazwa;
+    s.textContent = f.rodzaj + (f.klatki.length > 1 ? ", " + f.czas.toFixed(f.czas < 10 ? 1 : 0).replace(".", ",") + " s" : "");
+    if (f === wyb) li.setAttribute("aria-current", "true");
+    d.append(b, s);
+    li.append(im, d, guzik("Edytuj", () => edytuj(f)), guzik("Usuń", () => {
+      filmy.splice(filmy.indexOf(f), 1);
+      if (wyb === f) { wyb = null; $("edytor").hidden = true; if (filmy[0]) edytuj(filmy[0]); }
+      lista(); pod?.start();
+    }));
+    return li;
+  }));
+}
+async function zPaskiem(opis, praca) {
+  zajety = true; lista();
+  const blok = [$("zapisz"), $("pliki"), ...Object.keys(OBRAZ).map($)];
+  for (const e of blok) e.disabled = true;
+  $("pasek").hidden = false; $("pasek").value = 0; mow("filmStan", opis);
+  try { await praca(x => { $("pasek").value = x; }); mow("filmStan", ""); }
+  catch (x) { mow("filmStan", x.message, true); }
+  finally { zajety = false; for (const e of blok) e.disabled = false; $("pasek").hidden = true; lista(); }
+}
+$("pliki").addEventListener("change", async e => {
+  const nowe = [...e.target.files]; e.target.value = "";
+  if (!nowe.length || zajety) return;
+  const bledy = []; let ost = null;
+  await zPaskiem("Przerabiam", async p => {
+    for (const [i, plik] of nowe.entries()) {
+      const f = nowy(plik);
+      mow("filmStan", "Przerabiam: " + plik.name);
+      try {
+        await przerob(f, x => p((i + x) / nowe.length));
+        f.nazwa = nazwaFilmu(plik.name, filmy.map(x => x.nazwa));
+        filmy.push(f); filmy.sort((a, b) => a.nazwa.toUpperCase() < b.nazwa.toUpperCase() ? -1 : 1); ost = f;
+      } catch (x) { bledy.push(plik.name + ": " + x.message); }
+    }
+  });
+  if (ost) { await edytuj(ost); pokazFilm(ost); }
+  mow("filmStan", bledy.length ? bledy.join(" ") : "Gotowe. Przesuń godzinę na obrazie.", bledy.length);
+});
+
+/* paczka */
+$("zapisz").addEventListener("click", async () => {
+  const nazwa = "ekran_sf2000.zip", zip = zrobZip(plikiKarty(bisrv, filmy));
+  mow("zipStan", "Składam paczkę.");
+  try {
+    if (window.claude?.use) {
+      const d = await claude.use("downloads");
+      if (!d) return mow("zipStan", "Tu nie da się zapisać pliku. Otwórz stronę na claude.ai.", true);
+      await d.save({ filename: nazwa, data: new Blob([zip], { type: "application/zip" }) });
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" })); a.download = nazwa; a.click();
+    }
+    mow("zipStan", (bisrv ? "Paczka zapisana, z autostartem." : "Paczka zapisana, bez autostartu.") + (filmy.length ? " Motywów: " + filmy.length + "." : ""));
+  } catch (x) { mow("zipStan", x?.code === "host_unavailable" ? "Aplikacja nie zapisuje plików. Otwórz tę stronę w przeglądarce." : "Nie zapisano. Spróbuj jeszcze raz.", true); }
+});
+}
+</script>
+</body></html>
